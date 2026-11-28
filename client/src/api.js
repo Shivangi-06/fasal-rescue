@@ -1,0 +1,32 @@
+async function call(path, { method = 'GET', body } = {}) {
+  let res;
+  try {
+    res = await fetch(path, {
+      method,
+      headers: body ? { 'content-type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    const err = new Error('network');
+    err.code = 'network';
+    throw err;
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(data.error || `HTTP ${res.status}`);
+    err.status = res.status;
+    err.code = data.error;
+    throw err;
+  }
+  return data;
+}
+
+export const api = {
+  meta: () => call('/api/meta'),
+  providers: () => call('/api/providers'),
+  createSession: (lang) => call('/api/sessions', { method: 'POST', body: { lang } }),
+  getSession: (id) => call(`/api/sessions/${id}`),
+  setLang: (id, lang) => call(`/api/sessions/${id}`, { method: 'PATCH', body: { lang } }),
+  send: (id, text) => call(`/api/sessions/${id}/messages`, { method: 'POST', body: { text } }),
+  simulateCancel: (id) => call(`/api/sessions/${id}/simulate-cancel`, { method: 'POST', body: {} }),
+};

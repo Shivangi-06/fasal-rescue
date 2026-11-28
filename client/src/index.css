@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest-900: #12301b;
+  --color-forest-800: #1a3f24;
+  --color-forest-700: #1f4d2b;
+  --color-forest-600: #2b6a3b;
+  --color-forest-500: #3d8a4f;
+  --color-forest-100: #dcebd9;
+  --color-cream-50: #fdfaf2;
+  --color-cream-100: #f7f1e3;
+  --color-cream-200: #eee3c8;
+  --color-earth-700: #7a4a22;
+  --color-earth-600: #9a5d2a;
+  --color-earth-500: #b9773a;
+  --color-sun-500: #e0a526;
+  --color-sun-100: #fbefcf;
+  --color-alert-600: #b4442c;
+  --color-alert-100: #f8ddd5;
+  --font-sans: "Mukta", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+}
+
+html, body, #root { height: 100%; }
+body {
+  @apply bg-cream-100 text-forest-900 antialiased;
+  background-image:
+    radial-gradient(circle at 10% -10%, rgba(224, 165, 38, 0.18), transparent 40%),
+    radial-gradient(circle at 110% 10%, rgba(61, 138, 79, 0.14), transparent 45%);
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.9); opacity: 0.55; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+.pulse-ring { animation: pulse-ring 1.4s cubic-bezier(0.2, 0.6, 0.4, 1) infinite; }
+.pulse-ring.delay { animation-delay: 0.7s; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rise { animation: rise 0.45s ease-out both; }
+
+@keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+.sweep { animation: sweep 1.1s ease-in-out infinite; }
+
+@keyframes bar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+.eq span { display: inline-block; width: 4px; margin: 0 1.5px; height: 18px; border-radius: 2px; background: currentColor; animation: bar 0.9s ease-in-out infinite; transform-origin: bottom; }
+.eq span:nth-child(2) { animation-delay: 0.15s; }
+.eq span:nth-child(3) { animation-delay: 0.3s; }
+.eq span:nth-child(4) { animation-delay: 0.45s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-ring, .rise, .sweep, .eq span { animation: none !important; }
+}

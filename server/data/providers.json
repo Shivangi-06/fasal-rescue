@@ -1,0 +1,22 @@
+[
+  { "id": "P01", "name": "Ramesh Mahto", "type": "harvester", "village": "kanke", "phone": "98XXXXX101", "rate": 2200, "rateUnit": "per_acre", "acresPerHour": 1.0, "availableInHours": 0.5, "rating": 4.7 },
+  { "id": "P02", "name": "Suresh Oraon", "type": "harvester", "village": "bero", "phone": "98XXXXX102", "rate": 2000, "rateUnit": "per_acre", "acresPerHour": 0.9, "availableInHours": 1, "rating": 4.5 },
+  { "id": "P03", "name": "Anil Munda", "type": "harvester", "village": "ormanjhi", "phone": "98XXXXX103", "rate": 2400, "rateUnit": "per_acre", "acresPerHour": 1.1, "availableInHours": 0.5, "rating": 4.8 },
+  { "id": "P04", "name": "Birsa Agro Services", "type": "harvester", "village": "mandar", "phone": "98XXXXX104", "rate": 1900, "rateUnit": "per_acre", "acresPerHour": 1.0, "availableInHours": 6, "rating": 4.2 },
+  { "id": "P05", "name": "Mahesh Yadav", "type": "tractor", "village": "namkum", "phone": "98XXXXX105", "rate": 800, "rateUnit": "per_hour", "acresPerHour": 0.75, "availableInHours": 0, "rating": 4.6 },
+  { "id": "P06", "name": "Jagdish Singh", "type": "tractor", "village": "kanke", "phone": "98XXXXX106", "rate": 750, "rateUnit": "per_hour", "acresPerHour": 0.7, "availableInHours": 2, "rating": 4.3 },
+  { "id": "P07", "name": "Sunita Devi Krishi Kendra", "type": "tractor", "village": "mandar", "phone": "98XXXXX107", "rate": 700, "rateUnit": "per_hour", "acresPerHour": 0.7, "availableInHours": 1, "rating": 4.4 },
+  { "id": "P08", "name": "Lakhan Bhagat", "type": "reaper", "village": "ormanjhi", "phone": "98XXXXX108", "rate": 1100, "rateUnit": "per_acre", "acresPerHour": 0.6, "availableInHours": 0.5, "rating": 4.5 },
+  { "id": "P09", "name": "Dinesh Tirkey", "type": "reaper", "village": "bero", "phone": "98XXXXX109", "rate": 950, "rateUnit": "per_acre", "acresPerHour": 0.5, "availableInHours": 3, "rating": 4.1 },
+  { "id": "P10", "name": "Gopal Thresher Works", "type": "thresher", "village": "namkum", "phone": "98XXXXX110", "rate": 500, "rateUnit": "per_hour", "acresPerHour": 0.7, "availableInHours": 1, "rating": 4.4 },
+  { "id": "P11", "name": "Vikas Kumar", "type": "thresher", "village": "kanke", "phone": "98XXXXX111", "rate": 550, "rateUnit": "per_hour", "acresPerHour": 0.8, "availableInHours": null, "rating": 4.6 },
+  { "id": "P12", "name": "Ranchi Mandi Transport", "type": "transport", "village": "kanke", "phone": "98XXXXX112", "rate": 1200, "rateUnit": "per_trip", "acresPerHour": null, "availableInHours": 1, "rating": 4.3 },
+  { "id": "P13", "name": "Shankar Tempo Service", "type": "transport", "village": "bero", "phone": "98XXXXX113", "rate": 900, "rateUnit": "per_trip", "acresPerHour": null, "availableInHours": 0.5, "rating": 4.0 },
+  { "id": "P14", "name": "Ormanjhi Trolley Sangh", "type": "transport", "village": "ormanjhi", "phone": "98XXXXX114", "rate": 1000, "rateUnit": "per_trip", "acresPerHour": null, "availableInHours": 2, "rating": 4.5 },
+  { "id": "P15", "name": "Kanke Mazdoor Samuh", "type": "labour", "village": "kanke", "phone": "98XXXXX115", "rate": 400, "rateUnit": "per_worker_day", "workers": 4, "availableInHours": 0.5, "rating": 4.6 },
+  { "id": "P16", "name": "Namkum Shramik Dal", "type": "labour", "village": "namkum", "phone": "98XXXXX116", "rate": 380, "rateUnit": "per_worker_day", "workers": 6, "availableInHours": 1, "rating": 4.4 },
+  { "id": "P17", "name": "Bero Mahila Shram Samiti", "type": "labour", "village": "bero", "phone": "98XXXXX117", "rate": 360, "rateUnit": "per_worker_day", "workers": 8, "availableInHours": 2, "rating": 4.7 },
+  { "id": "P18", "name": "Ormanjhi Kisan Mazdoor Group", "type": "labour", "village": "ormanjhi", "phone": "98XXXXX118", "rate": 420, "rateUnit": "per_worker_day", "workers": 5, "availableInHours": 0, "rating": 4.5 },
+  { "id": "P19", "name": "Mandar Shram Sahyog", "type": "labour", "village": "mandar", "phone": "98XXXXX119", "rate": 350, "rateUnit": "per_worker_day", "workers": 10, "availableInHours": 4, "rating": 4.2 },
+  { "id": "P20", "name": "Kanke Yuva Shramik", "type": "labour", "village": "kanke", "phone": "98XXXXX120", "rate": 410, "rateUnit": "per_worker_day", "workers": 3, "availableInHours": null, "rating": 4.3 }
+]

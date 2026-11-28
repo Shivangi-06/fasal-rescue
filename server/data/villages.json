@@ -1,0 +1,7 @@
+[
+  { "id": "ormanjhi", "en": "Ormanjhi", "hi": "ओरमांझी", "aliases": ["ormanjhi", "ormanji", "ormaanjhi", "ओरमांझी", "ओरमांजी", "ओरमाझी"], "lat": 23.47, "lng": 85.47 },
+  { "id": "kanke", "en": "Kanke", "hi": "कांके", "aliases": ["kanke", "kaanke", "kanké", "कांके", "काँके", "कांखे"], "lat": 23.43, "lng": 85.32 },
+  { "id": "namkum", "en": "Namkum", "hi": "नामकुम", "aliases": ["namkum", "naamkum", "namkom", "नामकुम", "नामकूम"], "lat": 23.33, "lng": 85.38 },
+  { "id": "bero", "en": "Bero", "hi": "बेड़ो", "aliases": ["bero", "bedo", "berho", "बेड़ो", "बेडो", "बेरो"], "lat": 23.33, "lng": 85.05 },
+  { "id": "mandar", "en": "Mandar", "hi": "मांडर", "aliases": ["mandar", "maandar", "mander", "मांडर", "माँडर", "मंदर"], "lat": 23.45, "lng": 85.10 }
+]

@@ -1,0 +1,78 @@
+import { ProviderCard } from './RescuePlan.jsx';
+import { inr } from '../labels.js';
+
+const STEPS = ['requested', 'accepted', 'en_route', 'arrived'];
+
+function Progress({ item, t }) {
+  if (['cancelled', 'dropped'].includes(item.status)) {
+    return <span className="rounded-full bg-alert-100 px-3 py-1 font-bold text-alert-600">✕ {t.statuses[item.status]}</span>;
+  }
+  const idx = STEPS.indexOf(item.status);
+  return (
+    <div className="w-full">
+      <div className="mb-1 flex justify-between text-xs">
+        {STEPS.map((s, i) => (
+          <span key={s} className={i <= idx ? 'font-bold text-forest-700' : 'text-earth-700/60'}>{t.statuses[s]}</span>
+        ))}
+      </div>
+      <div className="h-2.5 overflow-hidden rounded-full bg-cream-200">
+        <div
+          className="h-full rounded-full bg-gradient-to-r from-forest-500 to-forest-700 transition-all duration-700"
+          style={{ width: `${item.status === 'arrived' ? 100 : item.status === 'en_route' ? 50 + item.progress * 45 : idx * 22 + 5}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+export default function Tracker({ session, meta, t, lang, send, busy, onCancelDemo, onReset }) {
+  const b = session.booking;
+  if (!b) return null;
+  const pending = session.stage === 'backup_pending' ? session.pendingBackup : null;
+  const active = b.items.filter((i) => !['cancelled', 'dropped'].includes(i.status));
+  const arrived = active.filter((i) => i.status === 'arrived').length;
+  const total = active.reduce((s, i) => s + i.cost, 0);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-end gap-3">
+        <div>
+          <h2 className="font-display text-3xl font-bold text-forest-800">{t.tracker}</h2>
+          <p className="text-earth-700">{t.bookingNo} <span className="font-bold">{b.id}</span> · <span className="rounded bg-sun-100 px-1.5 text-xs font-bold text-earth-700">DEMO</span></p>
+        </div>
+        <div className="ml-auto text-right">
+          <p className="font-display text-3xl font-bold text-forest-700">{arrived}/{active.length}</p>
+          <p className="text-sm text-earth-700">{t.statuses.arrived} · {inr(total)}</p>
+        </div>
+      </div>
+      <p className="text-xs text-earth-700/80">⏩ {t.timeNote}</p>
+
+      {pending && (
+        <div className="rise rounded-3xl border-2 border-sun-500 bg-sun-100 p-4" role="alertdialog" aria-label={t.backupTitle}>
+          <p className="mb-3 text-lg font-bold text-earth-700">🔁 {t.backupTitle}</p>
+          <ProviderCard item={pending.backup} meta={meta} t={t} lang={lang} tone="backup" />
+          <div className="mt-3 flex gap-3">
+            <button disabled={busy} onClick={() => send(lang === 'hi' ? 'हां, बुक करो' : 'Yes, book it')} className="h-14 flex-[2] rounded-2xl bg-forest-700 text-lg font-bold text-cream-50 shadow-lg hover:bg-forest-600">✓ {t.acceptBackup}</button>
+            <button disabled={busy} onClick={() => send(lang === 'hi' ? 'नहीं' : 'No')} className="h-14 flex-1 rounded-2xl border-2 border-forest-700 bg-white text-lg font-bold text-forest-800">{t.declineBackup}</button>
+          </div>
+        </div>
+      )}
+
+      <div className="space-y-3">
+        {b.items.map((i, idx) => (
+          <ProviderCard key={`${i.providerId}-${idx}`} item={i} meta={meta} t={t} lang={lang} tone={['cancelled', 'dropped'].includes(i.status) ? 'muted' : i.isBackup ? 'backup' : 'default'}>
+            {i.isBackup && <span className="rounded-full bg-sun-500 px-3 py-1 text-xs font-bold text-forest-900">{t.backup}</span>}
+            <Progress item={i} t={t} />
+          </ProviderCard>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap gap-3">
+        <button onClick={onCancelDemo} disabled={!!pending || !active.length} className="rounded-2xl border-2 border-dashed border-alert-600 px-4 py-3 font-bold text-alert-600 transition hover:bg-alert-100 disabled:opacity-40">
+          ⚠ {t.simulateCancel}
+        </button>
+        <button onClick={onReset} className="rounded-2xl bg-cream-200 px-4 py-3 font-bold text-forest-800 hover:bg-cream-50">↺ {t.newRequest}</button>
+      </div>
+    </div>
+  );
+}
