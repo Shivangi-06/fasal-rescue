@@ -53,10 +53,23 @@ cd server && npm install && npm test
 
 ## 🎨 Design
 
-- **One-stop home:** a green hero with one big "speak" card, then round icon buttons. *Book help* covers harvester, tractor, labour and transport; *Find out* covers weather, mandi prices, PM-KISAN, insurance and loans; *Ask an expert* covers the crop doctor and the helpline. Every tap "says" the words for the farmer, so tapping and speaking take the same path.
-- **Colours:** leaf green for the brand and main actions, marigold orange for warmth and the speaking mic, red only for urgency.
-- **Type:** [Anek](https://fonts.google.com/?query=Anek), an Indian type family with versions for all 10 scripts, so every language looks consistent.
-- **Speaking bar:** a floating pill at the bottom of every screen, with a live waveform while the mic listens and auto-send for Wispr Flow dictation. `prefers-reduced-motion` is respected.
+**Designed for the farmer:** one big mic in the middle of the screen, large text, round picture buttons, and every action reachable by voice or a single tap.
+
+- **Farm hero:** a field at sunrise drawn in SVG. Wheat sways, clouds drift, a tractor crosses the far field, and the sun glows brighter while the mic listens. The mic sits centred on the field.
+- **One-stop home:** *Book help* covers harvester, tractor, labour and transport; *Find out* covers weather, mandi prices, PM-KISAN, insurance and loans; *Ask an expert* covers the crop doctor and the helpline. Tapping a button "says" the words, so tapping and speaking take the same path.
+- **Khet palette** (taken from the field):
+
+| Name | Hex | Used for |
+|---|---|---|
+| Paddy green | `#2E7D32` | brand, main actions |
+| Deep leaf | `#1B5E20` | headings, speaking bar |
+| Wheat gold | `#E9A825` | warmth, the listening mic |
+| Soil brown | `#3B2A1E` | body text |
+| Sky blue | `#9FD6EC` | hero sky |
+| Morning haze | `#F6F8F2` | background |
+| Alert red | `#D64545` | urgency only |
+
+- **Type:** [Anek](https://fonts.google.com/?query=Anek), an Indian type family with versions for all 10 scripts. `prefers-reduced-motion` stops all animation.
 
 ## ❓ Ask anything: farmer help desk
 

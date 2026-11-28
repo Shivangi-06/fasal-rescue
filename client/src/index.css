@@ -8,25 +8,28 @@
   - Paper is a clean, slightly green-tinted white; mitti is the text grey.
 */
 @theme {
-  --color-hara-900: #0b3d20;
-  --color-hara-800: #0f5a2e;
-  --color-hara-700: #137a3d;
-  --color-hara-600: #1e9e4f;
-  --color-hara-500: #34b864;
-  --color-hara-100: #e3f6e9;
+  /* Khet palette — taken from the field itself */
+  --color-hara-900: #12391c;  /* deep leaf */
+  --color-hara-800: #1b5e20;
+  --color-hara-700: #2e7d32;  /* paddy green: brand, main actions */
+  --color-hara-600: #388e3c;
+  --color-hara-500: #4caf50;
+  --color-hara-100: #e8f5e9;
+  --color-genda-500: #e9a825; /* wheat gold: warmth, the speaking mic */
+  --color-genda-400: #f4c45a;
+  --color-genda-100: #fdf3dc;
+  --color-mitti-700: #3b2a1e; /* soil brown: text */
+  --color-mitti-600: #5c4433;
+  --color-mitti-500: #8a7262;
   --color-paper-50: #ffffff;
-  --color-paper-100: #f4f7f4;
-  --color-paper-200: #e3eae4;
-  --color-mitti-700: #3d4a41;
-  --color-mitti-600: #56635a;
-  --color-mitti-500: #7d8a81;
-  --color-genda-500: #f28c1b;
-  --color-genda-400: #f6a845;
-  --color-genda-100: #fff1de;
-  --color-kumkum-600: #d0353f;
-  --color-kumkum-100: #fde3e4;
-  --color-dhaan-600: #1e9e4f;
-  --color-dhaan-100: #e3f6e9;
+  --color-paper-100: #f6f8f2; /* morning field haze: background */
+  --color-paper-200: #e4ebdd;
+  --color-akash-300: #9fd6ec; /* sky */
+  --color-akash-100: #e3f4fa;
+  --color-kumkum-600: #d64545; /* urgency only */
+  --color-kumkum-100: #fbe3e3;
+  --color-dhaan-600: #388e3c;
+  --color-dhaan-100: #e8f5e9;
   --font-sans: "Anek Latin", "Anek Devanagari", "Anek Bangla", "Anek Tamil", "Anek Telugu", "Anek Kannada", "Anek Gujarati", "Anek Gurmukhi", "Anek Odia", "Nirmala UI", system-ui, sans-serif;
   --font-display: var(--font-sans);
 }
@@ -56,6 +59,17 @@ body {
 .wave span:nth-child(6) { animation-delay: .5s; }
 .wave span:nth-child(7) { animation-delay: .6s; }
 @keyframes wave { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
+
+/* farm scene */
+.stalk { animation: sway 3.2s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+.cloud { animation: drift linear infinite; }
+@keyframes drift { from { transform: translateX(-300px); } to { transform: translateX(1300px); } }
+.tractor { animation: tractor 38s linear infinite; }
+@keyframes tractor { from { transform: translateX(-80px); } to { transform: translateX(1260px); } }
+.sun-glow { transform-box: fill-box; transform-origin: center; transition: opacity .4s; }
+.sun-glow.listening { animation: glow 1.6s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { transform: scale(1); opacity: .8; } 50% { transform: scale(1.25); opacity: 1; } }
 
 /* new answers settle in */
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }

@@ -1,4 +1,5 @@
 import { SAMPLES } from '../i18n.js';
+import FieldScene from '../components/FieldScene.jsx';
 
 const ICON = {
   harvester: '🌾', tractor: '🚜', labour: '👷', transport: '🛻',
@@ -55,44 +56,40 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, send, 
 
   return (
     <div>
-      {/* green hero, continuing the app bar */}
-      <div className="relative left-1/2 w-screen -translate-x-1/2 rounded-b-[2.5rem] bg-hara-700 px-4 pb-24 pt-6 text-white">
-        <div className="mx-auto max-w-3xl">
-          <h2 className="text-[2.1rem] font-bold leading-tight sm:text-5xl">{t.tagline}</h2>
-          {lang !== 'en' && <p className="mt-1 text-lg text-hara-100">One Voice Can Save a Harvest</p>}
-        </div>
-      </div>
+      {/* hero: a farm at sunrise with one big mic in the middle of the field */}
+      <div className="relative left-1/2 w-screen -translate-x-1/2 overflow-hidden">
+        <FieldScene listening={voice.listening} />
+        <div className="relative mx-auto flex min-h-[440px] max-w-3xl flex-col items-center px-4 pb-8 pt-8 text-center sm:min-h-[480px]">
+          <h2 className="text-[2rem] font-bold leading-tight text-hara-800 sm:text-5xl">{t.tagline}</h2>
+          {lang !== 'en' && <p className="mt-1 text-lg font-medium text-hara-700">One Voice Can Save a Harvest</p>}
 
-      <div className="relative z-10 mx-auto -mt-16 max-w-3xl space-y-5">
-        {/* the main action: speak */}
-        <div className="flex items-center gap-5 rounded-3xl bg-white p-5 shadow-xl shadow-hara-900/10 ring-1 ring-paper-200 sm:p-6">
-          <button
-            type="button"
-            onClick={onMic}
-            disabled={busy}
-            aria-label={t.micCta}
-            aria-pressed={voice.listening}
-            className={`relative grid h-20 w-20 shrink-0 place-items-center rounded-full text-white shadow-lg transition active:scale-95 disabled:opacity-50 sm:h-24 sm:w-24 ${
-              voice.listening ? 'bg-genda-500' : 'bg-hara-600 hover:bg-hara-700'
-            }`}
-          >
-            {voice.listening && (
-              <>
-                <span className="pulse-ring absolute inset-0 rounded-full bg-genda-500" aria-hidden />
-                <span className="pulse-ring delay absolute inset-0 rounded-full bg-genda-500" aria-hidden />
-              </>
-            )}
-            <span className="relative">
-              {voice.listening ? (
-                <span className="wave scale-125" aria-hidden><span /><span /><span /><span /><span /></span>
-              ) : (
-                <svg viewBox="0 0 24 24" className="h-10 w-10" fill="currentColor" aria-hidden><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z" /></svg>
+          <div className="mt-auto flex flex-col items-center pt-8">
+            <button
+              type="button"
+              onClick={onMic}
+              disabled={busy}
+              aria-label={t.micCta}
+              aria-pressed={voice.listening}
+              className="relative grid h-32 w-32 place-items-center rounded-full bg-white/90 p-2.5 shadow-2xl shadow-hara-900/30 transition active:scale-95 disabled:opacity-50 sm:h-36 sm:w-36"
+            >
+              {voice.listening && (
+                <>
+                  <span className="pulse-ring absolute inset-0 rounded-full bg-genda-400" aria-hidden />
+                  <span className="pulse-ring delay absolute inset-0 rounded-full bg-genda-400" aria-hidden />
+                </>
               )}
-            </span>
-          </button>
-          <div className="min-w-0">
-            <p className="text-2xl font-bold text-hara-800">{voice.listening ? t.micListening : t.micCta}</p>
-            <p className="mt-1 text-mitti-600" aria-live="polite">{voice.listening && voice.interim ? `“${voice.interim}”` : t.micHint}</p>
+              <span className={`relative grid h-full w-full place-items-center rounded-full text-white transition ${voice.listening ? 'bg-genda-500' : 'bg-hara-700 hover:bg-hara-800'}`}>
+                {voice.listening ? (
+                  <span className="wave scale-150" aria-hidden><span /><span /><span /><span /><span /></span>
+                ) : (
+                  <svg viewBox="0 0 24 24" className="h-12 w-12" fill="currentColor" aria-hidden><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z" /></svg>
+                )}
+              </span>
+            </button>
+            <div className="mt-4 rounded-2xl bg-white/90 px-5 py-2.5 shadow-lg backdrop-blur-sm">
+              <p className="text-xl font-bold text-hara-800">{voice.listening ? t.micListening : t.micCta}</p>
+              <p className="max-w-sm text-[15px] text-mitti-600" aria-live="polite">{voice.listening && voice.interim ? `“${voice.interim}”` : t.micHint}</p>
+            </div>
             {!voice.supported && (
               <p className="mt-2 rounded-xl bg-genda-100 px-3 py-1.5 text-[14px] text-mitti-700">
                 {lang === 'hi' ? 'इस ब्राउज़र में आवाज़ पहचान नहीं है — नीचे Wispr Flow से बोलकर लिखें।' : 'No speech recognition in this browser. Dictate below with Wispr Flow.'}
@@ -100,7 +97,9 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, send, 
             )}
           </div>
         </div>
+      </div>
 
+      <div className="relative z-10 mx-auto mt-6 max-w-3xl space-y-5">
         {/* latest reply */}
         {last && (
           <div key={last.at} className={`rise rounded-3xl p-5 ${answered ? 'bg-hara-800 text-white shadow-lg' : 'bg-white text-mitti-700 ring-1 ring-paper-200'}`}>
