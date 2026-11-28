@@ -311,3 +311,17 @@ export function extract(text, ctx = {}) {
 export function round2(n) {
   return Math.round(n * 100) / 100;
 }
+
+// ---------------------------------------------------------------- shared helpers for other modules
+/** Compile raw keywords (any script, "word=" = exact) for hasKeyword(). */
+export const compileKeywords = (list) => uniqKw(list.map(kw));
+/** Index of the first token span matching any compiled keyword, or -1. */
+export function keywordIndex(tokens, compiled) {
+  const hits = findKeyword(tokens, compiled);
+  return hits.length ? hits[0][0] : -1;
+}
+/** Threat keywords for pests (re-used by the help desk's crop-disease topic). */
+export const PEST_KEYWORDS = LEX.threats.pest;
+export const DEADLINE_KEYWORDS = Object.values(LEX.deadlines).flat();
+export const isStopWord = (t) => SETS.stop.has(t);
+export const RAIN_KEYWORDS = [...LEX.threats.rain, ...LEX.threats.storm, ...LEX.threats.hail];

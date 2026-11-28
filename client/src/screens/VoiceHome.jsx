@@ -1,8 +1,11 @@
 import MicButton from '../components/MicButton.jsx';
 import { SAMPLES } from '../i18n.js';
+import AskAnything from '../components/AskAnything.jsx';
 
-export default function VoiceHome({ t, lang, session, voice, onMic, send, busy, languages, onLang }) {
-  const welcome = session.transcript[0]?.text;
+export default function VoiceHome({ t, lang, session, meta, voice, onMic, send, busy, languages, onLang }) {
+  const last = [...session.transcript].reverse().find((m) => m.role === 'assistant');
+  const isAnswer = session.transcript.length > 1 && last && last !== session.transcript[0];
+  const lastUser = [...session.transcript].reverse().find((m) => m.role === 'user');
   // demo requests: the chosen language first, then Hinglish and English
   const third = lang === 'en' ? { key: 'ta', label: 'தமிழ்', text: SAMPLES.ta } : { key: 'en', label: 'English', text: SAMPLES.en };
   const samples = [
@@ -50,7 +53,16 @@ export default function VoiceHome({ t, lang, session, voice, onMic, send, busy, 
         </div>
       </div>
 
-      {welcome && <p className="mt-8 max-w-xl rounded-2xl bg-forest-600/40 px-5 py-3 text-[17px]">🗣️ {welcome}</p>}
+      {last && (
+        <div className={`rise mt-8 w-full max-w-2xl rounded-2xl px-5 py-4 text-left text-[17px] ${isAnswer ? 'bg-cream-50 text-forest-900 shadow-xl' : 'bg-forest-600/40'}`} key={last.at}>
+          {isAnswer && lastUser && <p className="mb-2 text-sm font-semibold text-earth-600">❓ {lastUser.text}</p>}
+          <p>🗣️ {last.text}</p>
+        </div>
+      )}
+
+      <div className="mt-8 w-full max-w-2xl">
+        <AskAnything meta={meta} lang={lang} send={send} busy={busy} dark />
+      </div>
 
       <div className="mt-8 w-full max-w-2xl">
         <p className="mb-3 text-sm font-semibold uppercase tracking-wide text-sun-100/90">{t.samples}</p>
@@ -68,6 +80,7 @@ export default function VoiceHome({ t, lang, session, voice, onMic, send, busy, 
           ))}
         </div>
       </div>
+      <p className="mt-6 text-xs text-cream-200/60">Weather data: Open-Meteo.com (CC BY 4.0)</p>
     </div>
   );
 }

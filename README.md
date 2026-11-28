@@ -38,7 +38,7 @@ cd ../server && npm install && npm start     # http://localhost:3000
 ```bash
 cd server && npm install && npm test
 ```
-34 automated tests cover:
+45 automated tests cover:
 - a full emergency request in each of the 10 languages
 - automatic language detection, including Hindi vs Marathi
 - spoken corrections and negations in regional languages
@@ -46,9 +46,29 @@ cd server && npm install && npm test
 - resource matching
 - any-village and GPS locations
 - the full booking journey, with cancellation and backup
+- help-desk topics in every language, with weather and AI tested against a simulated network (including AI failure)
 - the HTTP API
 
 ---
+
+## ❓ Ask anything: farmer help desk
+
+Besides the rescue flow, a farmer can ask everyday questions by voice in any of the 10 languages. A question asked in the middle of a booking is answered, and then the app repeats its pending question.
+
+| Topic | How it's answered | Needs a key? |
+|---|---|---|
+| 🌦️ Weather ("kal barish hogi kya?", "Pune ka mausam") | **Live 3-day forecast** from [Open-Meteo](https://open-meteo.com) (free, no key). For any village, town or GPS location it reports rain in mm, rain chance and max temperature. If heavy rain is coming, it offers to arrange a harvester. | No |
+| 💰 PM-KISAN | ₹6,000/year in 3 instalments, eKYC, helpline 155261 / 011-24300606 | No |
+| 🛡️ Crop insurance (PMFBY) | Premium caps 2% / 1.5% / 5%, report losses within 72 h, helpline 14447 | No |
+| 🏦 Kisan Credit Card | 7% (≈4% with prompt repayment), collateral-free up to ₹2 lakh, limit up to ₹5 lakh | No |
+| 📈 Mandi prices | Points to eNAM / Agmarknet / Kisan Call Centre (no live prices offline) and offers transport | No |
+| 🐛 Crop disease / pests | Safe guidance: no guessed doses; contact the KVK or Kisan Call Centre | No |
+| 📞 Expert helpline | Kisan Call Centre 1800-180-1551, 6 AM–10 PM, 22 languages | No |
+| 💬 **Anything else** | **Optional AI** (Gemini or Claude) answers in the farmer's language, in ≤4 spoken sentences, with safety rules (no pesticide doses, no invented numbers). | **Optional.** Without a key the app says "AI key not set" and gives the Kisan Call Centre number. |
+
+Scheme facts were checked against official sources in Nov 2026; amounts and limits can change, so the app always points to the official helpline.
+
+**To turn on the AI** (optional): copy `.env.example` to `.env`, set `GEMINI_API_KEY=...` (or `ANTHROPIC_API_KEY=...`), and run `docker compose up --build` again. `GET /api/health` shows whether AI is enabled.
 
 ## 🌐 Languages
 
@@ -78,7 +98,8 @@ cd server && npm install && npm test
 | Hands-free mode | After the first mic tap, the mic re-opens by itself after each spoken reply | No |
 | Spoken replies | Browser Text-to-Speech in the farmer's language. **Microsoft Edge** includes natural voices for all 10 languages; Chrome on Windows mainly has Hindi and English. If a language has no voice on the device, replies are shown as text (we never read Tamil with an English voice). | No |
 | Tap-to-answer | Every follow-up question shows big answer chips in the farmer's language, plus "Use my location" | No |
-| Understanding | Local rule-based NLU (`server/src/nlu.js`) for Devanagari, Roman Hindi and English | No |
+| Understanding | Local rule-based NLU (`server/src/nlu.js`) for 10 languages | No |
+| Open questions | Built-in help desk; optional Gemini / Claude | Optional |
 
 **Fallbacks:** if speech recognition is unsupported, blocked or offline, the app shows a clear message and the farmer can type or dictate with Wispr Flow. Three labelled **demo requests** are also provided. Conversation state is saved on the server and in `localStorage`, so a reload does not lose progress. Only transcribed text is stored, **never raw audio**.
 
@@ -99,6 +120,9 @@ client/ (React + Tailwind, Vite)          server/ (Node.js + Express)
  ├─ voice.js     mic + TTS hooks           ├─ nlu.js      10-language extraction + corrections
  │                                          ├─ lang/       one pack per language + auto-detection
  │                                          ├─ network.js  pilot dataset or simulated local network
+ │                                          ├─ assistant.js routes each message: rescue vs question
+ │                                          ├─ helpdesk.js 7 help topics + live weather (Open-Meteo)
+ │                                          ├─ ai.js       optional Gemini / Claude for anything else
  ├─ screens/     Voice Home                ├─ dialog.js   conversation state machine + bookings
  │               Emergency Assessment      ├─ matcher.js  distance/ETA/cost ranking, labour group pooling
  │               Resource Matching         ├─ i18n.js     composes spoken replies from the language packs
@@ -120,6 +144,7 @@ client/ (React + Tailwind, Vite)          server/ (Node.js + Express)
 | GET/PATCH | `/api/sessions/:id` | restore state or switch language |
 | POST | `/api/sessions/:id/messages` | `{ text }`, one farmer utterance |
 | POST | `/api/sessions/:id/location` | `{ lat, lng }`, share GPS location |
+| (same) | `/api/sessions/:id/messages` | also answers help-desk / AI questions; response `kind` = `rescue`, `weather`, `pmkisan`, …, `ai` or `general` |
 | GET | `/api/sessions/:id/network` | providers serving this session's place |
 | POST | `/api/sessions/:id/simulate-cancel` | demo: a provider cancels, and a backup is proposed |
 
@@ -135,6 +160,7 @@ client/ (React + Tailwind, Vite)          server/ (Node.js + Express)
 - The rule-based NLU covers the core harvest-emergency vocabulary in 10 languages, not open-ended conversation. Regional phrasing still needs review by native speakers.
 - Languages outside these 10 (e.g. Malayalam, Assamese, Urdu) are not understood yet.
 - Outside the 5 Jharkhand pilot villages, providers are simulated.
+- Truly open-ended questions need the optional AI key; live mandi prices are not available yet; the weather forecast needs internet.
 
 ## 🗺️ Roadmap (finale)
 Predictive weather alerts · community resource sharing (split a harvester across neighbouring farms) · UPI payments · an IVR phone line for feature phones · an optional AI understanding layer for open-ended speech and more languages · provider app · FPO and cooperative partnerships.

@@ -6,4 +6,10 @@ services:
       - "3000:3000"
     environment:
       - PORT=3000
+      # Optional — read from a .env file next to this one if present; empty otherwise.
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-3.6-flash}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - ANTHROPIC_MODEL=${ANTHROPIC_MODEL:-claude-haiku-5-5}
+      - OFFLINE=${OFFLINE:-0}
     restart: unless-stopped

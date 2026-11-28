@@ -1,5 +1,6 @@
 import { ProviderCard } from './RescuePlan.jsx';
 import { inr } from '../labels.js';
+import AskAnything from '../components/AskAnything.jsx';
 
 const STEPS = ['requested', 'accepted', 'en_route', 'arrived'];
 
@@ -65,6 +66,10 @@ export default function Tracker({ session, meta, t, lang, send, busy, onCancelDe
             <Progress item={i} t={t} />
           </ProviderCard>
         ))}
+      </div>
+
+      <div className="rounded-3xl border-2 border-cream-200 bg-cream-50 p-4">
+        <AskAnything meta={meta} lang={lang} send={send} busy={busy} />
       </div>
 
       <div className="flex flex-wrap gap-3">

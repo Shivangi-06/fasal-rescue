@@ -2,12 +2,15 @@ import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createSession, handleMessage, bookingView, simulateCancellation, setLocation } from './dialog.js';
+import { createSession, bookingView, simulateCancellation, setLocation } from './dialog.js';
 import { SessionStore } from './store.js';
 import { CROP_IDS, THREAT_IDS, MACHINE_IDS, UNIT_FACTORS } from './nlu.js';
 import { LANG_CODES, PACKS, isLang, languageList } from './lang/index.js';
 import { networkFor } from './network.js';
 import { T } from './i18n.js';
+import { respond } from './assistant.js';
+import { aiConfig, aiStatus } from './ai.js';
+import { topicLabels, uiStrings } from './helpdesk.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(here, '..', 'data');
@@ -24,8 +27,10 @@ function view(session) {
   return { ...session, booking: bookingView(session.booking) };
 }
 
-export function createApp({ storeFile = null, staticDir = null } = {}) {
+export function createApp({ storeFile = null, staticDir = null, svc = null } = {}) {
   const db = loadDb();
+  // services for the help desk: live weather (Open-Meteo, no key) and optional AI (key from .env)
+  const services = svc ?? { fetch: process.env.OFFLINE === '1' ? null : globalThis.fetch, ai: aiConfig() };
   const store = new SessionStore(storeFile);
   const app = express();
   app.disable('x-powered-by');
@@ -38,7 +43,7 @@ export function createApp({ storeFile = null, staticDir = null } = {}) {
   };
 
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, providers: db.providers.length, villages: db.villages.length, keysRequired: false });
+    res.json({ ok: true, providers: db.providers.length, villages: db.villages.length, keysRequired: false, ai: aiStatus(services.ai), weather: services.fetch ? 'open-meteo' : 'offline' });
   });
 
   // labels[group][id][lang] for every supported language
@@ -54,7 +59,10 @@ export function createApp({ storeFile = null, staticDir = null } = {}) {
       units: labelsFor('units', Object.keys(UNIT_FACTORS)),
       deadline: labelsFor('deadline', ['tonight', 'today', 'tomorrow', 'dayafter', 'days', 'hours']),
       labourWord: Object.fromEntries(LANG_CODES.map((l) => [l, PACKS[l].labels.labourWord])),
+      helpTopics: topicLabels(),
     },
+    helpUi: uiStrings(),
+    ai: aiStatus(services.ai),
     simulated: true,
   };
   app.get('/api/meta', (_req, res) => res.json(meta));
@@ -83,15 +91,19 @@ export function createApp({ storeFile = null, staticDir = null } = {}) {
     res.json(view(store.save(s)));
   });
 
-  app.post('/api/sessions/:id/messages', (req, res) => {
-    const s = getSession(req, res);
-    if (!s) return;
-    const text = req.body?.text;
-    if (typeof text !== 'string') return res.status(400).json({ error: 'text_required' });
-    if (text.length > 1000) return res.status(413).json({ error: 'text_too_long' });
-    const { reply } = handleMessage(s, text, db);
-    store.save(s);
-    res.json({ reply, session: view(s) });
+  app.post('/api/sessions/:id/messages', async (req, res, next) => {
+    try {
+      const s = getSession(req, res);
+      if (!s) return;
+      const text = req.body?.text;
+      if (typeof text !== 'string') return res.status(400).json({ error: 'text_required' });
+      if (text.length > 1000) return res.status(413).json({ error: 'text_too_long' });
+      const { reply, kind } = await respond(s, text, db, services);
+      store.save(s);
+      res.json({ reply, kind: kind ?? 'rescue', session: view(s) });
+    } catch (err) {
+      next(err);
+    }
   });
 
   app.post('/api/sessions/:id/location', (req, res) => {
