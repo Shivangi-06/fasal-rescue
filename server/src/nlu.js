@@ -1,158 +1,129 @@
-// Fasal Rescue — local, key-free language understanding for Hindi (Devanagari),
-// Roman Hindi / Hinglish and English farmer requests.
-// No external API is called: everything here is rule-based and deterministic,
-// so the core flow works offline and without secret keys.
+// Fasal Rescue — local, key-free language understanding for 10 Indian languages
+// (Hindi, English, Bengali, Marathi, Tamil, Telugu, Kannada, Gujarati, Punjabi, Odia)
+// plus Roman Hindi / Hinglish. Keywords from every language pack are merged, so a
+// farmer can mix languages in one sentence. No external API is called.
+import { PACKS, LANG_CODES } from './lang/index.js';
+import { normalize, isIndic } from './text.js';
 
-const DEV_DIGITS = '०१२३४५६७८९';
+export { normalize };
 
-/** Lower-case, unify Devanagari variants, strip punctuation. */
-export function normalize(text) {
-  let t = String(text ?? '').normalize('NFD');
-  t = t.replace(/़/g, ''); // nukta: ड़ -> ड, ज़ -> ज
-  t = t.replace(/ँ/g, 'ं'); // chandrabindu -> anusvara: पाँच -> पांच
-  t = t.normalize('NFC').toLowerCase();
-  t = t.replace(/[०-९]/g, (d) => String(DEV_DIGITS.indexOf(d)));
-  t = t.replace(/(\d)\s*-\s*(\d)/g, '$1 $2'); // "5-6" -> "5 6"
-  t = t.replace(/(?<!\d)\.|\.(?!\d)/g, ' '); // keep decimals like 2.5
-  t = t.replace(/[।॥,!?;:"'“”‘’()[\]{}…/\\-]/g, ' ');
-  t = t.replace(/(\d)([a-zऀ-ॿ])/g, '$1 $2'); // "5mazdoor" -> "5 mazdoor"
-  return t.replace(/\s+/g, ' ').trim();
+export const CROP_IDS = ['paddy', 'wheat', 'maize', 'potato', 'vegetables', 'mustard', 'pulses', 'ragi', 'cotton', 'sugarcane', 'soybean', 'groundnut'];
+export const THREAT_IDS = ['rain', 'storm', 'hail', 'flood', 'pest', 'ready'];
+export const MACHINE_IDS = ['harvester', 'reaper', 'tractor', 'thresher', 'transport'];
+export const UNIT_FACTORS = { acre: 1, bigha: 0.625, decimal: 0.01, hectare: 2.47, guntha: 0.025, kanal: 0.125, cent: 0.01 };
+const THREAT_PRIORITY = ['hail', 'storm', 'flood', 'pest', 'rain']; // most specific first
+const HARVESTER_CROPS = ['paddy', 'wheat', 'ragi', 'maize', 'soybean'];
+const DEADLINE_HOURS = { tonight: 8, dayafter: 48, today: 12, tomorrow: 24 }; // check order matters
+
+// ---------------------------------------------------------------- keyword compilation
+// A keyword is { text, exact }. "word=" in a pack means exact-match only.
+function kw(raw) {
+  const exact = raw.endsWith('=');
+  return { text: normalize(exact ? raw.slice(0, -1) : raw), exact };
 }
+const uniqKw = (list) => {
+  const seen = new Map();
+  for (const k of list) if (k.text && !seen.has(k.text)) seen.set(k.text, k);
+  return [...seen.values()];
+};
+const allPacks = LANG_CODES.map((c) => PACKS[c]);
+const gather = (fn) => uniqKw(allPacks.flatMap((p) => (fn(p) || []).map(kw)));
+const gatherById = (ids, lexKey, labelKey) =>
+  Object.fromEntries(ids.map((id) => [id, gather((p) => [...(p.lex[lexKey]?.[id] || []), ...(labelKey && p.labels[labelKey]?.[id] ? [p.labels[labelKey][id]] : [])])]));
 
-const norm = (list) => list.map(normalize);
+const LEX = {
+  crops: gatherById(CROP_IDS, 'crops', 'crops'),
+  threats: gatherById(THREAT_IDS, 'threats', null),
+  machines: gatherById(MACHINE_IDS, 'machines', 'machines'),
+  units: gatherById(Object.keys(UNIT_FACTORS), 'units', 'units'),
+  deadlines: Object.fromEntries(Object.keys(DEADLINE_HOURS).map((id) => [id, gather((p) => [...(p.lex.deadlines?.[id] || []), p.labels.deadline?.[id]].filter(Boolean))])),
+  genericMachine: gather((p) => p.lex.genericMachine),
+  labour: gather((p) => [...p.lex.labour, p.labels.labourWord]),
+  days: gather((p) => p.lex.days),
+  hours: gather((p) => p.lex.hours),
+  neg: gather((p) => p.lex.neg),
+  only: gather((p) => p.lex.only),
+  notFound: gather((p) => p.lex.notFound),
+  villageMarkers: gather((p) => p.lex.villageMarkers),
+  both: gather((p) => p.lex.both),
+};
+const SETS = {
+  neg: new Set(LEX.neg.map((k) => k.text)),
+  notFound: new Set(LEX.notFound.map((k) => k.text)),
+  stop: new Set(allPacks.flatMap((p) => p.lex.stop).map(normalize)),
+  yes: new Set(allPacks.flatMap((p) => p.lex.yes).map(normalize)),
+  no: new Set(allPacks.flatMap((p) => p.lex.no).map(normalize)),
+  status: new Set(allPacks.flatMap((p) => p.lex.status).map(normalize)),
+  reset: new Set(allPacks.flatMap((p) => p.lex.reset).map(normalize)),
+};
+const YES_LOCAL = Object.fromEntries(LANG_CODES.map((c) => [c, new Set((PACKS[c].lex.yesLocal || []).map(normalize))]));
+const CORRECTION_GLUE = new Set(['balki', 'बल्कि', 'but', 'par', 'पर'].map(normalize));
+// Words that are negations in some languages but softeners/fillers elsewhere: never a plain "no".
+const WEAK_NEG = new Set(['ना'].map(normalize));
 
 // ---------------------------------------------------------------- numbers
-const NUMBER_WORDS = {
-  ek: 1, ik: 1, one: 1, एक: 1,
-  do: 2, two: 2, दो: 2,
-  teen: 3, tin: 3, three: 3, तीन: 3,
-  char: 4, chaar: 4, chār: 4, four: 4, चार: 4,
-  paanch: 5, panch: 5, paach: 5, pach: 5, panj: 5, five: 5, पांच: 5, पाच: 5,
-  chhe: 6, chhah: 6, chah: 6, chhai: 6, che: 6, chha: 6, six: 6, छह: 6, छः: 6, छे: 6, छ: 6,
-  saat: 7, sat: 7, seven: 7, सात: 7,
-  aath: 8, ath: 8, aat: 8, eight: 8, आठ: 8,
-  nau: 9, nao: 9, nine: 9, नौ: 9,
-  das: 10, dus: 10, ten: 10, दस: 10,
-  gyarah: 11, eleven: 11, ग्यारह: 11,
-  barah: 12, baarah: 12, twelve: 12, बारह: 12,
-  terah: 13, तेरह: 13, chaudah: 14, चौदह: 14,
-  pandrah: 15, fifteen: 15, पंद्रह: 15, पन्द्रह: 15,
-  solah: 16, सोलह: 16, bees: 20, bis: 20, twenty: 20, बीस: 20,
-  pachees: 25, pachis: 25, पच्चीस: 25, tees: 30, thirty: 30, तीस: 30,
-  aadha: 0.5, adha: 0.5, half: 0.5, आधा: 0.5,
-  dedh: 1.5, derh: 1.5, डेढ: 1.5,
-  dhai: 2.5, dhaai: 2.5, ढाई: 2.5,
-};
-const NUMBER_MAP = Object.fromEntries(Object.entries(NUMBER_WORDS).map(([k, v]) => [normalize(k), v]));
+const NUMBER_MAP = {};
+for (const p of allPacks) for (const [w, v] of Object.entries(p.lex.numbers || {})) NUMBER_MAP[normalize(w)] = v;
+const INDIC_NUMBER_WORDS = Object.keys(NUMBER_MAP).filter((w) => isIndic(w) && w.length >= 3).sort((a, b) => b.length - a.length);
 
 export function parseNumber(token) {
-  if (token == null) return null;
+  if (token == null || token === '') return null;
   if (/^\d+(\.\d+)?$/.test(token)) return Number(token);
-  return Object.prototype.hasOwnProperty.call(NUMBER_MAP, token) ? NUMBER_MAP[token] : null;
+  if (Object.prototype.hasOwnProperty.call(NUMBER_MAP, token)) return NUMBER_MAP[token];
+  // agglutinated forms: "ऐदुगुरु"-style "ఐదుగురు", "পাঁচজন", "पांचों"
+  if (isIndic(token)) {
+    const w = INDIC_NUMBER_WORDS.find((x) => token.startsWith(x));
+    if (w) return NUMBER_MAP[w];
+  }
+  return null;
 }
 
-// ---------------------------------------------------------------- lexicon
-const NEGATIONS = norm(['nahi', 'nahin', 'nai', 'nhi', 'not', 'no', 'नहीं', 'नही', 'ना', 'mat', 'मत', 'bina', 'बिना']);
-const NOT_FOUND_WORDS = norm(['mil', 'mila', 'mili', 'milta', 'milti', 'milega', 'available', 'aa', 'aaya', 'aayi', 'मिल', 'मिला', 'मिली', 'मिलती', 'मिलता', 'आ', 'hai', 'है', 'ho', 'हो']);
-const ONLY_WORDS = norm(['sirf', 'only', 'keval', 'kewal', 'bas', 'सिर्फ', 'केवल', 'बस']);
-
-export const CROPS = {
-  paddy: { en: 'Paddy', hi: 'धान', kw: ['dhan', 'dhaan', 'paddy', 'rice', 'chawal', 'chaawal', 'धान', 'चावल'] },
-  wheat: { en: 'Wheat', hi: 'गेहूं', kw: ['gehun', 'gehu', 'gehoon', 'gehoo', 'wheat', 'गेहूं', 'गेहू', 'गेंहू'] },
-  maize: { en: 'Maize', hi: 'मक्का', kw: ['makka', 'makai', 'maize', 'corn', 'मक्का', 'मकई'] },
-  potato: { en: 'Potato', hi: 'आलू', kw: ['aloo', 'alu', 'potato', 'potatoes', 'आलू'] },
-  vegetables: { en: 'Vegetables', hi: 'सब्जी', kw: ['sabzi', 'sabji', 'sabziyan', 'vegetable', 'vegetables', 'tamatar', 'tomato', 'tomatoes', 'सब्जी', 'सब्जियां', 'टमाटर'] },
-  mustard: { en: 'Mustard', hi: 'सरसों', kw: ['sarson', 'sarso', 'mustard', 'सरसों', 'सरसो'] },
-  pulses: { en: 'Pulses', hi: 'दाल', kw: ['dal', 'daal', 'arhar', 'pulses', 'दाल', 'अरहर'] },
-  ragi: { en: 'Ragi (Marua)', hi: 'मड़ुआ', kw: ['marua', 'madua', 'ragi', 'मडुआ', 'मरुआ'] },
-};
-
-export const EMERGENCIES = {
-  rain: { en: 'Heavy rain expected', hi: 'भारी बारिश का खतरा', kw: ['baarish', 'barish', 'barsaat', 'barsat', 'baarsh', 'rain', 'raining', 'rainfall', 'rains', 'बारिश', 'बरसात', 'वर्षा', 'बारीश'] },
-  storm: { en: 'Storm expected', hi: 'तूफान/आंधी का खतरा', kw: ['toofan', 'tufan', 'toofaan', 'aandhi', 'andhi', 'storm', 'cyclone', 'तूफान', 'तुफान', 'आंधी', 'चक्रवात'] },
-  hail: { en: 'Hailstorm expected', hi: 'ओले गिरने का खतरा', kw: ['ole', 'ola', 'hail', 'hailstorm', 'ओले', 'ओला'] },
-  flood: { en: 'Flooding risk', hi: 'बाढ़ का खतरा', kw: ['baadh', 'badh', 'flood', 'flooding', 'बाढ'] },
-  pest: { en: 'Pest attack', hi: 'कीट का हमला', kw: ['keeda', 'kida', 'keede', 'kide', 'pest', 'pests', 'insects', 'कीडे', 'कीडा', 'कीट'] },
-  ready: { en: 'Crop ready, harvest is urgent', hi: 'फसल तैयार, कटाई ज़रूरी', kw: ['taiyaar', 'taiyar', 'tayyar', 'tayar', 'ready', 'pak', 'paki', 'पकी', 'पक', 'तैयार'] },
-};
-
-export const MACHINES = {
-  harvester: { en: 'Combine harvester', hi: 'हार्वेस्टर', kw: ['harvester', 'harvesting', 'harvestor', 'combine', 'हार्वेस्टर', 'हार्वेस्टिंग', 'कंबाइन', 'कम्बाइन', 'katai machine', 'कटाई मशीन'] },
-  reaper: { en: 'Reaper', hi: 'रीपर', kw: ['reaper', 'reeper', 'रीपर'] },
-  tractor: { en: 'Tractor', hi: 'ट्रैक्टर', kw: ['tractor', 'tractors', 'tactor', 'tektar', 'ट्रैक्टर', 'ट्रेक्टर', 'टैक्टर'] },
-  thresher: { en: 'Thresher', hi: 'थ्रेशर', kw: ['thresher', 'threshing', 'dauni', 'dawni', 'थ्रेशर', 'थ्रेसर', 'दौनी'] },
-  transport: { en: 'Transport to mandi', hi: 'मंडी तक ढुलाई', kw: ['trolley', 'trolly', 'trali', 'truck', 'tempo', 'pickup', 'gaadi', 'gadi', 'transport', 'mandi', 'ट्रॉली', 'ट्राली', 'ट्रक', 'गाडी', 'टेम्पो', 'मंडी'] },
-};
-const GENERIC_MACHINE = norm(['machine', 'machines', 'mashin', 'masheen', 'मशीन', 'मशीनें']);
-
-const LABOUR_KW = norm(['mazdoor', 'mazdur', 'majdoor', 'majdur', 'mazdooron', 'labour', 'labor', 'labours', 'labourers', 'laborers', 'labourer', 'worker', 'workers', 'aadmi', 'admi', 'log', 'logon', 'shramik', 'मजदूर', 'मजदुर', 'मजदूरों', 'लेबर', 'आदमी', 'लोग', 'श्रमिक', 'कामगार']);
-
-export const AREA_UNITS = {
-  acre: { factor: 1, en: 'acre', hi: 'एकड़', kw: ['acre', 'acres', 'akad', 'ekad', 'ekar', 'ekkad', 'एकड', 'एकर', 'एक्कड'] },
-  bigha: { factor: 0.625, en: 'bigha', hi: 'बीघा', kw: ['bigha', 'bighas', 'बीघा', 'बिघा'] },
-  decimal: { factor: 0.01, en: 'decimal', hi: 'डिसमिल', kw: ['decimal', 'decimals', 'dismil', 'disMil', 'डिसमिल', 'डिसमील'] },
-  hectare: { factor: 2.47, en: 'hectare', hi: 'हेक्टेयर', kw: ['hectare', 'hectares', 'hektar', 'हेक्टेयर'] },
-};
-
-const DEADLINES = [
-  { id: 'tonight', hours: 8, en: 'tonight', hi: 'आज रात', kw: ['aaj raat', 'aj raat', 'tonight', 'आज रात'] },
-  { id: 'dayafter', hours: 48, en: 'day after tomorrow', hi: 'परसों', kw: ['parso', 'parson', 'parsoon', 'day after tomorrow', 'परसों', 'परसो'] },
-  { id: 'today', hours: 12, en: 'today', hi: 'आज', kw: ['aaj', 'aj', 'today', 'आज'] },
-  { id: 'tomorrow', hours: 24, en: 'tomorrow', hi: 'कल', kw: ['kal', 'kall', 'tomorrow', 'कल'] },
-];
-const DAY_WORDS = norm(['din', 'dino', 'days', 'day', 'दिन', 'दिनों']);
-const HOUR_WORDS = norm(['ghanta', 'ghante', 'ghanton', 'hour', 'hours', 'hrs', 'घंटा', 'घंटे', 'घंटों']);
-
-const YES = norm(['haan', 'han', 'haa', 'ha', 'haanji', 'hanji', 'ji', 'yes', 'yeah', 'yep', 'yup', 'ok', 'okay', 'confirm', 'confirmed', 'theek', 'thik', 'thick', 'sahi', 'bilkul', 'pakka', 'book', 'accept', 'हां', 'हा', 'जी', 'ठीक', 'सही', 'बिल्कुल', 'बिलकुल', 'पक्का', 'कन्फर्म', 'ओके', 'बुक', 'हाँ']);
-// note: "na"/"ना" is deliberately absent — in Hindi it is often a softener ("kar do na").
-const NO = norm(['nahi', 'nahin', 'nai', 'nhi', 'no', 'nope', 'cancel', 'galat', 'mat', 'reject', 'decline', 'नहीं', 'नही', 'गलत', 'कैंसिल', 'रद्द', 'मत']);
-
-const VILLAGE_MARKERS = norm(['gaon', 'gaanv', 'gav', 'gaav', 'gram', 'village', 'गांव', 'गाव', 'ग्राम']);
-const STOP = new Set(norm(['mera', 'meri', 'mere', 'hamara', 'hamari', 'my', 'our', 'the', 'is', 'hai', 'ka', 'ki', 'ke', 'se', 'me', 'mein', 'name', 'naam', 'मेरा', 'मेरी', 'हमारा', 'है', 'का', 'की', 'के', 'से', 'में', 'नाम', 'in', 'from', 'at', 'hoon', 'hun', 'हूं']));
-
-// ---------------------------------------------------------------- helpers
-function kwMatchesToken(kw, tok) {
-  if (tok === kw) return true;
-  return kw.length >= 5 && tok.startsWith(kw);
+// ---------------------------------------------------------------- matching helpers
+function kwMatchesToken(k, tok) {
+  if (tok === k.text) return true;
+  if (k.exact) return false;
+  const min = isIndic(k.text) ? 3 : 5;
+  return k.text.length >= min && tok.startsWith(k.text);
 }
 
-/** Return every [startIndex, endIndex] where any keyword (single or multi-word) occurs. */
+/** Every [start, end] token span where any keyword (single or multi-word) occurs. */
 function findKeyword(tokens, keywords) {
   const hits = [];
-  for (const kwRaw of keywords) {
-    const kwTokens = normalize(kwRaw).split(' ');
-    for (let i = 0; i + kwTokens.length <= tokens.length; i++) {
+  for (const k of keywords) {
+    const parts = k.text.split(' ');
+    for (let i = 0; i + parts.length <= tokens.length; i++) {
       let ok = true;
-      for (let j = 0; j < kwTokens.length; j++) {
-        const last = j === kwTokens.length - 1;
-        if (!(last ? kwMatchesToken(kwTokens[j], tokens[i + j]) : tokens[i + j] === kwTokens[j])) { ok = false; break; }
+      for (let j = 0; j < parts.length; j++) {
+        const last = j === parts.length - 1;
+        const tk = { text: parts[j], exact: last ? k.exact : true };
+        if (!kwMatchesToken(tk, tokens[i + j])) { ok = false; break; }
       }
-      if (ok) hits.push([i, i + kwTokens.length - 1]);
+      if (ok) hits.push([i, i + parts.length - 1]);
     }
   }
   return hits.sort((a, b) => a[0] - b[0]);
 }
 
-const isNeg = (tok) => NEGATIONS.includes(tok);
+const isNeg = (tok) => SETS.neg.has(tok);
 const lastNegationIndex = (tokens) => tokens.reduce((acc, t, i) => (isNeg(t) ? i : acc), -1);
+const anyMachineKw = (tok) => MACHINE_IDS.some((id) => findKeyword([tok], LEX.machines[id]).length);
 
 /**
- * "paanch nahi saat mazdoor" -> "saat mazdoor"; "5 nahi balki 7" -> "7".
- * A number that is immediately negated and followed by another number is dropped.
+ * "paanch nahi saat mazdoor" -> "saat mazdoor"; "5 nahi balki 7" -> "7"; "ఐదు కాదు ఏడుగురు" -> "ఏడుగురు".
  */
 export function resolveNumberCorrections(tokens) {
   const out = [...tokens];
   for (let i = 0; i < out.length; i++) {
     if (!isNeg(out[i])) continue;
     let j = i + 1;
-    if (['balki', 'बल्कि', 'but', 'par', 'पर'].includes(out[j])) j++;
+    if (CORRECTION_GLUE.has(out[j])) j++;
     const before = parseNumber(out[i - 1]);
     const after = parseNumber(out[j]);
     if (before != null && after != null) {
-      out.splice(i - 1, j - (i - 1)); // remove "<old> nahi [balki]"
+      out.splice(i - 1, j - (i - 1));
       i = Math.max(-1, i - 2);
     } else if (out[i] === 'not' && parseNumber(out[i + 1]) != null && parseNumber(out[i + 2]) != null) {
-      out.splice(i, 2); // "not 5 7 workers" -> "7 workers"
+      out.splice(i, 2);
       i--;
     }
   }
@@ -172,28 +143,28 @@ function numberNear(tokens, idx, before = 3, after = 2) {
   return null;
 }
 
-/** Is the keyword at [s,e] negated as a *requirement* ("tractor nahi chahiye", "no tractor")? */
+/** Is the keyword at [s,e] negated as a requirement ("tractor nahi chahiye", "no tractor", "டிராக்டர் வேண்டாம்")? */
 function isNegatedRequirement(tokens, [s, e]) {
   const prev = tokens[s - 1];
-  if (prev && (isNeg(prev) && prev !== 'nahi' && prev !== 'nahin' && prev !== 'नहीं')) return true; // "no tractor", "bina tractor"
+  if (prev && isNeg(prev) && !WEAK_NEG.has(prev) && ['no', 'bina', 'बिना', 'without'].map(normalize).includes(prev)) return true;
   for (let k = e + 1; k <= Math.min(tokens.length - 1, e + 3); k++) {
-    if (isNeg(tokens[k])) {
+    const t = tokens[k];
+    if (SETS.notFound.has(t)) return false; // "machine nahi mil rahi", "యంత్రం దొరకడం లేదు"
+    if (parseNumber(t) != null) return false; // "mazdoor 5 nahi 7"
+    if (isNeg(t)) {
       const nxt = tokens[k + 1];
-      if (nxt && (NOT_FOUND_WORDS.includes(nxt) || parseNumber(nxt) != null)) return false; // "machine nahi mil rahi", "mazdoor 5 nahi 7"
-      if (nxt && Object.values(MACHINES).some((m) => findKeyword([nxt], m.kw).length)) return true; // "tractor nahi harvester"
+      if (nxt && (SETS.notFound.has(nxt) || parseNumber(nxt) != null)) return false;
       return true;
     }
-    if (parseNumber(tokens[k]) != null) return false;
+    if (anyMachineKw(t) || findKeyword([t], LEX.labour).length) return false; // next item started
   }
   return false;
 }
 
-function pickCategory(tokens, dict, { preferLast = false } = {}) {
+function pickById(tokens, dict, { preferLast = false } = {}) {
   const neg = lastNegationIndex(tokens);
   const found = [];
-  for (const [id, entry] of Object.entries(dict)) {
-    for (const hit of findKeyword(tokens, entry.kw)) found.push({ id, at: hit[0] });
-  }
+  for (const [id, kws] of Object.entries(dict)) for (const hit of findKeyword(tokens, kws)) found.push({ id, at: hit[0] });
   if (!found.length) return null;
   found.sort((a, b) => a.at - b.at);
   const afterNeg = found.filter((f) => f.at > neg);
@@ -201,62 +172,69 @@ function pickCategory(tokens, dict, { preferLast = false } = {}) {
   return (preferLast ? pool[pool.length - 1] : pool[0]).id;
 }
 
-// ---------------------------------------------------------------- public API
+// ---------------------------------------------------------------- villages / places
 export function detectVillage(tokens, villages, { pendingField } = {}) {
   const found = [];
-  for (const v of villages) {
-    for (const hit of findKeyword(tokens, v.aliases)) found.push({ id: v.id, at: hit[0] });
-  }
+  for (const v of villages) for (const hit of findKeyword(tokens, v.aliases.map(kw))) found.push({ id: v.id, at: hit[0] });
   if (found.length) {
     const neg = lastNegationIndex(tokens);
     found.sort((a, b) => a.at - b.at);
     const after = found.filter((f) => f.at > neg);
     return { village: (neg >= 0 && after.length ? after : found).at(-1).id };
   }
-  // unknown village name mentioned next to a marker word
-  for (const [s, e] of findKeyword(tokens, VILLAGE_MARKERS)) {
-    const cands = [tokens[e + 1], tokens[s - 1]].filter((t) => t && !STOP.has(t) && parseNumber(t) == null && !isNeg(t));
+  const usable = (t) => t && !SETS.stop.has(t) && parseNumber(t) == null && !isNeg(t) && !SETS.yes.has(t) && !SETS.no.has(t)
+    && !findKeyword([t], LEX.villageMarkers).length;
+  for (const [s, e] of findKeyword(tokens, LEX.villageMarkers)) {
+    const cands = [tokens[e + 1], tokens[s - 1]].filter(usable);
     if (cands.length) return { villageUnknown: cands[0] };
   }
   if (pendingField === 'village') {
-    const words = tokens.filter((t) => !STOP.has(t) && !VILLAGE_MARKERS.includes(t));
-    if (words.length >= 1 && words.length <= 3) return { villageUnknown: words.join(' ') };
+    const words = tokens.filter(usable);
+    if (words.length >= 1 && words.length <= 3 && words.length === tokens.filter((t) => !SETS.stop.has(t) && !findKeyword([t], LEX.villageMarkers).length).length) {
+      return { villageUnknown: words.join(' ') };
+    }
   }
   return {};
 }
 
+// ---------------------------------------------------------------- public API
+export function tokenize(text) {
+  const n = normalize(text);
+  return n ? n.split(' ') : [];
+}
+
+export const isStatusRequest = (tokens) => tokens.some((t) => SETS.status.has(t));
+export const isResetRequest = (tokens) => tokens.length <= 3 && tokens.some((t) => SETS.reset.has(t));
+
 /**
  * Extract structured emergency details from one utterance.
- * @param {string} text raw text (any script)
- * @param {{villages:Array, pendingField?:string}} ctx
+ * @param {string} text raw text (any supported script)
+ * @param {{villages:Array, pendingField?:string, currentCrop?:string, lang?:string}} ctx
  */
 export function extract(text, ctx = {}) {
   const villages = ctx.villages || [];
   const pendingField = ctx.pendingField || null;
-  const raw = normalize(text);
-  const tokens = resolveNumberCorrections(raw ? raw.split(' ') : []);
+  const tokens = resolveNumberCorrections(tokenize(text));
   const result = {};
 
-  const crop = pickCategory(tokens, CROPS);
+  const crop = pickById(tokens, LEX.crops);
   if (crop) result.crop = crop;
 
-  const emergencies = Object.entries(EMERGENCIES).filter(([, e]) => findKeyword(tokens, e.kw).length).map(([id]) => id);
-  const threat = emergencies.find((e) => e !== 'ready');
+  const threats = THREAT_IDS.filter((id) => findKeyword(tokens, LEX.threats[id]).length);
+  const threat = THREAT_PRIORITY.find((t) => threats.includes(t));
   if (threat) result.emergency = threat;
-  else if (emergencies.includes('ready')) result.emergency = 'ready';
+  else if (threats.includes('ready')) result.emergency = 'ready';
 
   // machinery: additions and removals
   const add = new Set();
   const remove = new Set();
-  for (const [id, m] of Object.entries(MACHINES)) {
-    for (const hit of findKeyword(tokens, m.kw)) {
-      (isNegatedRequirement(tokens, hit) ? remove : add).add(id);
-    }
+  for (const id of MACHINE_IDS) {
+    for (const hit of findKeyword(tokens, LEX.machines[id])) (isNegatedRequirement(tokens, hit) ? remove : add).add(id);
   }
-  const generic = findKeyword(tokens, GENERIC_MACHINE);
+  const generic = findKeyword(tokens, LEX.genericMachine);
   if (generic.length && !add.size && !remove.size) {
     const cropCtx = result.crop || ctx.currentCrop;
-    const target = !cropCtx || ['paddy', 'wheat', 'ragi'].includes(cropCtx) ? 'harvester' : 'tractor';
+    const target = !cropCtx || HARVESTER_CROPS.includes(cropCtx) ? 'harvester' : 'tractor';
     if (generic.some((h) => isNegatedRequirement(tokens, h))) result.removeAllMachines = true;
     else add.add(target);
   }
@@ -265,71 +243,68 @@ export function extract(text, ctx = {}) {
   if (remove.size) result.machineryRemove = [...remove];
 
   // labour
-  const labourHits = findKeyword(tokens, LABOUR_KW);
+  const labourHits = findKeyword(tokens, LEX.labour);
   if (labourHits.length) {
-    const negated = labourHits.some((h) => isNegatedRequirement(tokens, h));
-    if (negated) result.labour = 0;
+    if (labourHits.some((h) => isNegatedRequirement(tokens, h))) result.labour = 0;
     else {
       let n = null;
-      for (const h of labourHits) { n = numberNear(tokens, h[0]) ?? n; if (n != null) break; }
+      for (const h of labourHits) { n = numberNear(tokens, h[0]); if (n != null) break; }
       if (n != null && n >= 1 && n <= 200) result.labour = Math.round(n);
       else result.labourMentioned = true;
     }
   }
 
-  // "sirf mazdoor" / "only machine"
-  const onlyIdx = tokens.findIndex((t) => ONLY_WORDS.includes(t));
-  if (onlyIdx >= 0) {
-    const rest = tokens.slice(onlyIdx + 1, onlyIdx + 4);
-    if (findKeyword(rest, LABOUR_KW).length) result.removeAllMachines = true;
-    else if (findKeyword(rest, GENERIC_MACHINE).length || Object.values(MACHINES).some((m) => findKeyword(rest, m.kw).length)) result.labour = 0;
-  }
+  // "sirf mazdoor" / "only machine" / "கூலி மட்டும்" (postpositional languages put "only" after)
+  tokens.forEach((t, i) => {
+    if (!findKeyword([t], LEX.only).length) return;
+    const near = [...tokens.slice(Math.max(0, i - 3), i), ...tokens.slice(i + 1, i + 4)];
+    const machineNear = findKeyword(near, LEX.genericMachine).length || near.some(anyMachineKw);
+    if (findKeyword(near, LEX.labour).length && !machineNear) result.removeAllMachines = true;
+    else if (machineNear && !findKeyword(near, LEX.labour).length) result.labour = 0;
+  });
 
   // farm size
-  let areaFound = false;
-  for (const [unit, u] of Object.entries(AREA_UNITS)) {
-    const hits = findKeyword(tokens, u.kw);
-    for (const h of hits) {
+  outer: for (const [unit, kws] of Object.entries(LEX.units)) {
+    for (const h of findKeyword(tokens, kws)) {
       const n = numberNear(tokens, h[0], 3, 0);
       if (n != null && n > 0) {
-        result.farmSize = { value: n, unit, acres: round2(n * u.factor) };
-        areaFound = true;
-        break;
+        result.farmSize = { value: n, unit, acres: round2(n * UNIT_FACTORS[unit]) };
+        break outer;
       }
     }
-    if (areaFound) break;
   }
 
   // deadline
   let dl = null;
-  for (const d of DEADLINES) {
-    if (findKeyword(tokens, d.kw).length) { dl = { id: d.id, hours: d.hours }; break; }
+  for (const [id, hours] of Object.entries(DEADLINE_HOURS)) {
+    if (findKeyword(tokens, LEX.deadlines[id]).length) { dl = { id, hours }; break; }
   }
-  for (const h of findKeyword(tokens, DAY_WORDS)) {
+  for (const h of findKeyword(tokens, LEX.days)) {
     const n = numberNear(tokens, h[0], 2, 0);
     if (n) { dl = { id: 'days', hours: n * 24, value: n }; break; }
   }
-  for (const h of findKeyword(tokens, HOUR_WORDS)) {
+  for (const h of findKeyword(tokens, LEX.hours)) {
     const n = numberNear(tokens, h[0], 2, 0);
     if (n) { dl = { id: 'hours', hours: n, value: n }; break; }
   }
   if (dl) result.deadline = dl;
 
-  // village
   Object.assign(result, detectVillage(tokens, villages, { pendingField }));
 
-  // bare answers to the question we just asked
-  const bareNumber = tokens.length <= 3 ? tokens.map(parseNumber).find((n) => n != null) : null;
+  // bare answers to the question just asked
+  const bareNumber = tokens.length <= 3 ? tokens.map(parseNumber).find((x) => x != null) : null;
   if (bareNumber != null) {
     if (pendingField === 'farmSize' && !result.farmSize) result.farmSize = { value: bareNumber, unit: 'acre', acres: round2(bareNumber), assumedUnit: true };
     if (pendingField === 'labour' && result.labour == null && Number.isInteger(bareNumber)) result.labour = bareNumber;
   }
-  if (pendingField === 'resources' && result.labour == null && !result.machineryAdd) {
-    if (findKeyword(tokens, norm(['dono', 'both', 'दोनों'])).length) { result.machineryAdd = ['harvester']; result.labourMentioned = true; }
+  if (pendingField === 'resources' && result.labour == null && !result.machineryAdd && findKeyword(tokens, LEX.both).length) {
+    result.machineryAdd = ['harvester'];
+    result.labourMentioned = true;
   }
 
-  result.yes = tokens.some((t) => YES.includes(t));
-  result.no = tokens.some((t) => NO.includes(t));
+  const local = YES_LOCAL[ctx.lang] || new Set();
+  result.yes = tokens.some((t) => SETS.yes.has(t) || local.has(t));
+  result.no = tokens.some((t) => SETS.no.has(t));
   return result;
 }
 

@@ -52,8 +52,8 @@ export default function Tracker({ session, meta, t, lang, send, busy, onCancelDe
           <p className="mb-3 text-lg font-bold text-earth-700">🔁 {t.backupTitle}</p>
           <ProviderCard item={pending.backup} meta={meta} t={t} lang={lang} tone="backup" />
           <div className="mt-3 flex gap-3">
-            <button disabled={busy} onClick={() => send(lang === 'hi' ? 'हां, बुक करो' : 'Yes, book it')} className="h-14 flex-[2] rounded-2xl bg-forest-700 text-lg font-bold text-cream-50 shadow-lg hover:bg-forest-600">✓ {t.acceptBackup}</button>
-            <button disabled={busy} onClick={() => send(lang === 'hi' ? 'नहीं' : 'No')} className="h-14 flex-1 rounded-2xl border-2 border-forest-700 bg-white text-lg font-bold text-forest-800">{t.declineBackup}</button>
+            <button disabled={busy} onClick={() => send(t.acceptBackup)} className="h-14 flex-[2] rounded-2xl bg-forest-700 text-lg font-bold text-cream-50 shadow-lg hover:bg-forest-600">✓ {t.acceptBackup}</button>
+            <button disabled={busy} onClick={() => send(t.declineBackup)} className="h-14 flex-1 rounded-2xl border-2 border-forest-700 bg-white text-lg font-bold text-forest-800">{t.declineBackup}</button>
           </div>
         </div>
       )}

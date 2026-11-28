@@ -65,6 +65,7 @@ test('villages: known aliases, Devanagari, unknown names and corrections', () =>
   assert.equal(x('mera gaon kanke hai').village, 'kanke');
   assert.equal(x('बेड़ो', { pendingField: 'village' }).village, 'bero');
   assert.equal(x('Pithoria', { pendingField: 'village' }).villageUnknown, 'pithoria');
+  assert.equal(x('haan', { pendingField: 'village' }).villageUnknown, undefined, 'a yes is not a village');
   assert.equal(x('kanke nahi bero').village, 'bero');
 });
 

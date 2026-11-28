@@ -1,8 +1,10 @@
 # 🌾 Fasal Rescue — One Voice Can Save a Harvest
 
-**Fasal Rescue is a voice-first emergency helper for small and marginal farmers in rural India.** The pilot covers 5 villages near Ranchi, Jharkhand.
+> *Imagine losing four months of hard work in just one night because nobody was available to help you harvest your crops. That's the problem Fasal Rescue solves.*
 
-A farmer speaks one sentence in Hindi, Hinglish or English, for example:
+**Fasal Rescue is a voice-first emergency helper for small and marginal farmers anywhere in India.** It speaks **10 languages** (Hindi, English, Bengali, Marathi, Tamil, Telugu, Kannada, Gujarati, Punjabi and Odia, plus Hinglish) and switches automatically to whichever one the farmer uses. The pilot dataset covers 5 villages near Ranchi, Jharkhand. Any other village, or a GPS location, gets a simulated local provider network.
+
+A farmer speaks one sentence in their own language, for example:
 
 > *"Kal baarish hone wali hai, meri dhan ki fasal taiyaar hai, mujhe machine aur paanch mazdoor chahiye."*
 
@@ -36,17 +38,46 @@ cd ../server && npm install && npm start     # http://localhost:3000
 ```bash
 cd server && npm install && npm test
 ```
-16 automated tests cover emergency extraction (Hinglish, Devanagari, English), voice corrections, local units (acre, bigha, decimal), resource matching, the full booking journey, cancellation with backup, and the HTTP API.
+34 automated tests cover:
+- a full emergency request in each of the 10 languages
+- automatic language detection, including Hindi vs Marathi
+- spoken corrections and negations in regional languages
+- local land units (acre, bigha, decimal, guntha, killa, kanal, cent) and regional digits
+- resource matching
+- any-village and GPS locations
+- the full booking journey, with cancellation and backup
+- the HTTP API
 
 ---
+
+## 🌐 Languages
+
+| Language | Speech code | Example request the app understands |
+|---|---|---|
+| Hindi / Hinglish | hi-IN | Kal baarish hone wali hai, mujhe machine aur paanch mazdoor chahiye |
+| English | en-IN | Storm in 2 days, I need a harvester and 6 workers |
+| Bengali | bn-IN | কাল ভারী বৃষ্টি হবে… হারভেস্টার আর পাঁচ জন মজুর দরকার |
+| Marathi | mr-IN | उद्या मुसळधार पाऊस… हार्वेस्टर आणि पाच मजूर हवेत |
+| Tamil | ta-IN | நாளை கனமழை… அறுவடை இயந்திரம் மற்றும் ஐந்து கூலியாட்கள் வேண்டும் |
+| Telugu | te-IN | రేపు భారీ వర్షం… హార్వెస్టర్ మరియు ఐదుగురు కూలీలు కావాలి |
+| Kannada | kn-IN | ನಾಳೆ ಭಾರಿ ಮಳೆ… ಹಾರ್ವೆಸ್ಟರ್ ಮತ್ತು ಐದು ಕೂಲಿಯಾಳುಗಳು ಬೇಕು |
+| Gujarati | gu-IN | કાલે ભારે વરસાદ… હાર્વેસ્ટર અને પાંચ મજૂર જોઈએ |
+| Punjabi | pa-IN | ਕੱਲ੍ਹ ਭਾਰੀ ਮੀਂਹ… ਕੰਬਾਈਨ ਅਤੇ ਪੰਜ ਮਜ਼ਦੂਰ ਚਾਹੀਦੇ ਹਨ |
+| Odia | or-IN | କାଲି ପ୍ରବଳ ବର୍ଷା… ହାରଭେଷ୍ଟର ଆଉ ପାଞ୍ଚ ଜଣ ମୂଲିଆ ଦରକାର |
+
+- **Automatic switching:** every message is checked for its script (and for Hindi vs Marathi, its marker words). The app then replies in that language. This works especially well with Wispr Flow, which detects the spoken language by itself.
+- **Mixed speech works:** keywords from all languages are merged, so "harvester", "tractor" and numbers are understood in any script.
+- Each language is one file in `server/src/lang/`. Adding a language means adding one file.
 
 ## 🎙️ Voice capabilities
 
 | Capability | How it works | Needs a key? |
 |---|---|---|
 | Voice input | Browser Speech Recognition (`hi-IN` / `en-IN`), best in Chrome or Edge | No |
-| Wispr Flow | Wispr Flow dictates into any focused text box, so the composer box at the bottom is the Wispr Flow entry point | No |
-| Spoken replies | Browser Text-to-Speech, using a Hindi voice when one is installed | No |
+| Wispr Flow | Wispr Flow dictates into any focused text box, so the composer box at the bottom is the Wispr Flow entry point. A dictated phrase is **sent automatically** after a short pause. | No |
+| Hands-free mode | After the first mic tap, the mic re-opens by itself after each spoken reply | No |
+| Spoken replies | Browser Text-to-Speech in the farmer's language. **Microsoft Edge** includes natural voices for all 10 languages; Chrome on Windows mainly has Hindi and English. If a language has no voice on the device, replies are shown as text (we never read Tamil with an English voice). | No |
+| Tap-to-answer | Every follow-up question shows big answer chips in the farmer's language, plus "Use my location" | No |
 | Understanding | Local rule-based NLU (`server/src/nlu.js`) for Devanagari, Roman Hindi and English | No |
 
 **Fallbacks:** if speech recognition is unsupported, blocked or offline, the app shows a clear message and the farmer can type or dictate with Wispr Flow. Three labelled **demo requests** are also provided. Conversation state is saved on the server and in `localStorage`, so a reload does not lose progress. Only transcribed text is stored, **never raw audio**.
@@ -65,10 +96,12 @@ cd server && npm install && npm test
 
 ```
 client/ (React + Tailwind, Vite)          server/ (Node.js + Express)
- ├─ voice.js     mic + TTS hooks           ├─ nlu.js      Hindi/Hinglish/English extraction + corrections
+ ├─ voice.js     mic + TTS hooks           ├─ nlu.js      10-language extraction + corrections
+ │                                          ├─ lang/       one pack per language + auto-detection
+ │                                          ├─ network.js  pilot dataset or simulated local network
  ├─ screens/     Voice Home                ├─ dialog.js   conversation state machine + bookings
  │               Emergency Assessment      ├─ matcher.js  distance/ETA/cost ranking, labour group pooling
- │               Resource Matching         ├─ i18n.js     spoken replies (Devanagari + English)
+ │               Resource Matching         ├─ i18n.js     composes spoken replies from the language packs
  │               Rescue Plan               ├─ store.js    JSON session persistence (text only)
  │               Rescue Tracker            ├─ app.js      REST API + static hosting
  └─ components/  mic, composer, transcript └─ data/       20 simulated providers · 5 Jharkhand villages
@@ -86,7 +119,11 @@ client/ (React + Tailwind, Vite)          server/ (Node.js + Express)
 | POST | `/api/sessions` | start a conversation |
 | GET/PATCH | `/api/sessions/:id` | restore state or switch language |
 | POST | `/api/sessions/:id/messages` | `{ text }`, one farmer utterance |
+| POST | `/api/sessions/:id/location` | `{ lat, lng }`, share GPS location |
+| GET | `/api/sessions/:id/network` | providers serving this session's place |
 | POST | `/api/sessions/:id/simulate-cancel` | demo: a provider cancels, and a backup is proposed |
+
+**Anywhere in India:** any village name is accepted. The 5 Jharkhand pilot villages use the hand-made provider dataset. Every other place, or a GPS point (via `POST /api/sessions/:id/location`), gets a deterministic **simulated** local network of custom-hiring centres, FPO machinery banks and labour groups, clearly labelled as simulated.
 
 **Matching logic:** providers that are busy (`availableInHours: null`) are skipped. For each remaining provider, road distance is estimated (straight-line distance × 1.3), and ETA = time until free + travel time. Candidates are ranked by *meets deadline* → *ETA* → *price*. Labour groups are pooled until the requested head-count is reached. Labour days are estimated from farm size: about 3 person-days per acre with a harvester, about 20 for manual harvesting.
 
@@ -94,9 +131,10 @@ client/ (React + Tailwind, Vite)          server/ (Node.js + Express)
 
 ## 🚧 Limitations (honest)
 - Bookings, providers, prices and weather are simulated. No payments and no real notifications.
-- Browser speech recognition depends on the browser (Chrome/Edge are best), usually needs internet, and its accuracy on regional accents (Sadri, Santhali-influenced Hindi) still needs field testing.
-- The rule-based NLU covers the core harvest-emergency vocabulary, not open-ended conversation.
-- The pilot area is fixed at 5 villages (Ormanjhi, Kanke, Namkum, Bero, Mandar).
+- Browser speech recognition depends on the browser (Chrome/Edge are best) and usually needs internet. Its accuracy on regional accents and dialects (Sadri, Bhojpuri, Santhali-influenced Hindi) still needs field testing.
+- The rule-based NLU covers the core harvest-emergency vocabulary in 10 languages, not open-ended conversation. Regional phrasing still needs review by native speakers.
+- Languages outside these 10 (e.g. Malayalam, Assamese, Urdu) are not understood yet.
+- Outside the 5 Jharkhand pilot villages, providers are simulated.
 
 ## 🗺️ Roadmap (finale)
-Predictive weather alerts · community resource sharing (split a harvester across neighbouring farms) · UPI payments · an IVR phone line for feature phones · provider app · FPO and cooperative partnerships.
+Predictive weather alerts · community resource sharing (split a harvester across neighbouring farms) · UPI payments · an IVR phone line for feature phones · an optional AI understanding layer for open-ended speech and more languages · provider app · FPO and cooperative partnerships.

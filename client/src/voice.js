@@ -5,16 +5,18 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 const Recognition = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
 
-export const ERROR_TEXT = {
+const ERRORS = {
   'no-speech': { hi: 'कुछ सुनाई नहीं दिया। माइक के पास साफ बोलिए और फिर कोशिश करें।', en: "I didn't hear anything. Speak close to the mic and try again." },
   'audio-capture': { hi: 'माइक नहीं मिला। माइक जोड़ें या नीचे टाइप करें।', en: 'No microphone found. Connect one or type below.' },
   'not-allowed': { hi: 'माइक की अनुमति नहीं मिली। ब्राउज़र में अनुमति दें, या Wispr Flow से नीचे बोलकर लिखें।', en: 'Microphone permission was blocked. Allow it in the browser, or dictate below with Wispr Flow.' },
   network: { hi: 'आवाज़ पहचान के लिए इंटरनेट चाहिए। नीचे टाइप करें या Wispr Flow इस्तेमाल करें।', en: 'Speech recognition needs internet. Type below or use Wispr Flow.' },
-  unsupported: { hi: 'यह ब्राउज़र आवाज़ पहचान नहीं करता। Chrome इस्तेमाल करें, या नीचे Wispr Flow से बोलकर लिखें।', en: 'This browser has no speech recognition. Use Chrome, or dictate below with Wispr Flow.' },
+  'language-not-supported': { hi: 'यह ब्राउज़र इस भाषा में आवाज़ नहीं पहचानता। Microsoft Edge आज़माएं, या नीचे Wispr Flow से बोलकर लिखें।', en: "This browser can't recognise speech in this language. Try Microsoft Edge, or dictate below with Wispr Flow." },
+  unsupported: { hi: 'यह ब्राउज़र आवाज़ पहचान नहीं करता। Chrome या Edge इस्तेमाल करें, या नीचे Wispr Flow से बोलकर लिखें।', en: 'This browser has no speech recognition. Use Chrome or Edge, or dictate below with Wispr Flow.' },
   default: { hi: 'आवाज़ पहचानने में दिक्कत हुई। फिर से कोशिश करें।', en: 'Voice recognition had a problem. Please try again.' },
 };
+export const errorText = (code, lang) => (ERRORS[code] || ERRORS.default)[lang === 'hi' || lang === 'mr' ? 'hi' : 'en'];
 
-export function useSpeechRecognition({ lang, onFinal, onError }) {
+export function useSpeechRecognition({ speechLang, onFinal, onError }) {
   const [listening, setListening] = useState(false);
   const [interim, setInterim] = useState('');
   const recRef = useRef(null);
@@ -22,9 +24,7 @@ export function useSpeechRecognition({ lang, onFinal, onError }) {
   const cbRef = useRef({ onFinal, onError });
   cbRef.current = { onFinal, onError };
 
-  const stop = useCallback(() => {
-    recRef.current?.stop();
-  }, []);
+  const stop = useCallback(() => recRef.current?.stop(), []);
 
   const start = useCallback(() => {
     if (!Recognition) {
@@ -34,7 +34,7 @@ export function useSpeechRecognition({ lang, onFinal, onError }) {
     stopSpeaking();
     recRef.current?.abort();
     const rec = new Recognition();
-    rec.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+    rec.lang = speechLang || 'hi-IN';
     rec.interimResults = true;
     rec.continuous = false;
     rec.maxAlternatives = 1;
@@ -66,7 +66,7 @@ export function useSpeechRecognition({ lang, onFinal, onError }) {
     } catch {
       cbRef.current.onError?.('default');
     }
-  }, [lang]);
+  }, [speechLang]);
 
   useEffect(() => () => recRef.current?.abort(), []);
 
@@ -78,26 +78,40 @@ export function stopSpeaking() {
   if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel();
 }
 
+// Marathi text reads well with a Hindi voice (same script); no other fallbacks.
+const VOICE_FALLBACK = { mr: 'hi' };
+
 function pickVoice(lang) {
   const voices = window.speechSynthesis?.getVoices?.() || [];
-  const want = lang === 'hi' ? 'hi' : 'en-in';
-  return (
-    voices.find((v) => v.lang?.toLowerCase().startsWith(want) && /google|natural|online/i.test(v.name)) ||
-    voices.find((v) => v.lang?.toLowerCase().startsWith(want)) ||
-    (lang === 'en' ? voices.find((v) => v.lang?.toLowerCase().startsWith('en')) : null)
-  );
+  const find = (code) => {
+    const want = code === 'en' ? 'en-in' : code;
+    return (
+      voices.find((v) => v.lang?.toLowerCase().replace('_', '-').startsWith(want) && /google|natural|online/i.test(v.name)) ||
+      voices.find((v) => v.lang?.toLowerCase().replace('_', '-').startsWith(want)) ||
+      (code === 'en' ? voices.find((v) => v.lang?.toLowerCase().startsWith('en')) : null)
+    );
+  };
+  return { voice: find(lang) || (VOICE_FALLBACK[lang] ? find(VOICE_FALLBACK[lang]) : null), known: voices.length > 0 };
 }
 
-export function speak(text, lang, { onEnd } = {}) {
+/**
+ * Speak a reply. Returns false when this device has no voice for the language
+ * (we never read Tamil text with an English voice) — the caller shows text only.
+ */
+export function speak(text, lang, speechCode, { onEnd } = {}) {
   if (!window.speechSynthesis || !text) return false;
   stopSpeaking();
-  const clean = text.replace(/[()"“”]/g, '').replace(/₹/g, lang === 'hi' ? ' रुपये ' : ' rupees ');
+  const { voice, known } = pickVoice(lang);
+  if (known && !voice) return false;
+  const clean = text.replace(/[()"“”]/g, '').replace(/₹/g, ' ');
   const u = new SpeechSynthesisUtterance(clean);
-  u.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
-  const v = pickVoice(lang);
-  if (v) u.voice = v;
-  u.rate = lang === 'hi' ? 0.95 : 1;
-  if (onEnd) u.onend = onEnd;
+  u.lang = voice?.lang || speechCode || 'hi-IN';
+  if (voice) u.voice = voice;
+  u.rate = lang === 'en' ? 1 : 0.95;
+  if (onEnd) {
+    u.onend = onEnd;
+    u.onerror = onEnd;
+  }
   window.speechSynthesis.speak(u);
   return true;
 }

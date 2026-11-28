@@ -6,14 +6,10 @@ const ROAD_FACTOR = 1.3; // straight-line -> road distance
 const PERSON_DAYS_PER_ACRE = { withMachine: 3, manual: 20 };
 const WORK_HOURS_PER_DAY = 8;
 
-export function haversineKm(a, b) {
-  const R = 6371;
-  const toRad = (d) => (d * Math.PI) / 180;
-  const dLat = toRad(b.lat - a.lat);
-  const dLng = toRad(b.lng - a.lng);
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(h));
-}
+import { haversineKm } from './geo.js';
+import { networkFor } from './network.js';
+
+export { haversineKm };
 
 function roadKm(villages, from, to) {
   const a = villages.find((v) => v.id === from);
@@ -51,7 +47,7 @@ export function rankProviders({ providers, villages, type, village, acres, deadl
   return providers
     .filter((p) => p.type === type && p.availableInHours != null && !exclude.includes(p.id))
     .map((p) => {
-      const distanceKm = roadKm(villages, p.village, village);
+      const distanceKm = p.distanceKm ?? roadKm(villages, p.village, village);
       const travelH = distanceKm / SPEED_KMPH[type];
       const etaHours = Math.round((p.availableInHours + travelH) * 100) / 100;
       const wh = type === 'labour' ? 0 : workHours(p, acres);
@@ -63,6 +59,7 @@ export function rankProviders({ providers, villages, type, village, acres, deadl
 
 function toItem(c, villages, extra = {}) {
   const v = villages.find((x) => x.id === c.provider.village);
+  // pilot villages carry Hindi + English names; generated networks only have a distance
   return {
     providerId: c.provider.id,
     name: c.provider.name,
@@ -111,10 +108,15 @@ export function matchLabour(ctx, needed, hasMachine, exclude = []) {
  * @param {object} request  { crop, village, farmSize:{acres}, machinery:[], labour, deadline:{hours} }
  * @param {{providers:Array, villages:Array}} db
  */
+/** Matching context (provider network + farm details) for a request. */
+export function contextFor(request, db) {
+  const net = networkFor(request, db);
+  return { providers: net.providers, villages: net.villages, village: net.village, acres: request.farmSize?.acres ?? 1, deadlineHours: request.deadline?.hours ?? 24, pilot: net.pilot };
+}
+
 export function buildPlan(request, db, { exclude = [] } = {}) {
-  const acres = request.farmSize?.acres ?? 1;
-  const deadlineHours = request.deadline?.hours ?? 24;
-  const ctx = { providers: db.providers, villages: db.villages, village: request.village, acres, deadlineHours };
+  const ctx = contextFor(request, db);
+  const { deadlineHours } = ctx;
 
   const items = [];
   const unfulfilled = [];
@@ -153,6 +155,7 @@ export function buildPlan(request, db, { exclude = [] } = {}) {
     allArrivedMinutes: lastArrival,
     providersConsidered: considered,
     feasible: items.length > 0,
+    pilotArea: ctx.pilot,
     simulated: true,
   };
 }

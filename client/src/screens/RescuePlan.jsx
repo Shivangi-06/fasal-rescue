@@ -1,4 +1,4 @@
-import { ICONS } from '../i18n.js';
+import { ICONS, NO_PHRASE } from '../i18n.js';
 import { lbl, inr } from '../labels.js';
 
 const UNIT = {
@@ -6,9 +6,9 @@ const UNIT = {
 };
 
 export function ProviderCard({ item, meta, t, lang, children, tone = 'default' }) {
-  const from = item.fromVillageName?.[lang] ?? item.fromVillage;
+  const from = item.fromVillageName ? (item.fromVillageName[lang] ?? (lang === 'mr' ? item.fromVillageName.hi : item.fromVillageName.en)) : null;
   const title = item.type === 'labour' ? `${item.workers} ${t.workers}` : lbl(meta, 'machines', item.type, lang);
-  const unit = UNIT[item.basis?.unit]?.[lang === 'hi' ? 0 : 1] ?? '';
+  const unit = item.basis?.unit === 'acre' ? lbl(meta, 'units', 'acre', lang) : UNIT[item.basis?.unit]?.[lang === 'hi' || lang === 'mr' ? 0 : 1] ?? '';
   return (
     <div className={`rise rounded-2xl border-2 bg-white p-4 shadow-sm ${tone === 'muted' ? 'border-cream-200 opacity-60' : tone === 'backup' ? 'border-sun-500' : 'border-forest-100'}`}>
       <div className="flex items-start gap-3">
@@ -18,13 +18,13 @@ export function ProviderCard({ item, meta, t, lang, children, tone = 'default' }
         <div className="min-w-0 flex-1">
           <p className="text-lg font-bold leading-tight text-forest-800">{title}</p>
           <p className="truncate text-sm text-earth-700">
-            {item.name} · {lang === 'hi' ? `${from} ${t.fromVillage}` : `${t.fromVillage} ${from}`} · {item.distanceKm} {t.km} · ⭐ {item.rating}
+            {item.name}{from ? ` · ${from}` : ''} · {item.distanceKm} {t.km} {from ? '' : t.away} · ⭐ {item.rating}
           </p>
           <p className="text-xs text-earth-700/70">📞 {item.phone} (sim.)</p>
         </div>
         <div className="text-right">
           <p className="text-lg font-bold text-forest-800">{inr(item.cost)}</p>
-          <p className="text-xs text-earth-700">{item.basis?.qty} {unit}{item.days ? ` · ${item.days} ${t.days}` : ''}</p>
+          <p className="text-xs text-earth-700">{item.type === 'labour' ? `${item.workers} × ${item.days} ${t.days}` : `${item.basis?.qty} ${unit}`}</p>
         </div>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
@@ -78,10 +78,10 @@ export default function RescuePlan({ session, meta, t, lang, send, busy }) {
 
       {plan.feasible && (
         <div className="sticky bottom-28 flex flex-wrap gap-3 rounded-3xl bg-cream-50/90 p-2 backdrop-blur">
-          <button disabled={busy} onClick={() => send(lang === 'hi' ? 'हां, कन्फर्म कर दो' : 'Yes, confirm')} className="h-16 flex-[2] rounded-2xl bg-forest-700 px-6 text-xl font-bold text-cream-50 shadow-xl transition hover:bg-forest-600 disabled:opacity-50">
+          <button disabled={busy} onClick={() => send(t.confirmBooking)} className="h-16 flex-[2] rounded-2xl bg-forest-700 px-6 text-xl font-bold text-cream-50 shadow-xl transition hover:bg-forest-600 disabled:opacity-50">
             ✓ {t.confirmBooking}
           </button>
-          <button disabled={busy} onClick={() => send(lang === 'hi' ? 'नहीं, बदलना है' : 'No, change it')} className="h-16 flex-1 rounded-2xl border-2 border-forest-700 bg-white px-4 text-lg font-bold text-forest-800">
+          <button disabled={busy} onClick={() => send(NO_PHRASE[lang] || NO_PHRASE.en)} className="h-16 flex-1 rounded-2xl border-2 border-forest-700 bg-white px-4 text-lg font-bold text-forest-800">
             ✎ {t.changePlan}
           </button>
         </div>

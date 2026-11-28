@@ -1,19 +1,23 @@
 // Display helpers built on the label dictionaries served by /api/meta.
-export const lbl = (meta, group, id, lang) => meta?.labels?.[group]?.[id]?.[lang] ?? id;
+export const lbl = (meta, group, id, lang) => meta?.labels?.[group]?.[id]?.[lang] ?? meta?.labels?.[group]?.[id]?.en ?? id;
 
 export function villageLabel(meta, id, lang) {
-  return meta?.villages?.find((v) => v.id === id)?.[lang] ?? id;
+  const v = meta?.villages?.find((x) => x.id === id);
+  if (!v) return id;
+  return v[lang] ?? (lang === 'mr' ? v.hi : v.en);
 }
 
-export function deadlineLabel(dl, lang) {
+export function placeLabel(meta, req, lang, t) {
+  if (!req.village) return null;
+  if (req.village.startsWith('gps')) return `📍 ${t.useLocation ? 'GPS' : ''}`.trim();
+  if (req.village.startsWith('custom:')) return req.placeName;
+  return villageLabel(meta, req.village, lang);
+}
+
+export function deadlineLabel(meta, dl, lang) {
   if (!dl) return null;
-  const map = {
-    tonight: ['आज रात', 'Tonight'], today: ['आज', 'Today'], tomorrow: ['कल', 'Tomorrow'], dayafter: ['परसों', 'Day after tomorrow'],
-  };
-  if (map[dl.id]) return map[dl.id][lang === 'hi' ? 0 : 1];
-  if (dl.id === 'days') return lang === 'hi' ? `${dl.value} दिन में` : `In ${dl.value} days`;
-  if (dl.id === 'hours') return lang === 'hi' ? `${dl.value} घंटे में` : `In ${dl.value} hours`;
-  return null;
+  if (dl.id === 'days' || dl.id === 'hours') return lbl(meta, 'deadline', dl.id, lang).replace('{n}', dl.value);
+  return lbl(meta, 'deadline', dl.id, lang);
 }
 
 export function urgency(req) {

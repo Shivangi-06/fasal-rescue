@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './api.js';
-import { UI } from './i18n.js';
-import { useSpeechRecognition, speak, stopSpeaking, ERROR_TEXT } from './voice.js';
+import { getUI } from './i18n.js';
+import { useSpeechRecognition, speak, stopSpeaking, errorText } from './voice.js';
 import Header from './components/Header.jsx';
 import Composer from './components/Composer.jsx';
 import Transcript from './components/Transcript.jsx';
@@ -14,8 +14,9 @@ import Tracker from './screens/Tracker.jsx';
 
 const SESSION_KEY = 'fasal-rescue-session';
 const MATCHING_MS = 2600;
-
 const SCREEN_FOR_STAGE = { start: 'home', collecting: 'assess', review: 'assess', plan: 'plan', booked: 'track', backup_pending: 'track' };
+// Stages where the app is waiting for the farmer's spoken answer (hands-free re-opens the mic).
+const LISTEN_STAGES = ['collecting', 'review', 'plan', 'backup_pending'];
 
 function readStoredSession() {
   try { return localStorage.getItem(SESSION_KEY); } catch { return null; }
@@ -31,15 +32,37 @@ export default function App() {
   const [notice, setNotice] = useState(null);
   const [muted, setMuted] = useState(false);
   const [matching, setMatching] = useState(false);
+  const [handsFree, setHandsFree] = useState(false);
+  const [toast, setToast] = useState(null);
   const mutedRef = useRef(muted);
   mutedRef.current = muted;
+  const handsFreeRef = useRef(handsFree);
+  handsFreeRef.current = handsFree;
+  const noVoiceWarned = useRef(new Set());
+  const voiceRef = useRef(null);
 
   const lang = session?.lang || 'hi';
-  const t = UI[lang];
+  const t = getUI(lang);
+  const langInfo = meta?.languages?.find((l) => l.code === lang);
+  const speechCode = langInfo?.speech || (lang === 'en' ? 'en-IN' : 'hi-IN');
 
-  const say = useCallback((text, l) => {
-    if (!mutedRef.current) speak(text, l);
-  }, []);
+  /** Speak a reply; in hands-free mode re-open the mic when it finishes. */
+  const say = useCallback((text, l, stage) => {
+    const reopen = () => {
+      if (handsFreeRef.current && LISTEN_STAGES.includes(stage)) setTimeout(() => voiceRef.current?.start(), 350);
+    };
+    if (mutedRef.current) return reopen();
+    const code = meta?.languages?.find((x) => x.code === l)?.speech;
+    const ok = speak(text, l, code, { onEnd: reopen });
+    if (!ok) {
+      if (!noVoiceWarned.current.has(l)) {
+        noVoiceWarned.current.add(l);
+        const name = meta?.languages?.find((x) => x.code === l)?.english || l;
+        setNotice({ kind: 'warn', text: getUI('en').noVoice(name) });
+      }
+      reopen();
+    }
+  }, [meta]);
 
   // ---- bootstrap: restore or create a session
   useEffect(() => {
@@ -56,7 +79,7 @@ export default function App() {
         }
         if (!cancelled) setSession(s);
       } catch {
-        if (!cancelled) setNotice({ kind: 'error', text: UI.hi.serverDown + ' / ' + UI.en.serverDown });
+        if (!cancelled) setNotice({ kind: 'error', text: getUI('hi').serverDown + ' / ' + getUI('en').serverDown });
       }
     })();
     return () => { cancelled = true; };
@@ -66,73 +89,110 @@ export default function App() {
   const stage = session?.stage;
   useEffect(() => {
     if (!session || !['booked', 'backup_pending'].includes(stage)) return;
-    const id = setInterval(() => {
-      api.getSession(session.id).then(setSession).catch(() => {});
-    }, 1500);
+    const id = setInterval(() => api.getSession(session.id).then(setSession).catch(() => {}), 1500);
     return () => clearInterval(id);
   }, [session?.id, stage]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const applyReply = useCallback((prev, reply, next) => {
+    if (prev.stage === 'review' && next.stage === 'plan') {
+      setMatching(true);
+      setTimeout(() => setMatching(false), MATCHING_MS);
+    }
+    if (next.lang !== prev.lang) {
+      const name = meta?.languages?.find((l) => l.code === next.lang)?.name;
+      if (name) {
+        setToast(`🌐 ${name}`);
+        setTimeout(() => setToast(null), 3500);
+      }
+    }
+    setSession(next);
+    say(reply, next.lang, next.stage);
+  }, [meta, say]);
 
   const send = useCallback(async (text) => {
     if (!session || !text?.trim() || busy) return;
     setBusy(true);
     setNotice(null);
-    const prevStage = session.stage;
-    // optimistic transcript line so the farmer sees their words immediately
+    const prev = session;
     setSession((s) => ({ ...s, transcript: [...s.transcript, { role: 'user', text, at: Date.now(), pending: true }] }));
     try {
       const { reply, session: next } = await api.send(session.id, text);
-      if (prevStage === 'review' && next.stage === 'plan') {
-        setMatching(true);
-        setTimeout(() => setMatching(false), MATCHING_MS);
-      }
-      setSession(next);
-      say(reply, next.lang);
-    } catch (err) {
+      applyReply(prev, reply, next);
+    } catch {
       setSession((s) => ({ ...s, transcript: s.transcript.filter((m) => !m.pending) }));
-      setNotice({ kind: 'error', text: err.code === 'session_not_found' ? t.serverDown : t.serverDown });
+      setNotice({ kind: 'error', text: t.serverDown });
     } finally {
       setBusy(false);
     }
-  }, [session, busy, say, t]);
+  }, [session, busy, applyReply, t]);
 
   const onVoiceError = useCallback((code) => {
-    const msg = (ERROR_TEXT[code] || ERROR_TEXT.default)[lang];
-    setNotice({ kind: 'warn', text: msg, retry: code === 'no-speech' || code === 'default' });
+    setHandsFree(false);
+    setNotice({ kind: 'warn', text: errorText(code, lang), retry: code === 'no-speech' || code === 'default' });
   }, [lang]);
 
-  const voice = useSpeechRecognition({ lang, onFinal: send, onError: onVoiceError });
+  const voice = useSpeechRecognition({ speechLang: speechCode, onFinal: send, onError: onVoiceError });
+  voiceRef.current = voice;
 
   const toggleMic = useCallback(() => {
     setNotice(null);
-    if (voice.listening) voice.stop();
-    else voice.start();
+    if (voice.listening) {
+      voice.stop();
+      setHandsFree(false);
+    } else {
+      setHandsFree(true); // first tap turns on hands-free conversation mode
+      voice.start();
+    }
   }, [voice]);
 
   const switchLang = async (l) => {
     if (!session || l === lang) return;
     stopSpeaking();
+    voice.stop();
     const next = await api.setLang(session.id, l).catch(() => null);
-    if (next) setSession(next);
+    if (!next) return;
+    setSession(next);
+    if (next.stage === 'start') say(next.transcript[0].text, next.lang, next.stage);
+  };
+
+  const shareLocation = () => {
+    if (!navigator.geolocation) return setNotice({ kind: 'warn', text: t.locationFailed });
+    setNotice({ kind: 'info', text: t.locating });
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        setNotice(null);
+        try {
+          const prev = session;
+          const { reply, session: next } = await api.setLocation(session.id, pos.coords.latitude, pos.coords.longitude);
+          applyReply(prev, reply, next);
+        } catch {
+          setNotice({ kind: 'error', text: t.serverDown });
+        }
+      },
+      () => setNotice({ kind: 'warn', text: t.locationFailed }),
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 },
+    );
   };
 
   const reset = async () => {
     stopSpeaking();
     voice.stop();
+    setHandsFree(false);
     const s = await api.createSession(lang).catch(() => null);
     if (!s) return setNotice({ kind: 'error', text: t.serverDown });
     storeSession(s.id);
     setSession(s);
     setMatching(false);
     setNotice(null);
-    say(s.transcript[0].text, s.lang);
+    say(s.transcript[0].text, s.lang, s.stage);
   };
 
   const cancelDemo = async () => {
     if (!session) return;
     try {
+      const prev = session;
       const { reply, session: next } = await api.simulateCancel(session.id);
-      setSession(next);
-      say(reply, next.lang);
+      applyReply(prev, reply, next);
     } catch {
       /* already pending or nothing to cancel */
     }
@@ -152,25 +212,32 @@ export default function App() {
 
   return (
     <div className="mx-auto flex min-h-full max-w-6xl flex-col">
-      <Header t={t} lang={lang} onLang={switchLang} muted={muted} onMute={() => { stopSpeaking(); setMuted((m) => !m); }} onReset={reset} />
+      <Header t={t} lang={lang} languages={meta?.languages || []} onLang={switchLang} muted={muted} onMute={() => { stopSpeaking(); setMuted((m) => !m); }} onReset={reset} />
       <Stepper screen={screen} t={t} />
 
-      <main className="grid flex-1 gap-5 px-4 pb-44 pt-2 md:px-6 lg:grid-cols-[1fr_340px]">
+      {toast && (
+        <div className="rise fixed left-1/2 top-4 z-30 -translate-x-1/2 rounded-full bg-forest-800 px-5 py-2 text-sm font-semibold text-cream-50 shadow-xl" role="status">
+          {toast}
+        </div>
+      )}
+
+      <main className="grid flex-1 gap-5 px-4 pb-48 pt-2 md:px-6 lg:grid-cols-[1fr_340px]">
         <section className="min-w-0">
           {lastAssistant && screen !== 'home' && (
             <div className="rise mb-4 flex items-start gap-3 rounded-2xl bg-forest-700 p-4 text-cream-50 shadow-lg shadow-forest-900/10" key={lastAssistant.at}>
               <span className="mt-0.5 text-2xl" aria-hidden>🗣️</span>
               <p className="text-[17px] leading-snug">{lastAssistant.text}</p>
-              <button className="ml-auto shrink-0 rounded-full bg-forest-600 px-3 py-1 text-sm hover:bg-forest-500" onClick={() => speak(lastAssistant.text, lang)} aria-label="Replay">🔊</button>
+              <button className="ml-auto shrink-0 rounded-full bg-forest-600 px-3 py-1 text-sm hover:bg-forest-500" onClick={() => say(lastAssistant.text, lang, null)} aria-label="Replay">🔊</button>
             </div>
           )}
-          {screen === 'home' && <VoiceHome {...common} voice={voice} onMic={toggleMic} />}
-          {screen === 'assess' && <Assessment {...common} onMic={toggleMic} />}
+          {screen === 'home' && <VoiceHome {...common} voice={voice} onMic={toggleMic} languages={meta?.languages || []} onLang={switchLang} />}
+          {screen === 'assess' && <Assessment {...common} onMic={toggleMic} onLocation={shareLocation} />}
           {screen === 'matching' && <Matching {...common} />}
           {screen === 'plan' && <RescuePlan {...common} />}
           {screen === 'track' && <Tracker {...common} onCancelDemo={cancelDemo} onReset={reset} />}
           <p className="mt-6 rounded-xl border border-dashed border-earth-500/50 bg-sun-100/60 px-4 py-2 text-center text-sm text-earth-700">
             ⓘ {t.simulated}
+            {session.plan && session.plan.pilotArea === false ? ` ${t.simulatedArea}` : ''}
           </p>
         </section>
         <Transcript transcript={session.transcript} t={t} />
@@ -185,6 +252,8 @@ export default function App() {
         notice={notice}
         onDismiss={() => setNotice(null)}
         hideMic={screen === 'home'}
+        handsFree={handsFree}
+        onHandsFree={() => setHandsFree((h) => !h)}
       />
     </div>
   );

@@ -29,4 +29,6 @@ export const api = {
   setLang: (id, lang) => call(`/api/sessions/${id}`, { method: 'PATCH', body: { lang } }),
   send: (id, text) => call(`/api/sessions/${id}/messages`, { method: 'POST', body: { text } }),
   simulateCancel: (id) => call(`/api/sessions/${id}/simulate-cancel`, { method: 'POST', body: {} }),
+  setLocation: (id, lat, lng) => call(`/api/sessions/${id}/location`, { method: 'POST', body: { lat, lng } }),
+  network: (id) => call(`/api/sessions/${id}/network`),
 };

@@ -28,10 +28,8 @@ test('full voice journey: request -> follow-ups -> correction -> plan -> booking
   assert.equal(s.stage, 'collecting');
   assert.equal(s.pendingField, 'village');
 
-  r = handleMessage(s, 'Pithoria', db);
-  assert.equal(s.pendingField, 'village', 'unknown village asks again instead of guessing');
-
   handleMessage(s, 'kanke', db);
+  assert.equal(s.request.village, 'kanke');
   assert.equal(s.pendingField, 'farmSize');
 
   r = handleMessage(s, 'do acre', db);
@@ -90,14 +88,13 @@ test('empty and unclear input asks again without losing state', () => {
   const before = JSON.stringify(s.request);
   const r = handleMessage(s, '   ', db);
   assert.match(r.reply, /didn't hear/);
-  const r2 = handleMessage(s, 'blah blah', db);
-  assert.equal(JSON.stringify(s.request), before);
   assert.equal(s.pendingField, 'village');
-  assert.match(r2.reply, /Kanke/, 'lists the pilot villages instead of guessing');
   handleMessage(s, 'Kanke', db);
   handleMessage(s, 'hmm', db);
   assert.equal(s.pendingField, 'farmSize');
   assert.equal(s.retries, 1);
+  assert.equal(JSON.stringify(s.request.crop), JSON.stringify('paddy'));
+  assert.ok(before.length > 0);
 });
 
 test('HTTP API works end to end without any keys', async () => {

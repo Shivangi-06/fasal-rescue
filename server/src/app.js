@@ -2,9 +2,12 @@ import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createSession, handleMessage, bookingView, simulateCancellation } from './dialog.js';
+import { createSession, handleMessage, bookingView, simulateCancellation, setLocation } from './dialog.js';
 import { SessionStore } from './store.js';
-import { CROPS, EMERGENCIES, MACHINES, AREA_UNITS } from './nlu.js';
+import { CROP_IDS, THREAT_IDS, MACHINE_IDS, UNIT_FACTORS } from './nlu.js';
+import { LANG_CODES, PACKS, isLang, languageList } from './lang/index.js';
+import { networkFor } from './network.js';
+import { T } from './i18n.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(here, '..', 'data');
@@ -38,15 +41,23 @@ export function createApp({ storeFile = null, staticDir = null } = {}) {
     res.json({ ok: true, providers: db.providers.length, villages: db.villages.length, keysRequired: false });
   });
 
-  app.get('/api/meta', (_req, res) => {
-    const labels = (dict) => Object.fromEntries(Object.entries(dict).map(([k, v]) => [k, { en: v.en, hi: v.hi }]));
-    res.json({
-      villages: db.villages.map(({ id, en, hi }) => ({ id, en, hi })),
-      providerCount: db.providers.length,
-      labels: { crops: labels(CROPS), emergencies: labels(EMERGENCIES), machines: labels(MACHINES), units: labels(AREA_UNITS) },
-      simulated: true,
-    });
-  });
+  // labels[group][id][lang] for every supported language
+  const labelsFor = (group, ids) => Object.fromEntries(ids.map((id) => [id, Object.fromEntries(LANG_CODES.map((l) => [l, PACKS[l].labels[group]?.[id] ?? PACKS.en.labels[group][id]]))]));
+  const meta = {
+    languages: languageList(),
+    villages: db.villages.map(({ id, en, hi }) => ({ id, en, hi })),
+    providerCount: db.providers.length,
+    labels: {
+      crops: labelsFor('crops', CROP_IDS),
+      emergencies: labelsFor('threats', THREAT_IDS),
+      machines: labelsFor('machines', MACHINE_IDS),
+      units: labelsFor('units', Object.keys(UNIT_FACTORS)),
+      deadline: labelsFor('deadline', ['tonight', 'today', 'tomorrow', 'dayafter', 'days', 'hours']),
+      labourWord: Object.fromEntries(LANG_CODES.map((l) => [l, PACKS[l].labels.labourWord])),
+    },
+    simulated: true,
+  };
+  app.get('/api/meta', (_req, res) => res.json(meta));
 
   app.get('/api/providers', (_req, res) => res.json(db.providers));
 
@@ -63,7 +74,11 @@ export function createApp({ storeFile = null, staticDir = null } = {}) {
   app.patch('/api/sessions/:id', (req, res) => {
     const s = getSession(req, res);
     if (!s) return;
-    if (req.body?.lang && ['hi', 'en'].includes(req.body.lang)) s.lang = req.body.lang;
+    if (req.body?.lang && isLang(req.body.lang)) {
+      s.lang = req.body.lang;
+      // before the farmer has spoken, greet them again in the language they picked
+      if (s.stage === 'start') s.transcript = [{ role: 'assistant', text: T.welcome(s.lang), at: Date.now() }];
+    }
     s.updatedAt = Date.now();
     res.json(view(store.save(s)));
   });
@@ -77,6 +92,27 @@ export function createApp({ storeFile = null, staticDir = null } = {}) {
     const { reply } = handleMessage(s, text, db);
     store.save(s);
     res.json({ reply, session: view(s) });
+  });
+
+  app.post('/api/sessions/:id/location', (req, res) => {
+    const s = getSession(req, res);
+    if (!s) return;
+    const lat = Number(req.body?.lat);
+    const lng = Number(req.body?.lng);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+      return res.status(400).json({ error: 'invalid_location' });
+    }
+    const { reply } = setLocation(s, db, lat, lng);
+    store.save(s);
+    res.json({ reply, session: view(s) });
+  });
+
+  // providers that serve this session's place (pilot dataset or simulated local network)
+  app.get('/api/sessions/:id/network', (req, res) => {
+    const s = getSession(req, res);
+    if (!s) return;
+    const net = networkFor(s.request, db);
+    res.json({ pilot: net.pilot, providers: net.providers });
   });
 
   app.post('/api/sessions/:id/simulate-cancel', (req, res) => {

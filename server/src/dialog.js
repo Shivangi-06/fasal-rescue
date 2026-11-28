@@ -3,26 +3,27 @@
 //
 // stages: start -> collecting -> review -> plan -> booked <-> backup_pending
 import { randomUUID } from 'node:crypto';
-import { extract, normalize } from './nlu.js';
+import { extract, tokenize, isStatusRequest, isResetRequest } from './nlu.js';
 import { T, readbackText, understoodText } from './i18n.js';
-import { buildPlan, matchMachine, matchLabour } from './matcher.js';
+import { buildPlan, matchMachine, matchLabour, contextFor } from './matcher.js';
+import { detectLanguage, isLang, DEFAULT_LANG } from './lang/index.js';
+import { nearestPilotVillage } from './network.js';
 
 export const DEMO_SECONDS_PER_MINUTE = 1; // tracker runs 60x faster than real time
 const MAX_DEMO_TRAVEL_SECONDS = 90;
 const FIELD_ORDER = ['crop', 'resources', 'labour', 'village', 'farmSize', 'deadline'];
 
-const RESET_WORDS = ['naya', 'new', 'reset', 'restart', 'shuru', 'नया', 'फिर से शुरू'].map(normalize);
-const STATUS_WORDS = ['status', 'sthiti', 'kahan', 'kab', 'update', 'स्थिति', 'कहां', 'कब'].map(normalize);
 
 export function emptyRequest() {
-  return { crop: null, emergency: null, machinery: [], labour: null, labourMentioned: false, village: null, farmSize: null, deadline: null };
+  return { crop: null, emergency: null, machinery: [], labour: null, labourMentioned: false, village: null, placeName: null, coords: null, farmSize: null, deadline: null };
 }
 
-export function createSession(lang = 'hi') {
+export function createSession(lang = DEFAULT_LANG) {
   const now = Date.now();
+  const l = isLang(lang) ? lang : DEFAULT_LANG;
   return {
     id: randomUUID(),
-    lang: lang === 'en' ? 'en' : 'hi',
+    lang: l,
     stage: 'start',
     request: emptyRequest(),
     pendingField: null,
@@ -30,7 +31,7 @@ export function createSession(lang = 'hi') {
     plan: null,
     booking: null,
     pendingBackup: null,
-    transcript: [{ role: 'assistant', text: T.welcome(lang === 'en' ? 'en' : 'hi'), at: now }],
+    transcript: [{ role: 'assistant', text: T.welcome(l), at: now }],
     createdAt: now,
     updatedAt: now,
   };
@@ -127,8 +128,7 @@ export function simulateCancellation(session, db, itemIndex = null, now = Date.n
   item.status = 'cancelled';
   b.events.push({ at: now, code: 'provider_cancelled', providerId: item.providerId });
   const exclude = b.items.map((i) => i.providerId).concat(session.excludedProviders || []);
-  const req = session.request;
-  const ctx = { providers: db.providers, villages: db.villages, village: req.village, acres: req.farmSize?.acres ?? 1, deadlineHours: req.deadline?.hours ?? 24 };
+  const ctx = contextFor(session.request, db);
 
   let backup = null;
   if (item.type === 'labour') {
@@ -170,20 +170,26 @@ function proceedOrAsk(session, db, prefix = '') {
  * or typed). Mutates and returns the session plus the reply to speak.
  */
 export function handleMessage(session, text, db, now = Date.now()) {
-  const lang = session.lang;
   const clean = String(text ?? '').trim().slice(0, 500);
-  if (!clean) return { session, reply: say(session, T.empty(lang), now) };
+  if (!clean) return { session, reply: say(session, T.empty(session.lang), now) };
   session.transcript.push({ role: 'user', text: clean, at: now });
 
-  const n = normalize(clean);
-  const tokens = n.split(' ');
-  if (tokens.length <= 3 && RESET_WORDS.some((w) => n.includes(w))) {
+  const tokens = tokenize(clean);
+  // Reply in whatever language the farmer just used (Wispr Flow / typing / mic).
+  const detected = detectLanguage(clean, session.lang, tokens);
+  if (detected !== session.lang) {
+    session.lang = detected;
+    session.langAutoSwitched = detected;
+  }
+  const lang = session.lang;
+
+  if (isResetRequest(tokens)) {
     const fresh = createSession(lang);
     Object.assign(session, { ...fresh, id: session.id, transcript: [...session.transcript] });
     return { session, reply: say(session, T.welcome(lang), now) };
   }
 
-  const ext = extract(clean, { villages: db.villages, pendingField: session.pendingField, currentCrop: session.request.crop });
+  const ext = extract(clean, { villages: db.villages, pendingField: session.pendingField, currentCrop: session.request.crop, lang });
 
   switch (session.stage) {
     case 'start':
@@ -194,10 +200,14 @@ export function handleMessage(session, text, db, now = Date.now()) {
       const changed = applyExtraction(session.request, ext);
 
       if (!ext.village && ext.villageUnknown) {
-        session.stage = 'collecting';
-        session.pendingField = 'village';
-        session.request.village = null;
-        return { session, reply: say(session, T.unknownVillage(ext.villageUnknown, lang), now) };
+        // Any village works: outside the pilot area we use a simulated local network.
+        const name = prettyPlace(ext.villageUnknown);
+        const key = 'custom:' + ext.villageUnknown;
+        if (session.request.village !== key) {
+          session.request.village = key;
+          session.request.placeName = name;
+          changed.push('village');
+        }
       }
       if (wasReview && !changed.length) {
         if (ext.yes && !ext.no) return { session, reply: say(session, goToPlan(session, db), now) };
@@ -210,7 +220,7 @@ export function handleMessage(session, text, db, now = Date.now()) {
       }
       session.retries = 0;
       let prefix = '';
-      if (wasStart) prefix = understoodText(session.request, db.villages, lang);
+      if (wasStart) prefix = understoodText(session.request, lang);
       else if (wasReview) prefix = T.updated(lang);
       return { session, reply: say(session, proceedOrAsk(session, db, prefix), now) };
     }
@@ -254,7 +264,7 @@ export function handleMessage(session, text, db, now = Date.now()) {
     }
 
     case 'booked': {
-      if (STATUS_WORDS.some((w) => tokens.includes(w))) {
+      if (isStatusRequest(tokens)) {
         return { session, reply: say(session, T.status(bookingView(session.booking, now), lang), now) };
       }
       return { session, reply: say(session, T.bookedHelp(lang), now) };
@@ -263,6 +273,25 @@ export function handleMessage(session, text, db, now = Date.now()) {
     default:
       return { session, reply: say(session, T.welcome(lang), now) };
   }
+}
+
+function prettyPlace(raw) {
+  return raw.split(' ').map((w) => (/^[a-z]/.test(w) ? w[0].toUpperCase() + w.slice(1) : w)).join(' ');
+}
+
+/** Farmer shared GPS: snap to a pilot village if close, else use a simulated local network. */
+export function setLocation(session, db, lat, lng, now = Date.now()) {
+  const pilot = nearestPilotVillage(db.villages, lat, lng);
+  session.request.village = pilot || `gps:${lat.toFixed(2)},${lng.toFixed(2)}`;
+  session.request.coords = { lat: Number(lat.toFixed(4)), lng: Number(lng.toFixed(4)) };
+  session.request.placeName = null;
+  session.transcript.push({ role: 'user', text: '📍 GPS', at: now });
+  if (['start', 'collecting', 'review'].includes(session.stage)) {
+    const reply = proceedOrAsk(session, db, T.updated(session.lang));
+    return { session, reply: say(session, reply, now) };
+  }
+  if (session.stage === 'plan') return { session, reply: say(session, T.updated(session.lang) + goToPlan(session, db), now) };
+  return { session, reply: say(session, T.bookedHelp(session.lang), now) };
 }
 
 function goToPlan(session, db) {
