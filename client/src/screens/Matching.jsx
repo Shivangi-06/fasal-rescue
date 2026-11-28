@@ -17,11 +17,11 @@ export default function Matching({ t, meta, lang, session }) {
   }, [providers.length]);
 
   return (
-    <div className="rise rounded-3xl bg-white p-6 shadow-xl shadow-neel-900/5">
-      <h2 className="font-display text-3xl font-bold text-neel-800">{t.matching}…</h2>
+    <div className="rise rounded-3xl bg-white p-6 shadow-xl shadow-hara-900/5">
+      <h2 className="font-display text-3xl font-bold text-hara-800">{t.matching}…</h2>
       <p className="mb-5 text-mitti-700">{t.matchingSub(providers.length || meta?.providerCount || 20)}</p>
       <div className="relative mb-5 h-2 overflow-hidden rounded-full bg-paper-200">
-        <div className="sweep absolute inset-y-0 w-1/3 rounded-full bg-neel-500" />
+        <div className="sweep absolute inset-y-0 w-1/3 rounded-full bg-hara-500" />
       </div>
       <ul className="grid gap-2 sm:grid-cols-2">
         {providers.slice(0, shown).map((p) => (

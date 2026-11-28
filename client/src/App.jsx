@@ -201,7 +201,7 @@ export default function App() {
   if (!session) {
     return (
       <div className="flex h-full items-center justify-center p-6 text-center">
-        {notice ? <p className="max-w-sm text-kumkum-600">{notice.text}</p> : <div className="eq text-neel-600"><span /><span /><span /><span /></div>}
+        {notice ? <p className="max-w-sm text-kumkum-600">{notice.text}</p> : <div className="eq text-hara-600"><span /><span /><span /><span /></div>}
       </div>
     );
   }
@@ -211,25 +211,25 @@ export default function App() {
   const common = { session, meta, t, lang, send, busy };
 
   return (
-    <div className="mx-auto flex min-h-full max-w-6xl flex-col">
+    <div className="flex min-h-full flex-col">
       <Header t={t} lang={lang} languages={meta?.languages || []} onLang={switchLang} muted={muted} onMute={() => { stopSpeaking(); setMuted((m) => !m); }} onReset={reset} />
-      {screen !== 'home' && <Stepper screen={screen} t={t} />}
+      {screen !== 'home' && <div className="mx-auto w-full max-w-6xl"><Stepper screen={screen} t={t} /></div>}
 
       {toast && (
-        <div className="rise fixed left-1/2 top-4 z-30 -translate-x-1/2 rounded-full bg-neel-800 px-5 py-2 text-sm font-semibold text-paper-50 shadow-xl" role="status">
+        <div className="rise fixed left-1/2 top-4 z-30 -translate-x-1/2 rounded-full bg-hara-800 px-5 py-2 text-sm font-semibold text-paper-50 shadow-xl" role="status">
           {toast}
         </div>
       )}
 
-      <main className={`grid flex-1 gap-5 px-4 pb-40 md:px-6 ${screen === 'home' ? 'pt-8' : 'pt-2 lg:grid-cols-[1fr_340px]'}`}>
+      <main className={`mx-auto grid w-full max-w-6xl flex-1 gap-5 px-4 pb-40 md:px-6 ${screen === 'home' ? 'pt-0' : 'pt-2 lg:grid-cols-[1fr_340px]'}`}>
         <section className="min-w-0">
           {lastAssistant && screen !== 'home' && (
-            <div className="rise mb-5 flex items-start gap-4 rounded-3xl bg-neel-800 p-5 text-paper-50 shadow-xl shadow-neel-900/15" key={lastAssistant.at}>
-              <span className="mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-genda-500 text-neel-900" aria-hidden>
+            <div className="rise mb-5 flex items-start gap-4 rounded-3xl bg-hara-800 p-5 text-paper-50 shadow-xl shadow-hara-900/15" key={lastAssistant.at}>
+              <span className="mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-genda-500 text-hara-900" aria-hidden>
                 <span className="wave h-4"><span /><span /><span /></span>
               </span>
               <p className="text-[18px] leading-relaxed">{lastAssistant.text}</p>
-              <button className="ml-auto shrink-0 rounded-full bg-neel-600 px-3 py-1.5 text-sm hover:bg-neel-500" onClick={() => say(lastAssistant.text, lang, null)} aria-label="Replay">🔊</button>
+              <button className="ml-auto shrink-0 rounded-full bg-hara-600 px-3 py-1.5 text-sm hover:bg-hara-500" onClick={() => say(lastAssistant.text, lang, null)} aria-label="Replay">🔊</button>
             </div>
           )}
           {screen === 'home' && <VoiceHome {...common} voice={voice} onMic={toggleMic} languages={meta?.languages || []} onLang={switchLang} />}

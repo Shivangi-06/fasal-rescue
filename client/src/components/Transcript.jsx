@@ -16,7 +16,7 @@ export default function Transcript({ transcript, t }) {
           <li key={`${m.at}-${i}`} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             <p
               className={`max-w-[88%] rounded-2xl px-3.5 py-2 text-[15px] leading-snug ${
-                m.role === 'user' ? 'rounded-br-md bg-mitti-600 text-paper-50' : 'rounded-bl-md bg-white text-neel-900 shadow-sm'
+                m.role === 'user' ? 'rounded-br-md bg-mitti-600 text-paper-50' : 'rounded-bl-md bg-white text-hara-900 shadow-sm'
               } ${m.pending ? 'opacity-60' : ''}`}
             >
               {m.text}

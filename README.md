@@ -53,10 +53,10 @@ cd server && npm install && npm test
 
 ## 🎨 Design
 
-- **One-stop home:** the farmer speaks to the rangoli mic, or taps one of three groups. *Book help* covers harvester, tractor, labour and transport; *Find out* covers weather, mandi prices, PM-KISAN, insurance and loans; *Ask an expert* covers the crop doctor and the helpline. Every tap "says" the words for the farmer, so tapping and speaking take the same path.
-- **Indigo and marigold:** neel (Indian indigo dye) is the ink, and genda (marigold) is the voice. Kumkum red marks urgency and young-paddy green marks "on time". A faint block-print buti pattern and a marigold toran garland add the Indian touch.
-- **Type:** [Anek](https://fonts.google.com/?query=Anek), an Indian type family with versions for all 10 scripts, keeps every language consistent. *Tiro* serif is used for headlines.
-- **Motion:** one orchestrated moment. The rangoli draws itself when the page loads, and its rings turn and the lotus breathes while the mic listens. The floating speaking bar shows a live waveform. `prefers-reduced-motion` is respected.
+- **One-stop home:** a green hero with one big "speak" card, then round icon buttons. *Book help* covers harvester, tractor, labour and transport; *Find out* covers weather, mandi prices, PM-KISAN, insurance and loans; *Ask an expert* covers the crop doctor and the helpline. Every tap "says" the words for the farmer, so tapping and speaking take the same path.
+- **Colours:** leaf green for the brand and main actions, marigold orange for warmth and the speaking mic, red only for urgency.
+- **Type:** [Anek](https://fonts.google.com/?query=Anek), an Indian type family with versions for all 10 scripts, so every language looks consistent.
+- **Speaking bar:** a floating pill at the bottom of every screen, with a live waveform while the mic listens and auto-send for Wispr Flow dictation. `prefers-reduced-motion` is respected.
 
 ## ❓ Ask anything: farmer help desk
 

@@ -13,12 +13,12 @@ function Progress({ item, t }) {
     <div className="w-full">
       <div className="mb-1 flex justify-between text-xs">
         {STEPS.map((s, i) => (
-          <span key={s} className={i <= idx ? 'font-bold text-neel-700' : 'text-mitti-700/60'}>{t.statuses[s]}</span>
+          <span key={s} className={i <= idx ? 'font-bold text-hara-700' : 'text-mitti-700/60'}>{t.statuses[s]}</span>
         ))}
       </div>
       <div className="h-2.5 overflow-hidden rounded-full bg-paper-200">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-neel-500 to-neel-700 transition-all duration-700"
+          className="h-full rounded-full bg-gradient-to-r from-hara-500 to-hara-700 transition-all duration-700"
           style={{ width: `${item.status === 'arrived' ? 100 : item.status === 'en_route' ? 50 + item.progress * 45 : idx * 22 + 5}%` }}
         />
       </div>
@@ -38,13 +38,13 @@ export default function Tracker({ session, meta, t, lang, send, busy, onCancelDe
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3">
         <div>
-          <h2 className="font-display text-3xl font-bold text-neel-800">{t.tracker}</h2>
+          <h2 className="font-display text-3xl font-bold text-hara-800">{t.tracker}</h2>
           <p className="text-mitti-700">{t.bookingNo} <span className="font-bold">{b.id}</span> <span className="ml-1 rounded bg-genda-100 px-1.5 text-xs font-bold text-mitti-700">DEMO</span></p>
         </div>
         <div className="ml-auto text-right">
-          <p className="font-display text-3xl font-bold text-neel-700">{arrived}/{active.length}</p>
+          <p className="font-display text-3xl font-bold text-hara-700">{arrived}/{active.length}</p>
           <p className="text-sm text-mitti-700">{t.statuses.arrived}</p>
-          <p className="text-sm font-semibold text-neel-800">{inr(total)}</p>
+          <p className="text-sm font-semibold text-hara-800">{inr(total)}</p>
         </div>
       </div>
       <p className="text-xs text-mitti-700/80">⏩ {t.timeNote}</p>
@@ -54,8 +54,8 @@ export default function Tracker({ session, meta, t, lang, send, busy, onCancelDe
           <p className="mb-3 text-lg font-bold text-mitti-700">🔁 {t.backupTitle}</p>
           <ProviderCard item={pending.backup} meta={meta} t={t} lang={lang} tone="backup" />
           <div className="mt-3 flex gap-3">
-            <button disabled={busy} onClick={() => send(t.acceptBackup)} className="h-14 flex-[2] rounded-2xl bg-neel-700 text-lg font-bold text-paper-50 shadow-lg hover:bg-neel-600">✓ {t.acceptBackup}</button>
-            <button disabled={busy} onClick={() => send(t.declineBackup)} className="h-14 flex-1 rounded-2xl border-2 border-neel-700 bg-white text-lg font-bold text-neel-800">{t.declineBackup}</button>
+            <button disabled={busy} onClick={() => send(t.acceptBackup)} className="h-14 flex-[2] rounded-2xl bg-hara-700 text-lg font-bold text-paper-50 shadow-lg hover:bg-hara-600">✓ {t.acceptBackup}</button>
+            <button disabled={busy} onClick={() => send(t.declineBackup)} className="h-14 flex-1 rounded-2xl border-2 border-hara-700 bg-white text-lg font-bold text-hara-800">{t.declineBackup}</button>
           </div>
         </div>
       )}
@@ -63,7 +63,7 @@ export default function Tracker({ session, meta, t, lang, send, busy, onCancelDe
       <div className="space-y-3">
         {b.items.map((i, idx) => (
           <ProviderCard key={`${i.providerId}-${idx}`} item={i} meta={meta} t={t} lang={lang} tone={['cancelled', 'dropped'].includes(i.status) ? 'muted' : i.isBackup ? 'backup' : 'default'}>
-            {i.isBackup && <span className="rounded-full bg-genda-500 px-3 py-1 text-xs font-bold text-neel-900">{t.backup}</span>}
+            {i.isBackup && <span className="rounded-full bg-genda-500 px-3 py-1 text-xs font-bold text-hara-900">{t.backup}</span>}
             <Progress item={i} t={t} />
           </ProviderCard>
         ))}
@@ -77,7 +77,7 @@ export default function Tracker({ session, meta, t, lang, send, busy, onCancelDe
         <button onClick={onCancelDemo} disabled={!!pending || !active.length} className="rounded-2xl border-2 border-dashed border-kumkum-600 px-4 py-3 font-bold text-kumkum-600 transition hover:bg-kumkum-100 disabled:opacity-40">
           ⚠ {t.simulateCancel}
         </button>
-        <button onClick={onReset} className="rounded-2xl bg-paper-200 px-4 py-3 font-bold text-neel-800 hover:bg-paper-50">↺ {t.newRequest}</button>
+        <button onClick={onReset} className="rounded-2xl bg-paper-200 px-4 py-3 font-bold text-hara-800 hover:bg-paper-50">↺ {t.newRequest}</button>
       </div>
     </div>
   );

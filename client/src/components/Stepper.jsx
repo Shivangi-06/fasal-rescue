@@ -7,8 +7,8 @@ export default function Stepper({ screen, t }) {
       <ol className="flex items-center gap-1.5">
         {t.howItWorks.map((s, i) => (
           <li key={i} className="flex flex-1 flex-col gap-1">
-            <div className={`h-1.5 rounded-full transition-colors ${i <= current ? 'bg-neel-600' : 'bg-paper-200'}`} />
-            <span className={`hidden truncate text-xs sm:block ${i === current ? 'font-bold text-neel-800' : 'text-mitti-700/70'}`}>{s}</span>
+            <div className={`h-1.5 rounded-full transition-colors ${i <= current ? 'bg-hara-600' : 'bg-paper-200'}`} />
+            <span className={`hidden truncate text-xs sm:block ${i === current ? 'font-bold text-hara-800' : 'text-mitti-700/70'}`}>{s}</span>
           </li>
         ))}
       </ol>

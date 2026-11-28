@@ -3,7 +3,7 @@ import { lbl, villageLabel, deadlineLabel, urgency, placeLabel } from '../labels
 
 function Field({ icon, label, value, state, t }) {
   const styles = {
-    done: 'border-neel-100 bg-white',
+    done: 'border-hara-100 bg-white',
     asking: 'border-genda-500 bg-genda-100 ring-4 ring-genda-500/20',
     missing: 'border-dashed border-paper-200 bg-paper-50/60 opacity-70',
   }[state];
@@ -12,9 +12,9 @@ function Field({ icon, label, value, state, t }) {
       <div className="mb-1 flex items-center gap-2 text-sm font-semibold text-mitti-700">
         <span className="text-xl" aria-hidden>{icon}</span>
         {label}
-        {state === 'done' && <span className="ml-auto text-neel-600" aria-label="ok">✓</span>}
+        {state === 'done' && <span className="ml-auto text-hara-600" aria-label="ok">✓</span>}
       </div>
-      <p className={`text-lg font-bold ${state === 'done' ? 'text-neel-800' : 'text-mitti-600'}`}>
+      <p className={`text-lg font-bold ${state === 'done' ? 'text-hara-800' : 'text-mitti-600'}`}>
         {state === 'done' ? value : state === 'asking' ? t.asking : t.missing}
       </p>
     </div>
@@ -41,7 +41,7 @@ function QuickReplies({ field, meta, lang, t, send, busy, onLocation }) {
       <p className="mb-3 text-sm font-semibold text-mitti-700">👆 {t.tapOrSay}</p>
       <div className="flex flex-wrap gap-2">
         {field === 'village' && (
-          <button disabled={busy} onClick={onLocation} className="rounded-full bg-neel-700 px-4 py-2.5 text-base font-bold text-paper-50 shadow hover:bg-neel-600 disabled:opacity-50">
+          <button disabled={busy} onClick={onLocation} className="rounded-full bg-hara-700 px-4 py-2.5 text-base font-bold text-paper-50 shadow hover:bg-hara-600 disabled:opacity-50">
             📍 {t.useLocation}
           </button>
         )}
@@ -50,7 +50,7 @@ function QuickReplies({ field, meta, lang, t, send, busy, onLocation }) {
             key={c.label}
             disabled={busy}
             onClick={() => send(c.say)}
-            className="rounded-full border-2 border-neel-100 bg-paper-50 px-4 py-2.5 text-base font-semibold text-neel-800 transition hover:border-neel-500 hover:bg-neel-100 disabled:opacity-50"
+            className="rounded-full border-2 border-hara-100 bg-paper-50 px-4 py-2.5 text-base font-semibold text-hara-800 transition hover:border-hara-500 hover:bg-hara-100 disabled:opacity-50"
           >
             {c.label}
           </button>
@@ -86,11 +86,11 @@ export default function Assessment({ session, meta, t, lang, send, busy, onMic, 
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3">
         <div>
-          <h2 className="font-display text-3xl font-bold text-neel-800">{t.assessment}</h2>
+          <h2 className="font-display text-3xl font-bold text-hara-800">{t.assessment}</h2>
           <p className="text-mitti-700">{t.assessmentSub}</p>
         </div>
         {urg && (
-          <span className={`ml-auto rounded-full px-4 py-1.5 text-sm font-bold ${urg === 'high' ? 'bg-kumkum-600 text-paper-50' : 'bg-genda-500 text-neel-900'}`}>
+          <span className={`ml-auto rounded-full px-4 py-1.5 text-sm font-bold ${urg === 'high' ? 'bg-kumkum-600 text-paper-50' : 'bg-genda-500 text-hara-900'}`}>
             {urg === 'high' ? '🔴 ' + t.urgencyHigh : '🟠 ' + t.urgencyMed}
           </span>
         )}
@@ -108,13 +108,13 @@ export default function Assessment({ session, meta, t, lang, send, busy, onMic, 
       </div>
 
       {review && (
-        <div className="rise rounded-3xl border-2 border-neel-600 bg-neel-100/60 p-5">
+        <div className="rise rounded-3xl border-2 border-hara-600 bg-hara-100/60 p-5">
           <p className="mb-4 text-mitti-700">💡 {t.correctionHint}</p>
           <div className="flex flex-wrap gap-3">
-            <button disabled={busy} onClick={() => send(t.confirmYes)} className="h-14 flex-1 rounded-2xl bg-neel-700 px-6 text-lg font-bold text-paper-50 shadow-lg transition hover:bg-neel-600 disabled:opacity-50">
+            <button disabled={busy} onClick={() => send(t.confirmYes)} className="h-14 flex-1 rounded-2xl bg-hara-700 px-6 text-lg font-bold text-paper-50 shadow-lg transition hover:bg-hara-600 disabled:opacity-50">
               ✓ {t.confirmYes}
             </button>
-            <button disabled={busy} onClick={onMic} className="h-14 flex-1 rounded-2xl border-2 border-neel-700 bg-white px-6 text-lg font-bold text-neel-800 transition hover:bg-paper-50">
+            <button disabled={busy} onClick={onMic} className="h-14 flex-1 rounded-2xl border-2 border-hara-700 bg-white px-6 text-lg font-bold text-hara-800 transition hover:bg-paper-50">
               🎙️ {t.change}
             </button>
           </div>

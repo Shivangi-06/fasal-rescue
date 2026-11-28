@@ -8,7 +8,7 @@ export default function MicButton({ listening, onClick, size = 'lg', label, disa
       aria-label={label}
       aria-pressed={listening}
       className={`relative grid shrink-0 place-items-center rounded-full ${dim} text-paper-50 shadow-xl transition active:scale-95 disabled:opacity-50 ${
-        listening ? 'bg-kumkum-600 shadow-kumkum-600/30' : 'bg-neel-700 shadow-neel-900/30 hover:bg-neel-600'
+        listening ? 'bg-kumkum-600 shadow-kumkum-600/30' : 'bg-hara-700 shadow-hara-900/30 hover:bg-hara-600'
       }`}
     >
       {listening && (

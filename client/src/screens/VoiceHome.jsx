@@ -1,23 +1,33 @@
-import RangoliMic from '../components/RangoliMic.jsx';
 import { SAMPLES } from '../i18n.js';
 
-const MACHINE_ICON = { harvester: '🌾', tractor: '🚜', transport: '🛻' };
-const TOPIC_ICON = { weather: '🌦️', price: '📈', pmkisan: '💰', insurance: '🛡️', loan: '🏦', disease: '🌿', helpline: '📞' };
+const ICON = {
+  harvester: '🌾', tractor: '🚜', labour: '👷', transport: '🛻',
+  weather: '🌦️', price: '📈', pmkisan: '💰', insurance: '🛡️', loan: '🏦', disease: '🌿', helpline: '📞',
+};
+const TINT = ['bg-hara-100', 'bg-genda-100'];
 
-/** One row in the one-stop list. Tapping it says the words for the farmer. */
-function Service({ icon, label, onClick, busy }) {
+/** Round icon button with its label underneath, app-style. Tapping "says" the words. */
+function RoundService({ id, label, i, send, busy }) {
   return (
     <li>
-      <button
-        type="button"
-        onClick={onClick}
-        disabled={busy}
-        className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-[17px] font-medium text-neel-900 transition hover:bg-paper-50 disabled:opacity-50"
-      >
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-paper-200/70 text-xl" aria-hidden>{icon}</span>
-        {label}
+      <button type="button" disabled={busy} onClick={() => send(label)}
+        className="group flex w-full flex-col items-center gap-2 rounded-2xl p-1 text-center disabled:opacity-50">
+        <span className={`grid h-16 w-16 place-items-center rounded-full text-3xl shadow-sm ring-1 ring-black/5 transition group-hover:scale-105 group-active:scale-95 ${TINT[i % 2]}`} aria-hidden>
+          {ICON[id]}
+        </span>
+        <span className="text-[15px] font-semibold leading-tight text-mitti-700">{label}</span>
       </button>
     </li>
+  );
+}
+
+function Section({ title, children, note }) {
+  return (
+    <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-paper-200">
+      <h3 className="mb-4 text-xl font-bold text-hara-800">{title}</h3>
+      {children}
+      {note && <p className="mt-4 text-[14px] text-mitti-500">{note}</p>}
+    </section>
   );
 }
 
@@ -26,20 +36,15 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, send, 
   const answered = session.transcript.length > 1 && last !== session.transcript[0];
   const lastUser = [...session.transcript].reverse().find((m) => m.role === 'user');
   const L = (group, id) => meta?.labels?.[group]?.[id]?.[lang] ?? meta?.labels?.[group]?.[id]?.en ?? id;
-  const labour = meta?.labels?.labourWord?.[lang] ?? 'labourers';
 
-  const groups = [
-    {
-      title: t.bookHelp,
-      items: [
-        ...['harvester', 'tractor'].map((id) => ({ id, icon: MACHINE_ICON[id], label: L('machines', id) })),
-        { id: 'labour', icon: '👷', label: labour },
-        { id: 'transport', icon: MACHINE_ICON.transport, label: L('machines', 'transport') },
-      ],
-    },
-    { title: t.findOut, items: ['weather', 'price', 'pmkisan', 'insurance', 'loan'].map((id) => ({ id, icon: TOPIC_ICON[id], label: L('helpTopics', id) })) },
-    { title: t.askExpert, items: ['disease', 'helpline'].map((id) => ({ id, icon: TOPIC_ICON[id], label: L('helpTopics', id) })), note: meta?.ai?.enabled ? t.aiOn : t.aiOff },
+  const book = [
+    { id: 'harvester', label: L('machines', 'harvester') },
+    { id: 'tractor', label: L('machines', 'tractor') },
+    { id: 'labour', label: meta?.labels?.labourWord?.[lang] ?? 'labourers' },
+    { id: 'transport', label: L('machines', 'transport') },
   ];
+  const know = ['weather', 'price', 'pmkisan', 'insurance', 'loan'].map((id) => ({ id, label: L('helpTopics', id) }));
+  const expert = ['disease', 'helpline'].map((id) => ({ id, label: L('helpTopics', id) }));
 
   const third = lang === 'en' ? { key: 'ta', label: 'தமிழ்', text: SAMPLES.ta } : { key: 'en', label: 'English', text: SAMPLES.en };
   const samples = [
@@ -49,84 +54,122 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, send, 
   ].filter((s) => s.text);
 
   return (
-    <div className="flex flex-col items-center text-center">
-      {/* hero: the farmer's voice is the whole interface */}
-      <h2 className="after-draw max-w-3xl font-display text-[2.6rem] leading-[1.1] text-neel-800 sm:text-6xl">{t.tagline}</h2>
-      {lang !== 'en' && <p className="after-draw mt-2 font-display text-lg italic text-mitti-600">One Voice Can Save a Harvest</p>}
-
-      <div className="my-6 sm:my-8">
-        <RangoliMic listening={voice.listening} interim={voice.interim} onClick={onMic} label={t.micCta} disabled={busy} />
-      </div>
-      <p className="text-2xl font-semibold text-neel-800">{voice.listening ? t.micListening : t.micCta}</p>
-      <p className="mt-1 max-w-md text-mitti-600">{voice.listening && voice.interim ? `“${voice.interim}”` : t.micHint}</p>
-      {!voice.supported && (
-        <p className="mt-4 max-w-md rounded-2xl bg-genda-100 px-4 py-2 text-[15px] text-neel-900">
-          {lang === 'hi'
-            ? 'इस ब्राउज़र में आवाज़ पहचान नहीं है — नीचे वाली पट्टी में Wispr Flow से बोलकर लिखें या कोई सेवा चुनें।'
-            : 'Speech recognition is not available in this browser — dictate into the bar below with Wispr Flow, or pick a service.'}
-        </p>
-      )}
-
-      {/* the latest answer, right under the mic */}
-      {last && (
-        <div key={last.at} className={`rise mt-8 w-full max-w-2xl text-left ${answered ? 'rounded-3xl bg-paper-50 p-5 shadow-xl shadow-neel-900/5 ring-1 ring-paper-200' : 'px-2'}`}>
-          {answered && lastUser && <p className="mb-2 text-[15px] font-semibold text-mitti-600">{lastUser.text}</p>}
-          <p className={`text-[18px] leading-relaxed ${answered ? 'text-neel-900' : 'text-center text-mitti-700'}`}>{last.text}</p>
-        </div>
-      )}
-
-      {/* one stop: everything a farmer needs, one tap or one sentence away */}
-      <div className="mt-10 grid w-full max-w-5xl gap-4 text-left md:grid-cols-3">
-        {groups.map((g) => (
-          <section key={g.title} className="rounded-3xl bg-white/70 p-3 ring-1 ring-paper-200 backdrop-blur-sm">
-            <h3 className="px-3 pb-1 pt-2 font-display text-xl text-neel-800">{g.title}</h3>
-            <ul>
-              {g.items.map((it) => (
-                <Service key={it.id} icon={it.icon} label={it.label} busy={busy} onClick={() => send(it.label)} />
-              ))}
-            </ul>
-            {g.note && <p className="px-3 pb-2 pt-1 text-[14px] text-mitti-600">{g.note}</p>}
-          </section>
-        ))}
-      </div>
-
-      {/* language: native script first */}
-      <div className="mt-10 w-full max-w-3xl">
-        <p className="mb-3 text-[15px] font-semibold text-mitti-600">{t.chooseLang}</p>
-        <div className="flex flex-wrap justify-center gap-2">
-          {languages.map((l) => (
-            <button
-              key={l.code}
-              onClick={() => onLang(l.code)}
-              aria-pressed={l.code === lang}
-              className={`rounded-full px-4 py-2 text-[16px] font-semibold transition ${
-                l.code === lang ? 'bg-neel-700 text-paper-50 shadow-md' : 'bg-white/70 text-neel-800 ring-1 ring-paper-200 hover:ring-neel-500'
-              }`}
-            >
-              {l.name}
-            </button>
-          ))}
+    <div>
+      {/* green hero, continuing the app bar */}
+      <div className="relative left-1/2 w-screen -translate-x-1/2 rounded-b-[2.5rem] bg-hara-700 px-4 pb-24 pt-6 text-white">
+        <div className="mx-auto max-w-3xl">
+          <h2 className="text-[2.1rem] font-bold leading-tight sm:text-5xl">{t.tagline}</h2>
+          {lang !== 'en' && <p className="mt-1 text-lg text-hara-100">One Voice Can Save a Harvest</p>}
         </div>
       </div>
 
-      {/* demo requests, for judges and first-time users */}
-      <div className="mt-10 w-full max-w-4xl">
-        <p className="mb-3 text-[15px] font-semibold text-mitti-600">{t.samples}</p>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {samples.map((s) => (
-            <button
-              key={s.key}
-              disabled={busy}
-              onClick={() => send(s.text)}
-              className="rounded-2xl border-l-4 border-genda-500 bg-white/80 p-3 text-left text-[15px] text-neel-900 shadow-sm transition hover:bg-white disabled:opacity-50"
-            >
-              <span className="mb-1 block text-[13px] font-semibold text-mitti-600">{s.label}</span>
-              <span className="line-clamp-3">{s.text}</span>
-            </button>
-          ))}
+      <div className="relative z-10 mx-auto -mt-16 max-w-3xl space-y-5">
+        {/* the main action: speak */}
+        <div className="flex items-center gap-5 rounded-3xl bg-white p-5 shadow-xl shadow-hara-900/10 ring-1 ring-paper-200 sm:p-6">
+          <button
+            type="button"
+            onClick={onMic}
+            disabled={busy}
+            aria-label={t.micCta}
+            aria-pressed={voice.listening}
+            className={`relative grid h-20 w-20 shrink-0 place-items-center rounded-full text-white shadow-lg transition active:scale-95 disabled:opacity-50 sm:h-24 sm:w-24 ${
+              voice.listening ? 'bg-genda-500' : 'bg-hara-600 hover:bg-hara-700'
+            }`}
+          >
+            {voice.listening && (
+              <>
+                <span className="pulse-ring absolute inset-0 rounded-full bg-genda-500" aria-hidden />
+                <span className="pulse-ring delay absolute inset-0 rounded-full bg-genda-500" aria-hidden />
+              </>
+            )}
+            <span className="relative">
+              {voice.listening ? (
+                <span className="wave scale-125" aria-hidden><span /><span /><span /><span /><span /></span>
+              ) : (
+                <svg viewBox="0 0 24 24" className="h-10 w-10" fill="currentColor" aria-hidden><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z" /></svg>
+              )}
+            </span>
+          </button>
+          <div className="min-w-0">
+            <p className="text-2xl font-bold text-hara-800">{voice.listening ? t.micListening : t.micCta}</p>
+            <p className="mt-1 text-mitti-600" aria-live="polite">{voice.listening && voice.interim ? `“${voice.interim}”` : t.micHint}</p>
+            {!voice.supported && (
+              <p className="mt-2 rounded-xl bg-genda-100 px-3 py-1.5 text-[14px] text-mitti-700">
+                {lang === 'hi' ? 'इस ब्राउज़र में आवाज़ पहचान नहीं है — नीचे Wispr Flow से बोलकर लिखें।' : 'No speech recognition in this browser. Dictate below with Wispr Flow.'}
+              </p>
+            )}
+          </div>
         </div>
+
+        {/* latest reply */}
+        {last && (
+          <div key={last.at} className={`rise rounded-3xl p-5 ${answered ? 'bg-hara-800 text-white shadow-lg' : 'bg-white text-mitti-700 ring-1 ring-paper-200'}`}>
+            {answered && lastUser && <p className="mb-2 text-[15px] font-semibold text-hara-100">{lastUser.text}</p>}
+            <p className="text-[18px] leading-relaxed">{last.text}</p>
+          </div>
+        )}
+
+        <Section title={t.bookHelp}>
+          <ul className="grid grid-cols-4 gap-2">
+            {book.map((s, i) => <RoundService key={s.id} {...s} i={i} send={send} busy={busy} />)}
+          </ul>
+        </Section>
+
+        <Section title={t.findOut}>
+          <ul className="grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-5">
+            {know.map((s, i) => <RoundService key={s.id} {...s} i={i + 1} send={send} busy={busy} />)}
+          </ul>
+        </Section>
+
+        <Section title={t.askExpert} note={meta?.ai?.enabled ? t.aiOn : t.aiOff}>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {expert.map((s) => (
+              <li key={s.id}>
+                <button type="button" disabled={busy} onClick={() => send(s.label)}
+                  className="flex w-full items-center gap-4 rounded-2xl bg-paper-100 p-3 text-left text-[17px] font-semibold text-mitti-700 transition hover:bg-hara-100 disabled:opacity-50">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white text-2xl shadow-sm" aria-hidden>{ICON[s.id]}</span>
+                  {s.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Section>
+
+        <Section title={t.chooseLang}>
+          <div className="flex flex-wrap gap-2">
+            {languages.map((l) => (
+              <button
+                key={l.code}
+                onClick={() => onLang(l.code)}
+                aria-pressed={l.code === lang}
+                className={`rounded-full px-4 py-2 text-[16px] font-semibold transition ${
+                  l.code === lang ? 'bg-hara-600 text-white shadow' : 'bg-paper-100 text-mitti-700 hover:bg-hara-100'
+                }`}
+              >
+                {l.name}
+              </button>
+            ))}
+          </div>
+        </Section>
+
+        <Section title={t.samples}>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {samples.map((s) => (
+              <button
+                key={s.key}
+                disabled={busy}
+                onClick={() => send(s.text)}
+                className="rounded-2xl border-l-4 border-genda-500 bg-paper-100 p-3 text-left text-[15px] text-mitti-700 transition hover:bg-genda-100 disabled:opacity-50"
+              >
+                <span className="mb-1 block text-[13px] font-bold text-genda-500">{s.label}</span>
+                <span className="line-clamp-3">{s.text}</span>
+              </button>
+            ))}
+          </div>
+        </Section>
+
+        <p className="text-center text-[13px] text-mitti-500">Weather data: Open-Meteo.com (CC BY 4.0)</p>
       </div>
-      <p className="mt-8 text-[13px] text-mitti-500">Weather data: Open-Meteo.com (CC BY 4.0)</p>
     </div>
   );
 }
