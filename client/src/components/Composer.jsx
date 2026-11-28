@@ -1,15 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import MicButton from './MicButton.jsx';
 
 const AUTO_SEND_MS = 1400;
 
 /**
- * Bottom bar: mic + a text box. The text box is the Wispr Flow entry point —
- * Wispr Flow dictates into any focused text field. When a whole phrase lands at
- * once (dictation or paste rather than typing), it is sent automatically after a
- * short pause, so the flow stays hands-free.
+ * The speaking bar: a floating indigo pill. Tap the marigold mic to speak, or
+ * dictate into the text field with Wispr Flow. When a whole phrase lands at once
+ * (dictation or paste rather than typing) it is sent after a short pause.
  */
-export default function Composer({ t, voice, onMic, onSend, busy, notice, onDismiss, hideMic, handsFree, onHandsFree }) {
+export default function Composer({ t, voice, onMic, onSend, busy, notice, onDismiss, handsFree, onHandsFree }) {
   const [text, setText] = useState('');
   const [autoSending, setAutoSending] = useState(false);
   const timer = useRef(null);
@@ -34,59 +32,84 @@ export default function Composer({ t, voice, onMic, onSend, busy, notice, onDism
     const jump = next.length - text.length;
     setText(next);
     clearTimer();
-    // A jump of several characters in one input event = dictation/paste, not typing.
     if (jump >= 6 && next.trim().length >= 3) {
       setAutoSending(true);
       timer.current = setTimeout(() => doSend(next), AUTO_SEND_MS);
     }
   };
 
+  const noticeTone = notice?.kind === 'error' ? 'bg-kumkum-600 text-paper-50' : notice?.kind === 'info' ? 'bg-neel-100 text-neel-800' : 'bg-genda-100 text-neel-900';
+
   return (
-    <div className="fixed inset-x-0 bottom-0 z-20 border-t border-cream-200 bg-cream-50/95 backdrop-blur">
-      <div className="mx-auto max-w-6xl px-4 py-3 md:px-6">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 px-3 pb-4 sm:pb-6">
+      <div className="pointer-events-auto mx-auto max-w-3xl">
         {notice && (
-          <div role="alert" className={`rise mb-2 flex items-center gap-3 rounded-xl px-4 py-2 text-sm ${notice.kind === 'error' ? 'bg-alert-100 text-alert-600' : notice.kind === 'info' ? 'bg-forest-100 text-forest-800' : 'bg-sun-100 text-earth-700'}`}>
+          <div role="alert" className={`rise mb-2 flex items-center gap-3 rounded-2xl px-4 py-2.5 text-[15px] shadow-lg ${noticeTone}`}>
             <span>{notice.text}</span>
             {notice.retry && <button className="font-bold underline" onClick={onMic}>{t.retry}</button>}
             <button className="ml-auto" onClick={onDismiss} aria-label="Dismiss">✕</button>
           </div>
         )}
-        {voice.listening && (
-          <p className="mb-2 min-h-6 text-center text-lg font-medium text-forest-700" aria-live="polite">
-            {voice.interim || t.micListening}
-          </p>
-        )}
-        <form onSubmit={(e) => { e.preventDefault(); doSend(text); }} className="flex items-center gap-3">
-          {!hideMic && <MicButton listening={voice.listening} onClick={onMic} size="md" label={t.micCta} />}
-          <div className="relative min-w-0 flex-1">
-            <label className="sr-only" htmlFor="say">{t.typePlaceholder}</label>
-            <input
-              id="say"
-              value={text}
-              onChange={onChange}
-              onKeyDown={() => autoSending && clearTimer()}
-              placeholder={t.typePlaceholder}
-              autoComplete="off"
-              maxLength={500}
-              className="h-14 w-full rounded-2xl border-2 border-cream-200 bg-white px-4 text-lg outline-none transition focus:border-forest-500"
-            />
-            {autoSending && (
-              <span className="absolute -top-3 right-3 rounded-full bg-forest-600 px-2 py-0.5 text-xs font-bold text-cream-50">{t.sendingSoon}</span>
+        <form
+          onSubmit={(e) => { e.preventDefault(); doSend(text); }}
+          className={`flex items-center gap-2 rounded-full p-2 shadow-2xl shadow-neel-900/30 transition-colors ${voice.listening ? 'bg-neel-900' : 'bg-neel-800'}`}
+        >
+          <button
+            type="button"
+            onClick={onMic}
+            aria-label={t.micCta}
+            aria-pressed={voice.listening}
+            className={`grid h-12 w-12 shrink-0 place-items-center rounded-full transition active:scale-95 ${voice.listening ? 'bg-kumkum-600 text-paper-50' : 'bg-genda-500 text-neel-900 hover:bg-genda-400'}`}
+          >
+            {voice.listening ? (
+              <span className="wave" aria-hidden><span /><span /><span /><span /><span /></span>
+            ) : (
+              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z" /></svg>
             )}
-          </div>
+          </button>
+
+          {voice.listening ? (
+            <p className="min-w-0 flex-1 truncate px-2 text-lg text-paper-50" aria-live="polite">
+              {voice.interim || t.micListening}
+            </p>
+          ) : (
+            <div className="relative min-w-0 flex-1">
+              <label className="sr-only" htmlFor="say">{t.typePlaceholder}</label>
+              <input
+                id="say"
+                value={text}
+                onChange={onChange}
+                onKeyDown={() => autoSending && clearTimer()}
+                placeholder={t.typePlaceholder}
+                autoComplete="off"
+                maxLength={500}
+                className="h-12 w-full bg-transparent px-2 text-lg text-paper-50 outline-none placeholder:text-neel-100/60"
+              />
+              {autoSending && (
+                <span className="absolute -top-7 right-0 rounded-full bg-genda-500 px-2.5 py-0.5 text-xs font-bold text-neel-900">{t.sendingSoon}</span>
+              )}
+            </div>
+          )}
+
+          {voice.supported && (
+            <button
+              type="button"
+              onClick={onHandsFree}
+              aria-pressed={handsFree}
+              title={handsFree ? t.handsFree : t.handsFreeOff}
+              className={`hidden h-10 shrink-0 rounded-full px-3 text-sm font-semibold sm:block ${handsFree ? 'bg-neel-600 text-paper-50' : 'text-neel-100/70 hover:text-paper-50'}`}
+            >
+              🔁<span className="sr-only">{handsFree ? t.handsFree : t.handsFreeOff}</span>
+            </button>
+          )}
           <button
             type="submit"
-            disabled={busy || !text.trim()}
-            className="h-14 rounded-2xl bg-earth-600 px-5 text-lg font-bold text-cream-50 shadow-md transition hover:bg-earth-700 disabled:opacity-40"
+            disabled={busy || !text.trim() || voice.listening}
+            className="h-12 shrink-0 rounded-full bg-paper-50 px-5 text-base font-bold text-neel-800 transition hover:bg-white disabled:opacity-30"
           >
             {busy ? '…' : t.send}
           </button>
         </form>
-        {!hideMic && voice.supported && (
-          <button type="button" onClick={onHandsFree} className={`mt-2 rounded-full px-3 py-1 text-xs font-semibold ${handsFree ? 'bg-forest-100 text-forest-800' : 'bg-cream-200 text-earth-700'}`} aria-pressed={handsFree}>
-            🔁 {handsFree ? t.handsFree : t.handsFreeOff}
-          </button>
-        )}
       </div>
     </div>
   );

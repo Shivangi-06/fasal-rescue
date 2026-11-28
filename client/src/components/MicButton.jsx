@@ -7,14 +7,14 @@ export default function MicButton({ listening, onClick, size = 'lg', label, disa
       disabled={disabled}
       aria-label={label}
       aria-pressed={listening}
-      className={`relative grid shrink-0 place-items-center rounded-full ${dim} text-cream-50 shadow-xl transition active:scale-95 disabled:opacity-50 ${
-        listening ? 'bg-alert-600 shadow-alert-600/30' : 'bg-forest-700 shadow-forest-900/30 hover:bg-forest-600'
+      className={`relative grid shrink-0 place-items-center rounded-full ${dim} text-paper-50 shadow-xl transition active:scale-95 disabled:opacity-50 ${
+        listening ? 'bg-kumkum-600 shadow-kumkum-600/30' : 'bg-neel-700 shadow-neel-900/30 hover:bg-neel-600'
       }`}
     >
       {listening && (
         <>
-          <span className="pulse-ring absolute inset-0 rounded-full bg-alert-600" aria-hidden />
-          <span className="pulse-ring delay absolute inset-0 rounded-full bg-alert-600" aria-hidden />
+          <span className="pulse-ring absolute inset-0 rounded-full bg-kumkum-600" aria-hidden />
+          <span className="pulse-ring delay absolute inset-0 rounded-full bg-kumkum-600" aria-hidden />
         </>
       )}
       <span className="relative" aria-hidden>

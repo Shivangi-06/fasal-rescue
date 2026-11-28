@@ -1,56 +1,101 @@
 @import "tailwindcss";
 
+/*
+  Fasal Rescue visual system
+  - Neel (Indian indigo dye) is the ink and the speaking bar.
+  - Genda (marigold) is the voice: mic, rangoli, highlights.
+  - Kumkum marks urgency; dhaan (young paddy) marks "on time / done".
+  - Paper is a cool, indigo-tinted white with a faint block-print buti.
+*/
 @theme {
-  --color-forest-900: #12301b;
-  --color-forest-800: #1a3f24;
-  --color-forest-700: #1f4d2b;
-  --color-forest-600: #2b6a3b;
-  --color-forest-500: #3d8a4f;
-  --color-forest-100: #dcebd9;
-  --color-cream-50: #fdfaf2;
-  --color-cream-100: #f7f1e3;
-  --color-cream-200: #eee3c8;
-  --color-earth-700: #7a4a22;
-  --color-earth-600: #9a5d2a;
-  --color-earth-500: #b9773a;
-  --color-sun-500: #e0a526;
-  --color-sun-100: #fbefcf;
-  --color-alert-600: #b4442c;
-  --color-alert-100: #f8ddd5;
-  --font-sans: "Mukta", "Noto Sans Devanagari", system-ui, sans-serif;
-  --font-display: "Fraunces", Georgia, serif;
+  --color-neel-900: #121a45;
+  --color-neel-800: #18225a;
+  --color-neel-700: #1e2a6e;
+  --color-neel-600: #2e3d8f;
+  --color-neel-500: #4a5bb5;
+  --color-neel-100: #e3e6f7;
+  --color-paper-50: #fcfbff;
+  --color-paper-100: #f4f3fa;
+  --color-paper-200: #e6e4f2;
+  --color-mitti-700: #4b4763;
+  --color-mitti-600: #5e5a78;
+  --color-mitti-500: #827e9c;
+  --color-genda-500: #f4a300;
+  --color-genda-400: #ffc145;
+  --color-genda-100: #fff1d1;
+  --color-kumkum-600: #c8264a;
+  --color-kumkum-100: #fbe0e6;
+  --color-dhaan-600: #2f7d32;
+  --color-dhaan-100: #dff0da;
+  --font-sans: "Anek Latin", "Anek Devanagari", "Anek Bangla", "Anek Tamil", "Anek Telugu", "Anek Kannada", "Anek Gujarati", "Anek Gurmukhi", "Anek Odia", "Nirmala UI", system-ui, sans-serif;
+  --font-display: "Tiro Devanagari Hindi", "Anek Latin", "Anek Devanagari", "Anek Bangla", "Anek Tamil", "Anek Telugu", "Anek Kannada", "Anek Gujarati", "Anek Gurmukhi", "Anek Odia", Georgia, serif;
 }
 
-html, body, #root { height: 100%; }
+html, body, #root { min-height: 100%; }
+html, body { overflow-x: hidden; }
 body {
-  @apply bg-cream-100 text-forest-900 antialiased;
-  background-image:
-    radial-gradient(circle at 10% -10%, rgba(224, 165, 38, 0.18), transparent 40%),
-    radial-gradient(circle at 110% 10%, rgba(61, 138, 79, 0.14), transparent 45%);
+  @apply bg-paper-100 text-neel-900 antialiased;
+  font-size: 17px;
+  /* block-print buti: a tiny four-petal flower, printed very faintly */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='%231e2a6e' fill-opacity='0.035'%3E%3Cellipse cx='28' cy='22' rx='3' ry='6'/%3E%3Cellipse cx='28' cy='34' rx='3' ry='6'/%3E%3Cellipse cx='22' cy='28' rx='6' ry='3'/%3E%3Cellipse cx='34' cy='28' rx='6' ry='3'/%3E%3C/g%3E%3Ccircle cx='28' cy='28' r='2' fill='%23f4a300' fill-opacity='0.25'/%3E%3C/svg%3E");
 }
 
-@keyframes pulse-ring {
-  0% { transform: scale(0.9); opacity: 0.55; }
-  100% { transform: scale(1.7); opacity: 0; }
-}
-.pulse-ring { animation: pulse-ring 1.4s cubic-bezier(0.2, 0.6, 0.4, 1) infinite; }
-.pulse-ring.delay { animation-delay: 0.7s; }
+:focus-visible { outline: 3px solid var(--color-genda-500); outline-offset: 2px; }
 
-@keyframes rise {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+/* toran: a slim marigold-and-leaf garland under the header */
+.toran {
+  height: 14px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'%3E%3Cpath d='M0 2 Q14 10 28 2' stroke='%232f7d32' stroke-width='1.2' fill='none'/%3E%3Ccircle cx='14' cy='7' r='4.2' fill='%23f4a300'/%3E%3Ccircle cx='14' cy='7' r='2' fill='%23ffc145'/%3E%3Cpath d='M5 4 q2 4 0 7 q-2 -3 0 -7z' fill='%232f7d32' fill-opacity='.7'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 28px 14px;
 }
-.rise { animation: rise 0.45s ease-out both; }
 
+/* ---- rangoli mic: the one orchestrated moment ---- */
+.rangoli-draw { stroke-dasharray: 400; stroke-dashoffset: 400; animation: draw 1.4s cubic-bezier(.6,.1,.2,1) forwards; }
+.rangoli-draw.d2 { animation-delay: .25s; }
+.rangoli-draw.d3 { animation-delay: .5s; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.petal { transform-box: fill-box; transform-origin: center; opacity: 0; animation: petal-in .5s ease-out forwards; }
+@keyframes petal-in { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
+.after-draw { opacity: 0; animation: fade-in .6s ease-out 1.2s forwards; }
+@keyframes fade-in { to { opacity: 1; } }
+
+/* listening: the rangoli turns slowly and the marigold ring breathes */
+.rangoli.listening .ring-outer { animation: turn 14s linear infinite; transform-origin: 50% 50%; }
+.rangoli.listening .ring-inner { animation: turn 10s linear infinite reverse; transform-origin: 50% 50%; }
+.rangoli.listening .bloom { animation: bloom 1.2s ease-in-out infinite; transform-origin: 50% 50%; }
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes bloom { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+/* speaking waveform (mic + speaking bar) */
+.wave { display: inline-flex; align-items: center; gap: 3px; height: 22px; }
+.wave span { width: 3px; height: 100%; border-radius: 3px; background: currentColor; animation: wave 1s ease-in-out infinite; transform-origin: center; }
+.wave span:nth-child(2) { animation-delay: .1s; }
+.wave span:nth-child(3) { animation-delay: .2s; }
+.wave span:nth-child(4) { animation-delay: .3s; }
+.wave span:nth-child(5) { animation-delay: .4s; }
+.wave span:nth-child(6) { animation-delay: .5s; }
+.wave span:nth-child(7) { animation-delay: .6s; }
+@keyframes wave { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
+
+/* response motion: new answers settle in */
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .35s ease-out both; }
+
+/* kept for screens that still use them */
 @keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 .sweep { animation: sweep 1.1s ease-in-out infinite; }
-
-@keyframes bar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
-.eq span { display: inline-block; width: 4px; margin: 0 1.5px; height: 18px; border-radius: 2px; background: currentColor; animation: bar 0.9s ease-in-out infinite; transform-origin: bottom; }
-.eq span:nth-child(2) { animation-delay: 0.15s; }
-.eq span:nth-child(3) { animation-delay: 0.3s; }
-.eq span:nth-child(4) { animation-delay: 0.45s; }
+.eq { display: inline-flex; align-items: flex-end; }
+.eq span { display: inline-block; width: 4px; margin: 0 1.5px; height: 18px; border-radius: 2px; background: currentColor; animation: wave .9s ease-in-out infinite; }
+.eq span:nth-child(2) { animation-delay: .15s; }
+.eq span:nth-child(3) { animation-delay: .3s; }
+.eq span:nth-child(4) { animation-delay: .45s; }
+@keyframes pulse-ring { 0% { transform: scale(.9); opacity: .5; } 100% { transform: scale(1.7); opacity: 0; } }
+.pulse-ring { animation: pulse-ring 1.4s cubic-bezier(.2,.6,.4,1) infinite; }
+.pulse-ring.delay { animation-delay: .7s; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pulse-ring, .rise, .sweep, .eq span { animation: none !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .rangoli-draw { stroke-dashoffset: 0; }
+  .petal, .after-draw { opacity: 1; }
 }

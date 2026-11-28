@@ -1,5 +1,10 @@
 // Interface text. English is the complete base; other languages override what they translate.
 const en = {
+  bookHelp: "Book help",
+  findOut: "Find out",
+  askExpert: "Ask an expert",
+  aiOn: "Any other question: just ask.",
+  aiOff: "For other questions, add an AI key or call 1800-180-1551.",
   tagline: 'One Voice Can Save a Harvest',
   micCta: 'Speak to get help',
   micListening: 'Listening… speak now',
@@ -64,6 +69,11 @@ const en = {
 };
 
 const hi = {
+  bookHelp: "मदद बुक करें",
+  findOut: "जानकारी लें",
+  askExpert: "विशेषज्ञ से पूछें",
+  aiOn: "कोई भी और सवाल: बस पूछिए।",
+  aiOff: "दूसरे सवालों के लिए AI key जोड़ें या 1800-180-1551 पर कॉल करें।",
   tagline: 'एक आवाज़, पूरी फसल बचाए',
   micCta: 'बोलकर मदद पाएं',
   micListening: 'सुन रहे हैं… बोलिए',
@@ -127,6 +137,11 @@ const hi = {
 
 // Regional languages: the farmer-facing essentials. Anything missing falls back to English.
 const bn = {
+  bookHelp: "সাহায্য বুক করুন",
+  findOut: "তথ্য জানুন",
+  askExpert: "বিশেষজ্ঞকে জিজ্ঞেস করুন",
+  aiOn: "অন্য যেকোনো প্রশ্ন: শুধু জিজ্ঞেস করুন।",
+  aiOff: "অন্য প্রশ্নের জন্য AI key দিন বা 1800-180-1551-এ ফোন করুন।",
   planSub: "আপনার জন্য দ্রুততম ভরসাযোগ্য বিকল্প",
   urgencyHigh: "অতি জরুরি",
   urgencyMed: "জরুরি",
@@ -153,6 +168,11 @@ const bn = {
   simulated: 'ডেমো: সব পরিষেবাদাতা, দাম ও বুকিং সিমুলেটেড। কোনো আসল বুকিং হয় না।',
 };
 const mr = {
+  bookHelp: "मदत बुक करा",
+  findOut: "माहिती घ्या",
+  askExpert: "तज्ज्ञांना विचारा",
+  aiOn: "इतर कोणताही प्रश्न: फक्त विचारा.",
+  aiOff: "इतर प्रश्नांसाठी AI key जोडा किंवा 1800-180-1551 वर फोन करा.",
   planSub: "तुमच्यासाठी सर्वात जलद विश्वासार्ह पर्याय",
   urgencyHigh: "अति तातडीचे",
   urgencyMed: "तातडीचे",
@@ -179,6 +199,11 @@ const mr = {
   simulated: 'डेमो: सर्व सेवा देणारे, किमती आणि बुकिंग सिम्युलेटेड आहेत. खरी बुकिंग होत नाही.',
 };
 const ta = {
+  bookHelp: "உதவியை முன்பதிவு செய்",
+  findOut: "தகவல் அறிய",
+  askExpert: "நிபுணரிடம் கேளுங்கள்",
+  aiOn: "வேறு எந்த கேள்வியும்: கேளுங்கள்.",
+  aiOff: "மற்ற கேள்விகளுக்கு AI key சேர்க்கவும் அல்லது 1800-180-1551-ஐ அழையுங்கள்.",
   planSub: "உங்களுக்கான வேகமான நம்பகமான விருப்பங்கள்",
   urgencyHigh: "மிக அவசரம்",
   urgencyMed: "அவசரம்",
@@ -205,6 +230,11 @@ const ta = {
   simulated: 'டெமோ: அனைத்து சேவையாளர்கள், விலைகள், முன்பதிவுகள் சிமுலேஷன். உண்மையான முன்பதிவு இல்லை.',
 };
 const te = {
+  bookHelp: "సహాయం బుక్ చేయండి",
+  findOut: "సమాచారం తెలుసుకోండి",
+  askExpert: "నిపుణుడిని అడగండి",
+  aiOn: "ఇంకే ప్రశ్నైనా: అడగండి.",
+  aiOff: "ఇతర ప్రశ్నలకు AI key జోడించండి లేదా 1800-180-1551కు కాల్ చేయండి.",
   planSub: "మీ కోసం వేగవంతమైన నమ్మకమైన ఎంపికలు",
   urgencyHigh: "అత్యంత అత్యవసరం",
   urgencyMed: "అత్యవసరం",
@@ -231,6 +261,11 @@ const te = {
   simulated: 'డెమో: అన్ని సేవాదారులు, ధరలు, బుకింగ్‌లు సిమ్యులేషన్. నిజమైన బుకింగ్ జరగదు.',
 };
 const kn = {
+  bookHelp: "ಸಹಾಯ ಬುಕ್ ಮಾಡಿ",
+  findOut: "ಮಾಹಿತಿ ಪಡೆಯಿರಿ",
+  askExpert: "ತಜ್ಞರನ್ನು ಕೇಳಿ",
+  aiOn: "ಬೇರೆ ಯಾವುದೇ ಪ್ರಶ್ನೆ: ಕೇಳಿ.",
+  aiOff: "ಬೇರೆ ಪ್ರಶ್ನೆಗಳಿಗೆ AI key ಸೇರಿಸಿ ಅಥವಾ 1800-180-1551 ಗೆ ಕರೆ ಮಾಡಿ.",
   planSub: "ನಿಮಗಾಗಿ ವೇಗದ ವಿಶ್ವಾಸಾರ್ಹ ಆಯ್ಕೆಗಳು",
   urgencyHigh: "ಅತಿ ತುರ್ತು",
   urgencyMed: "ತುರ್ತು",
@@ -257,6 +292,11 @@ const kn = {
   simulated: 'ಡೆಮೊ: ಎಲ್ಲಾ ಸೇವಾದಾರರು, ಬೆಲೆಗಳು, ಬುಕಿಂಗ್‌ಗಳು ಸಿಮ್ಯುಲೇಶನ್. ನಿಜವಾದ ಬುಕಿಂಗ್ ಆಗುವುದಿಲ್ಲ.',
 };
 const gu = {
+  bookHelp: "મદદ બુક કરો",
+  findOut: "માહિતી મેળવો",
+  askExpert: "નિષ્ણાતને પૂછો",
+  aiOn: "બીજો કોઈ પ્રશ્ન: બસ પૂછો.",
+  aiOff: "બીજા પ્રશ્નો માટે AI key ઉમેરો અથવા 1800-180-1551 પર ફોન કરો.",
   planSub: "તમારા માટે સૌથી ઝડપી ભરોસાપાત્ર વિકલ્પો",
   urgencyHigh: "અતિ તાકીદનું",
   urgencyMed: "તાકીદનું",
@@ -283,6 +323,11 @@ const gu = {
   simulated: 'ડેમો: બધા સેવા આપનારા, ભાવ અને બુકિંગ સિમ્યુલેટેડ છે. કોઈ સાચું બુકિંગ થતું નથી.',
 };
 const pa = {
+  bookHelp: "ਮਦਦ ਬੁੱਕ ਕਰੋ",
+  findOut: "ਜਾਣਕਾਰੀ ਲਓ",
+  askExpert: "ਮਾਹਿਰ ਨੂੰ ਪੁੱਛੋ",
+  aiOn: "ਹੋਰ ਕੋਈ ਵੀ ਸਵਾਲ: ਬੱਸ ਪੁੱਛੋ।",
+  aiOff: "ਹੋਰ ਸਵਾਲਾਂ ਲਈ AI key ਜੋੜੋ ਜਾਂ 1800-180-1551 'ਤੇ ਫ਼ੋਨ ਕਰੋ।",
   planSub: "ਤੁਹਾਡੇ ਲਈ ਸਭ ਤੋਂ ਤੇਜ਼ ਭਰੋਸੇਯੋਗ ਵਿਕਲਪ",
   urgencyHigh: "ਬਹੁਤ ਜ਼ਰੂਰੀ",
   urgencyMed: "ਜ਼ਰੂਰੀ",
@@ -309,6 +354,11 @@ const pa = {
   simulated: 'ਡੈਮੋ: ਸਾਰੇ ਸੇਵਾਦਾਰ, ਕੀਮਤਾਂ ਅਤੇ ਬੁਕਿੰਗ ਸਿਮੂਲੇਟਿਡ ਹਨ। ਕੋਈ ਅਸਲ ਬੁਕਿੰਗ ਨਹੀਂ ਹੁੰਦੀ।',
 };
 const or = {
+  bookHelp: "ସାହାଯ୍ୟ ବୁକ କରନ୍ତୁ",
+  findOut: "ସୂଚନା ପାଆନ୍ତୁ",
+  askExpert: "ବିଶେଷଜ୍ଞଙ୍କୁ ପଚାରନ୍ତୁ",
+  aiOn: "ଅନ୍ୟ ଯେକୌଣସି ପ୍ରଶ୍ନ: ପଚାରନ୍ତୁ।",
+  aiOff: "ଅନ୍ୟ ପ୍ରଶ୍ନ ପାଇଁ AI key ଯୋଡ଼ନ୍ତୁ କିମ୍ବା 1800-180-1551କୁ ଫୋନ କରନ୍ତୁ।",
   planSub: "ଆପଣଙ୍କ ପାଇଁ ଦ୍ରୁତତମ ଭରସାଯୋଗ୍ୟ ବିକଳ୍ପ",
   urgencyHigh: "ଅତି ଜରୁରୀ",
   urgencyMed: "ଜରୁରୀ",

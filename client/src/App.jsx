@@ -201,7 +201,7 @@ export default function App() {
   if (!session) {
     return (
       <div className="flex h-full items-center justify-center p-6 text-center">
-        {notice ? <p className="max-w-sm text-alert-600">{notice.text}</p> : <div className="eq text-forest-600"><span /><span /><span /><span /></div>}
+        {notice ? <p className="max-w-sm text-kumkum-600">{notice.text}</p> : <div className="eq text-neel-600"><span /><span /><span /><span /></div>}
       </div>
     );
   }
@@ -213,21 +213,23 @@ export default function App() {
   return (
     <div className="mx-auto flex min-h-full max-w-6xl flex-col">
       <Header t={t} lang={lang} languages={meta?.languages || []} onLang={switchLang} muted={muted} onMute={() => { stopSpeaking(); setMuted((m) => !m); }} onReset={reset} />
-      <Stepper screen={screen} t={t} />
+      {screen !== 'home' && <Stepper screen={screen} t={t} />}
 
       {toast && (
-        <div className="rise fixed left-1/2 top-4 z-30 -translate-x-1/2 rounded-full bg-forest-800 px-5 py-2 text-sm font-semibold text-cream-50 shadow-xl" role="status">
+        <div className="rise fixed left-1/2 top-4 z-30 -translate-x-1/2 rounded-full bg-neel-800 px-5 py-2 text-sm font-semibold text-paper-50 shadow-xl" role="status">
           {toast}
         </div>
       )}
 
-      <main className="grid flex-1 gap-5 px-4 pb-48 pt-2 md:px-6 lg:grid-cols-[1fr_340px]">
+      <main className={`grid flex-1 gap-5 px-4 pb-40 md:px-6 ${screen === 'home' ? 'pt-8' : 'pt-2 lg:grid-cols-[1fr_340px]'}`}>
         <section className="min-w-0">
           {lastAssistant && screen !== 'home' && (
-            <div className="rise mb-4 flex items-start gap-3 rounded-2xl bg-forest-700 p-4 text-cream-50 shadow-lg shadow-forest-900/10" key={lastAssistant.at}>
-              <span className="mt-0.5 text-2xl" aria-hidden>🗣️</span>
-              <p className="text-[17px] leading-snug">{lastAssistant.text}</p>
-              <button className="ml-auto shrink-0 rounded-full bg-forest-600 px-3 py-1 text-sm hover:bg-forest-500" onClick={() => say(lastAssistant.text, lang, null)} aria-label="Replay">🔊</button>
+            <div className="rise mb-5 flex items-start gap-4 rounded-3xl bg-neel-800 p-5 text-paper-50 shadow-xl shadow-neel-900/15" key={lastAssistant.at}>
+              <span className="mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-genda-500 text-neel-900" aria-hidden>
+                <span className="wave h-4"><span /><span /><span /></span>
+              </span>
+              <p className="text-[18px] leading-relaxed">{lastAssistant.text}</p>
+              <button className="ml-auto shrink-0 rounded-full bg-neel-600 px-3 py-1.5 text-sm hover:bg-neel-500" onClick={() => say(lastAssistant.text, lang, null)} aria-label="Replay">🔊</button>
             </div>
           )}
           {screen === 'home' && <VoiceHome {...common} voice={voice} onMic={toggleMic} languages={meta?.languages || []} onLang={switchLang} />}
@@ -235,12 +237,12 @@ export default function App() {
           {screen === 'matching' && <Matching {...common} />}
           {screen === 'plan' && <RescuePlan {...common} />}
           {screen === 'track' && <Tracker {...common} onCancelDemo={cancelDemo} onReset={reset} />}
-          <p className="mt-6 rounded-xl border border-dashed border-earth-500/50 bg-sun-100/60 px-4 py-2 text-center text-sm text-earth-700">
-            ⓘ {t.simulated}
+          <p className="mt-8 text-center text-[14px] text-mitti-600">
+            {t.simulated}
             {session.plan && session.plan.pilotArea === false ? ` ${t.simulatedArea}` : ''}
           </p>
         </section>
-        <Transcript transcript={session.transcript} t={t} />
+        {screen !== 'home' && <Transcript transcript={session.transcript} t={t} />}
       </main>
 
       <Composer
@@ -251,7 +253,6 @@ export default function App() {
         busy={busy}
         notice={notice}
         onDismiss={() => setNotice(null)}
-        hideMic={screen === 'home'}
         handsFree={handsFree}
         onHandsFree={() => setHandsFree((h) => !h)}
       />
