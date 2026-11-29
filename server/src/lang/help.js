@@ -3,7 +3,9 @@
 // PMFBY farmer premium max 2% kharif / 1.5% rabi / 5% commercial-horticulture; report loss within 72h; helpline 14447.
 // KCC 7% (≈4% with prompt repayment), collateral-free up to ₹2 lakh, subsidised limit up to ₹5 lakh.
 // Kisan Call Centre 1800-180-1551, 6 AM–10 PM every day, 22 languages. Weather: Open-Meteo (free, no key).
-export const TOPICS = ['weather', 'pmkisan', 'insurance', 'loan', 'price', 'disease', 'helpline'];
+import { KNOW } from './knowledge.js';
+
+export const TOPICS = ['weather', 'pmkisan', 'insurance', 'loan', 'price', 'disease', 'helpline', 'grow'];
 
 export const HELP = {
   en: {
@@ -266,3 +268,10 @@ export const WEATHER_FILLER = [
   'कसे', 'कसा', 'कसं', 'आहे', 'असेल', 'सांगा', 'কেমন', 'থাকবে', 'হবে', 'বলুন', 'எப்படி', 'இருக்கும்', 'சொல்லுங்கள்',
   'ఎలా', 'ఉంటుంది', 'చెప్పండి', 'ಹೇಗೆ', 'ಇರುತ್ತದೆ', 'ಹೇಳಿ', 'કેવું', 'રહેશે', 'કહો', 'ਕਿਵੇਂ', 'ਰਹੇਗਾ', 'ਦੱਸੋ', 'କିପରି', 'ରହିବ', 'କହନ୍ତୁ',
 ];
+
+// The crop guide ("grow") topic lives in knowledge.js; register its label and keywords here.
+for (const [lang, h] of Object.entries(HELP)) {
+  const k = KNOW[lang] || KNOW.en;
+  h.labels.grow = k.label;
+  h.kw.grow = k.kw;
+}

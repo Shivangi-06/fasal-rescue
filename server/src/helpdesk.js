@@ -1,7 +1,8 @@
 // Farmer help desk: answers common questions in the farmer's language without any API key.
 // Weather comes live from Open-Meteo (free, no key); everything else is curated, fact-checked text.
 import { HELP, TOPICS, WEATHER_FILLER } from './lang/help.js';
-import { pack, fill } from './lang/index.js';
+import { pack, fill, label } from './lang/index.js';
+import { KNOW, CROP_FACTS, SYMPTOMS } from './lang/knowledge.js';
 import { normalize, compileKeywords, keywordIndex, PEST_KEYWORDS, DEADLINE_KEYWORDS, isStopWord, detectVillage, parseNumber, RAIN_KEYWORDS } from './nlu.js';
 
 const LANGS = Object.keys(HELP);
@@ -12,13 +13,14 @@ const TOPIC_KW = Object.fromEntries(TOPICS.map((t) => [t, compileKeywords([
   ...LANGS.flatMap((l) => HELP[l].kw[t] || []),
   ...LANGS.map((l) => HELP[l].labels[t]),
 ])]));
-TOPIC_KW.disease = [...TOPIC_KW.disease, ...PEST_KEYWORDS];
+const SYMPTOM_KW = Object.fromEntries(SYMPTOMS.map((s) => [s, compileKeywords(Object.values(KNOW).flatMap((k) => k.symKw[s] || []))]));
+TOPIC_KW.disease = [...TOPIC_KW.disease, ...PEST_KEYWORDS, ...Object.values(SYMPTOM_KW).flat()];
 const FILLER = new Set(WEATHER_FILLER.map(normalize));
 const RAIN_WORDS = RAIN_KEYWORDS;
 
 /** Which help topic (if any) a message is about. Order = priority. */
 export function detectTopic(tokens) {
-  const order = ['weather', 'pmkisan', 'insurance', 'loan', 'helpline', 'price', 'disease'];
+  const order = ['weather', 'pmkisan', 'insurance', 'loan', 'helpline', 'price', 'disease', 'grow'];
   for (const t of order) if (keywordIndex(tokens, TOPIC_KW[t]) >= 0) return t;
   return null;
 }
@@ -27,6 +29,37 @@ export function topicLabels() {
   return Object.fromEntries(TOPICS.map((t) => [t, Object.fromEntries(LANGS.map((l) => [l, HELP[l].labels[t]]))]));
 }
 export const uiStrings = () => Object.fromEntries(LANGS.map((l) => [l, HELP[l].ui]));
+
+/** Which visible crop symptom (yellow leaves, spots, holes, wilting) a message describes, if any. */
+export function detectSymptom(tokens) {
+  for (const s of SYMPTOMS) if (keywordIndex(tokens, SYMPTOM_KW[s]) >= 0) return s;
+  return null;
+}
+const know = (lang) => KNOW[lang] || KNOW.en;
+export const symptomAnswer = (symptom, lang) => know(lang).sym[symptom];
+export const photoOfflineAnswer = (lang) => know(lang).photoOffline;
+export const photoErrorAnswer = (lang) => know(lang).photoError;
+
+function monthRange([a, b], locale) {
+  const f = new Intl.DateTimeFormat(locale, { month: 'long' });
+  const m = (n) => f.format(new Date(2026, n - 1, 15));
+  return a === b ? m(a) : `${m(a)}–${m(b)}`;
+}
+
+/** Crop guide: season, sowing months, duration and water need, from offline facts. */
+export function growAnswer(crop, lang) {
+  const k = know(lang);
+  const facts = CROP_FACTS[crop];
+  if (!facts) return k.askCrop;
+  const locale = `${lang}-IN`;
+  return fill(k.grow, {
+    crop: label(lang, 'crops', crop),
+    season: k.season[facts.season],
+    sow: facts.sow ? facts.sow.map((r) => monthRange(r, locale)).join(' / ') : k.anyTime,
+    days: `${facts.days[0]}–${facts.days[1]}`,
+    water: k.water[facts.water],
+  });
+}
 
 export const staticAnswer = (topic, lang) => help(lang).a[topic] ?? HELP.en.a[topic];
 export const menuAnswer = (lang) => help(lang).a.menu;

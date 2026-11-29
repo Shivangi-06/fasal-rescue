@@ -385,11 +385,26 @@ const or = {
   simulated: 'ଡେମୋ: ସମସ୍ତ ସେବାଦାତା, ଦର ଓ ବୁକିଂ ସିମୁଲେଟେଡ। କୌଣସି ପ୍ରକୃତ ବୁକିଂ ହୁଏ ନାହିଁ।',
 };
 
+
+// Photo check: crop, pest or a notice
+const PHOTO = {
+  en: { photoCta: 'Photo check', photoSub: 'Crop, pest or a notice: click a photo and ask', photoAdded: 'Photo added. Ask about it, or just send.', sendPhoto: 'Send photo', removePhoto: 'Remove photo', photoBad: 'Could not open this photo. Please try a JPG or PNG.', addPhoto: 'Add a photo' },
+  hi: { photoCta: 'फोटो जांच', photoSub: 'फसल, कीड़ा या कोई नोटिस: फोटो खींचें और पूछें', photoAdded: 'फोटो जुड़ गई। इसके बारे में पूछें, या सीधे भेजें।', sendPhoto: 'फोटो भेजें', removePhoto: 'फोटो हटाएं', photoBad: 'यह फोटो नहीं खुली। JPG या PNG फोटो आज़माएं।', addPhoto: 'फोटो जोड़ें' },
+  mr: { photoCta: 'फोटो तपासणी', photoSub: 'पीक, कीड किंवा नोटीस: फोटो काढा आणि विचारा', photoAdded: 'फोटो जोडला. त्याबद्दल विचारा, किंवा थेट पाठवा.', sendPhoto: 'फोटो पाठवा', removePhoto: 'फोटो काढा', photoBad: 'हा फोटो उघडला नाही. JPG किंवा PNG वापरून पाहा.', addPhoto: 'फोटो जोडा' },
+  bn: { photoCta: 'ছবি পরীক্ষা', photoSub: 'ফসল, পোকা বা কোনো নোটিশ: ছবি তুলে জিজ্ঞেস করুন', photoAdded: 'ছবি যোগ হয়েছে। এ নিয়ে জিজ্ঞেস করুন, বা সরাসরি পাঠান।', sendPhoto: 'ছবি পাঠান', removePhoto: 'ছবি সরান', photoBad: 'এই ছবিটা খোলা গেল না। JPG বা PNG চেষ্টা করুন।', addPhoto: 'ছবি যোগ করুন' },
+  ta: { photoCta: 'புகைப்பட சோதனை', photoSub: 'பயிர், பூச்சி அல்லது நோட்டீஸ்: புகைப்படம் எடுத்துக் கேளுங்கள்', photoAdded: 'புகைப்படம் சேர்க்கப்பட்டது. அதைப் பற்றிக் கேளுங்கள், அல்லது அனுப்புங்கள்.', sendPhoto: 'புகைப்படம் அனுப்பு', removePhoto: 'புகைப்படத்தை நீக்கு', photoBad: 'இந்தப் புகைப்படத்தைத் திறக்க முடியவில்லை. JPG அல்லது PNG முயலுங்கள்.', addPhoto: 'புகைப்படம் சேர்' },
+  te: { photoCta: 'ఫోటో తనిఖీ', photoSub: 'పంట, పురుగు లేదా నోటీసు: ఫోటో తీసి అడగండి', photoAdded: 'ఫోటో జోడించబడింది. దాని గురించి అడగండి, లేదా నేరుగా పంపండి.', sendPhoto: 'ఫోటో పంపు', removePhoto: 'ఫోటో తీసివేయి', photoBad: 'ఈ ఫోటో తెరవలేకపోయాం. JPG లేదా PNG ప్రయత్నించండి.', addPhoto: 'ఫోటో జోడించు' },
+  kn: { photoCta: 'ಫೋಟೋ ಪರಿಶೀಲನೆ', photoSub: 'ಬೆಳೆ, ಕೀಟ ಅಥವಾ ನೋಟಿಸ್: ಫೋಟೋ ತೆಗೆದು ಕೇಳಿ', photoAdded: 'ಫೋಟೋ ಸೇರಿಸಲಾಗಿದೆ. ಅದರ ಬಗ್ಗೆ ಕೇಳಿ, ಅಥವಾ ನೇರವಾಗಿ ಕಳುಹಿಸಿ.', sendPhoto: 'ಫೋಟೋ ಕಳುಹಿಸಿ', removePhoto: 'ಫೋಟೋ ತೆಗೆಯಿರಿ', photoBad: 'ಈ ಫೋಟೋ ತೆರೆಯಲಾಗಲಿಲ್ಲ. JPG ಅಥವಾ PNG ಪ್ರಯತ್ನಿಸಿ.', addPhoto: 'ಫೋಟೋ ಸೇರಿಸಿ' },
+  gu: { photoCta: 'ફોટો તપાસ', photoSub: 'પાક, જીવાત કે કોઈ નોટિસ: ફોટો પાડો અને પૂછો', photoAdded: 'ફોટો ઉમેરાયો. તેના વિશે પૂછો, અથવા સીધો મોકલો.', sendPhoto: 'ફોટો મોકલો', removePhoto: 'ફોટો હટાવો', photoBad: 'આ ફોટો ખૂલ્યો નહીં. JPG કે PNG અજમાવો.', addPhoto: 'ફોટો ઉમેરો' },
+  pa: { photoCta: 'ਫੋਟੋ ਜਾਂਚ', photoSub: 'ਫ਼ਸਲ, ਕੀੜਾ ਜਾਂ ਕੋਈ ਨੋਟਿਸ: ਫੋਟੋ ਖਿੱਚੋ ਅਤੇ ਪੁੱਛੋ', photoAdded: 'ਫੋਟੋ ਜੁੜ ਗਈ। ਇਸ ਬਾਰੇ ਪੁੱਛੋ, ਜਾਂ ਸਿੱਧੀ ਭੇਜੋ।', sendPhoto: 'ਫੋਟੋ ਭੇਜੋ', removePhoto: 'ਫੋਟੋ ਹਟਾਓ', photoBad: 'ਇਹ ਫੋਟੋ ਨਹੀਂ ਖੁੱਲ੍ਹੀ। JPG ਜਾਂ PNG ਅਜ਼ਮਾਓ।', addPhoto: 'ਫੋਟੋ ਜੋੜੋ' },
+  or: { photoCta: 'ଫଟୋ ଯାଞ୍ଚ', photoSub: 'ଫସଲ, ପୋକ କିମ୍ବା କୌଣସି ନୋଟିସ୍: ଫଟୋ ଉଠାଇ ପଚାରନ୍ତୁ', photoAdded: 'ଫଟୋ ଯୋଡ଼ାଗଲା। ଏହା ବିଷୟରେ ପଚାରନ୍ତୁ, କିମ୍ବା ସିଧା ପଠାନ୍ତୁ।', sendPhoto: 'ଫଟୋ ପଠାନ୍ତୁ', removePhoto: 'ଫଟୋ ହଟାନ୍ତୁ', photoBad: 'ଏହି ଫଟୋ ଖୋଲିଲା ନାହିଁ। JPG କିମ୍ବା PNG ଚେଷ୍ଟା କରନ୍ତୁ।', addPhoto: 'ଫଟୋ ଯୋଡ଼ନ୍ତୁ' },
+};
+
 const PARTIAL = { en, hi, bn, mr, ta, te, kn, gu, pa, or };
 
 export function getUI(lang) {
   const p = PARTIAL[lang] || {};
-  return { ...en, ...p, fields: { ...en.fields, ...p.fields }, statuses: { ...en.statuses, ...p.statuses } };
+  return { ...en, ...PHOTO.en, ...p, ...PHOTO[lang], fields: { ...en.fields, ...p.fields }, statuses: { ...en.statuses, ...p.statuses } };
 }
 
 /** What the farmer would say, per language — used for demo buttons and quick replies. */

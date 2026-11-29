@@ -2,8 +2,9 @@
 // set GEMINI_API_KEY (default) or ANTHROPIC_API_KEY in .env to switch it on.
 import { PACKS } from './lang/index.js';
 
-const TIMEOUT_MS = 20000;
+const TIMEOUT_MS = 30000;
 const MAX_CHARS = 900;
+const MAX_CHARS_PHOTO = 1400;
 
 export function aiConfig(env = process.env) {
   if (env.GEMINI_API_KEY) return { provider: 'gemini', model: env.GEMINI_MODEL || 'gemini-3.6-flash', key: env.GEMINI_API_KEY };
@@ -13,14 +14,38 @@ export function aiConfig(env = process.env) {
 
 export const aiStatus = (cfg) => (cfg ? { enabled: true, provider: cfg.provider, model: cfg.model } : { enabled: false, provider: null, message: 'AI key not set' });
 
-export function systemPrompt(lang) {
+function langRule(lang) {
   const name = PACKS[lang]?.english || 'Hindi';
+  return `Always reply in ${name}${lang === 'en' ? '' : ' using its native script'}`;
+}
+
+const SAFETY = [
+  'Never give pesticide, fertiliser or medicine doses; for those, tell the farmer to ask the nearest Krishi Vigyan Kendra or the Kisan Call Centre (1800-180-1551, free, 6 AM to 10 PM).',
+  'Do not invent prices, scheme amounts, dates or phone numbers. If you are not sure, say so plainly and point to the right office or the Kisan Call Centre.',
+  'For health emergencies tell them to call 108; for police 112.',
+];
+
+export function systemPrompt(lang) {
   return [
-    'You are Fasal Rescue, a friendly voice assistant for small and marginal farmers in India.',
-    `Always reply in ${name}${lang === 'en' ? '' : ` using its native script`}, in at most 4 short, simple sentences that sound natural when read aloud.`,
-    'Give practical, safe, locally relevant advice. Never give pesticide, fertiliser or medicine doses; for those, tell the farmer to ask the nearest Krishi Vigyan Kendra or the Kisan Call Centre (1800-180-1551, free, 6 AM to 10 PM).',
-    'Do not invent prices, scheme amounts, dates or phone numbers. If you are not sure, say so and point to the Kisan Call Centre.',
+    'You are Fasal Rescue, a friendly voice assistant for small and marginal farmers and rural families in India.',
+    'Answer any question they ask: farming, crops, livestock, weather, government schemes, money, documents, or everyday problems. Guide them to the next practical step.',
+    `${langRule(lang)}, in at most 5 short, simple sentences that sound natural when read aloud. No lists, no markdown.`,
+    ...SAFETY,
     'If the farmer urgently needs machinery, labour or transport, tell them to describe the need and this app will arrange it.',
+  ].join(' ');
+}
+
+export function photoPrompt(lang) {
+  return [
+    'You are Fasal Rescue, a friendly voice assistant for small farmers in India. The farmer has sent a photo, maybe with a question.',
+    'First decide what the photo shows.',
+    'If it shows a crop, plant, fruit, soil or pest: name the crop or plant, say whether it looks healthy, name the most likely problem and its cause, say what to do today using safe practices, and say what the crop needs to grow well.',
+    'If it shows a notice, letter, bill, form, certificate or SMS: say what kind of document it is and who sent it, explain what it says in simple words, mention any amount or deadline exactly as written, and say what to do next and where to go.',
+    'For documents always warn: never share an OTP, PIN or bank details, and confirm with the office that sent it before paying anyone.',
+    'If the photo is unclear, say what you can see and ask for a closer, well-lit photo.',
+    'Be honest about uncertainty: this is a first opinion, not a lab test.',
+    `${langRule(lang)}, in at most 6 short, simple sentences that sound natural when read aloud. No lists, no markdown.`,
+    ...SAFETY,
   ].join(' ');
 }
 
@@ -40,9 +65,11 @@ async function post(fetchImpl, url, headers, body) {
  * Ask the configured model. `history` is [{role:'user'|'assistant', text}] (last few turns).
  * Throws on failure — callers fall back to the Kisan Call Centre message.
  */
-export async function askAI(question, { lang, history = [], cfg, fetchImpl }) {
+export async function askAI(question, { lang, history = [], cfg, fetchImpl, image = null }) {
   if (!cfg) throw new Error('AI key not set');
-  const turns = [...history.slice(-6), { role: 'user', text: question }];
+  const turns = [...history.slice(-6), { role: 'user', text: question, image }];
+  const system = image ? photoPrompt(lang) : systemPrompt(lang);
+  const maxChars = image ? MAX_CHARS_PHOTO : MAX_CHARS;
   let text = '';
   if (cfg.provider === 'gemini') {
     const data = await post(
@@ -50,8 +77,11 @@ export async function askAI(question, { lang, history = [], cfg, fetchImpl }) {
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`,
       { 'x-goog-api-key': cfg.key },
       {
-        systemInstruction: { parts: [{ text: systemPrompt(lang) }] },
-        contents: turns.map((t) => ({ role: t.role === 'assistant' ? 'model' : 'user', parts: [{ text: t.text }] })),
+        systemInstruction: { parts: [{ text: system }] },
+        contents: turns.map((t) => ({
+          role: t.role === 'assistant' ? 'model' : 'user',
+          parts: [...(t.image ? [{ inline_data: { mime_type: t.image.mime, data: t.image.data } }] : []), { text: t.text }],
+        })),
       },
     );
     text = (data?.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || '').join('');
@@ -62,14 +92,19 @@ export async function askAI(question, { lang, history = [], cfg, fetchImpl }) {
       { 'x-api-key': cfg.key, 'anthropic-version': '2023-06-01' },
       {
         model: cfg.model,
-        max_tokens: 400,
-        system: systemPrompt(lang),
-        messages: turns.map((t) => ({ role: t.role === 'assistant' ? 'assistant' : 'user', content: t.text })),
+        max_tokens: image ? 700 : 400,
+        system,
+        messages: turns.map((t) => ({
+          role: t.role === 'assistant' ? 'assistant' : 'user',
+          content: t.image
+            ? [{ type: 'image', source: { type: 'base64', media_type: t.image.mime, data: t.image.data } }, { type: 'text', text: t.text }]
+            : t.text,
+        })),
       },
     );
     text = (data?.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
   }
   text = text.replace(/[*_#`]/g, '').trim();
   if (!text) throw new Error('empty AI answer');
-  return text.length > MAX_CHARS ? text.slice(0, MAX_CHARS).replace(/\s+\S*$/, '') + '…' : text;
+  return text.length > maxChars ? text.slice(0, maxChars).replace(/\s+\S*$/, '') + '…' : text;
 }

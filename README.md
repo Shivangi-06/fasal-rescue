@@ -40,7 +40,7 @@ cd ../server && npm install && npm start     # http://localhost:3000
 ```bash
 cd server && npm install && npm test
 ```
-45 automated tests cover:
+52 automated tests cover:
 - a full emergency request in each of the 10 languages
 - automatic language detection, including Hindi vs Marathi
 - spoken corrections and negations in regional languages
@@ -49,6 +49,7 @@ cd server && npm install && npm test
 - any-village and GPS locations
 - the full booking journey, with cancellation and backup
 - help-desk topics in every language, with weather and AI tested against a simulated network (including AI failure)
+- the crop guide, symptom guidance and photo check (offline, and with Gemini and Claude against a simulated network)
 - the HTTP API
 
 ---
@@ -84,9 +85,11 @@ Besides the rescue flow, a farmer can ask everyday questions by voice in any of 
 | 🛡️ Crop insurance (PMFBY) | Premium caps 2% / 1.5% / 5%, report losses within 72 h, helpline 14447 | No |
 | 🏦 Kisan Credit Card | 7% (≈4% with prompt repayment), collateral-free up to ₹2 lakh, limit up to ₹5 lakh | No |
 | 📈 Mandi prices | Points to eNAM / Agmarknet / Kisan Call Centre (no live prices offline) and offers transport | No |
-| 🐛 Crop disease / pests | Safe guidance: no guessed doses; contact the KVK or Kisan Call Centre | No |
+| 🐛 Crop disease / pests | Recognises what the farmer sees (**yellow leaves, spots, holes, wilting**) and gives first-aid steps and likely causes. No guessed doses; points to the KVK or Kisan Call Centre for medicine | No |
+| 🌱 Crop guide ("gehun ki kheti kaise kare", "dhaan mein khaad") | For 12 crops: season, sowing months, days to harvest and water need, plus the free soil test for the right fertiliser amount | No |
+| 📷 **Photo check** (crop, pest, soil or a **notice / letter**) | Tap the camera, click or upload a photo, and optionally ask about it by voice. The AI reads it: for a crop it names the crop, the likely problem, what to do today and what the crop needs; for a document it explains what it says, any amount or deadline, what to do next, and warns never to share an OTP or pay before checking with the office. Photos are shrunk in the browser to ~1280 px before upload | **Yes** for reading the photo. Without a key the farmer is told so honestly, gets safe next steps for crops and notices, and can describe the symptom by voice instead |
 | 📞 Expert helpline | Kisan Call Centre 1800-180-1551, 6 AM–10 PM, 22 languages | No |
-| 💬 **Anything else** | **Optional AI** (Gemini or Claude) answers in the farmer's language, in ≤4 spoken sentences, with safety rules (no pesticide doses, no invented numbers). | **Optional.** Without a key the app says "AI key not set" and gives the Kisan Call Centre number. |
+| 💬 **Anything else** | **Optional AI** (Gemini or Claude) answers in the farmer's language, in ≤5 spoken sentences, with safety rules (no pesticide doses, no invented numbers). | **Optional.** Without a key the app says "AI key not set" and gives the Kisan Call Centre number. |
 
 Scheme facts were checked against official sources in Nov 2026; amounts and limits can change, so the app always points to the official helpline.
 
@@ -182,7 +185,7 @@ client/ (React + Tailwind, Vite)          server/ (Node.js + Express)
 - The rule-based NLU covers the core harvest-emergency vocabulary in 10 languages, not open-ended conversation. Regional phrasing still needs review by native speakers.
 - Languages outside these 10 (e.g. Malayalam, Assamese, Urdu) are not understood yet.
 - Outside the 5 Jharkhand pilot villages, providers are simulated.
-- Truly open-ended questions need the optional AI key; live mandi prices are not available yet; the weather forecast needs internet.
+- Truly open-ended questions and reading photos need the optional AI key, and a photo answer is a first opinion, not a lab test; live mandi prices are not available yet; the weather forecast needs internet.
 
 ## 🗺️ Roadmap (finale)
 Predictive weather alerts · community resource sharing (split a harvester across neighbouring farms) · UPI payments · an IVR phone line for feature phones · an optional AI understanding layer for open-ended speech and more languages · provider app · FPO and cooperative partnerships.

@@ -19,7 +19,8 @@ export default function Transcript({ transcript, t }) {
                 m.role === 'user' ? 'rounded-br-md bg-mitti-600 text-paper-50' : 'rounded-bl-md bg-white text-hara-900 shadow-sm'
               } ${m.pending ? 'opacity-60' : ''}`}
             >
-              {m.text}
+              {m.photo && <img src={m.photo} alt="" className="mb-1.5 h-28 w-28 rounded-xl object-cover" />}
+              {m.photo && m.text === '📷' ? null : m.text}
             </p>
           </li>
         ))}

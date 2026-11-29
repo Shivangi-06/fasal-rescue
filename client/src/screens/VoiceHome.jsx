@@ -4,13 +4,14 @@ import Crops from '../components/Crops.jsx';
 
 const ICON = {
   harvester: '🌾', tractor: '🚜', labour: '👷', transport: '🛻',
-  weather: '🌦️', price: '📈', pmkisan: '💰', insurance: '🛡️', loan: '🏦', disease: '🌿', helpline: '📞',
+  weather: '🌦️', photo: '📷', grow: '🌱', price: '📈', pmkisan: '💰', insurance: '🛡️', loan: '🏦', disease: '🌿', helpline: '📞',
 };
 const BG = { sage: 'bg-hara-100', butter: 'bg-genda-100', blush: 'bg-blush-100', sky: 'bg-sky-100', lilac: 'bg-lilac-100' };
 const H = { tall: 'h-60', mid: 'h-48', short: 'h-36' };
 
 // The board: one tile per service, in a varied rhythm of heights and colours.
 const BOARD = [
+  { id: 'photo', group: 'expert', color: 'blush', size: 'tall' },
   { id: 'harvester', group: 'book', color: 'sage', size: 'tall' },
   { id: 'weather', group: 'know', color: 'sky', size: 'mid' },
   { id: 'tractor', group: 'book', color: 'butter', size: 'short' },
@@ -21,10 +22,11 @@ const BOARD = [
   { id: 'disease', group: 'expert', color: 'sage', size: 'mid' },
   { id: 'insurance', group: 'know', color: 'blush', size: 'short' },
   { id: 'loan', group: 'know', color: 'lilac', size: 'mid' },
+  { id: 'grow', group: 'know', color: 'sage', size: 'short' },
   { id: 'helpline', group: 'expert', color: 'butter', size: 'short' },
 ];
 
-function Tile({ label, tag, icon, color, size, i, onClick, busy }) {
+function Tile({ label, sub, tag, icon, color, size, i, onClick, busy }) {
   return (
     <button
       type="button"
@@ -35,17 +37,21 @@ function Tile({ label, tag, icon, color, size, i, onClick, busy }) {
     >
       <span className="text-[13px] font-medium text-mitti-600">{tag}</span>
       <span className="text-5xl transition duration-300 group-hover:scale-110" aria-hidden>{icon}</span>
-      <span className="text-[19px] font-semibold leading-snug text-mitti-700">{label}</span>
+      <span>
+        <span className="block text-[19px] font-semibold leading-snug text-mitti-700">{label}</span>
+        {sub && <span className="mt-1 block text-[14px] leading-snug text-mitti-600">{sub}</span>}
+      </span>
     </button>
   );
 }
 
-export default function VoiceHome({ t, lang, session, meta, voice, onMic, send, busy, languages, onLang }) {
+export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhoto, send, busy, languages, onLang }) {
   const last = [...session.transcript].reverse().find((m) => m.role === 'assistant');
   const answered = session.transcript.length > 1 && last !== session.transcript[0];
   const lastUser = [...session.transcript].reverse().find((m) => m.role === 'user');
   const L = (group, id) => meta?.labels?.[group]?.[id]?.[lang] ?? meta?.labels?.[group]?.[id]?.en ?? id;
   const labelOf = (id) => {
+    if (id === 'photo') return t.photoCta;
     if (id === 'labour') return meta?.labels?.labourWord?.[lang] ?? 'labourers';
     if (['harvester', 'tractor', 'transport'].includes(id)) return L('machines', id);
     return L('helpTopics', id);
@@ -112,7 +118,12 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, send, 
       {/* latest reply */}
       {last && (
         <div key={last.at} className="rise mx-auto mt-10 max-w-2xl rounded-[28px] bg-white p-6 shadow-sm ring-1 ring-paper-200">
-          {answered && lastUser && <p className="mb-2 text-[15px] font-medium text-mitti-500">{lastUser.text}</p>}
+          {answered && lastUser && (
+            <div className="mb-3 flex items-center gap-3">
+              {lastUser.photo && <img src={lastUser.photo} alt="" className="h-16 w-16 rounded-2xl object-cover" />}
+              {lastUser.text !== '📷' && <p className="text-[15px] font-medium text-mitti-500">{lastUser.text}</p>}
+            </div>
+          )}
           <p className="text-[18px] leading-relaxed text-mitti-700">{last.text}</p>
         </div>
       )}
@@ -120,7 +131,7 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, send, 
       {/* the board */}
       <section className="mt-12 columns-2 gap-4 sm:columns-3 lg:columns-4" aria-label={`${t.bookHelp}, ${t.findOut}, ${t.askExpert}`}>
         {BOARD.map((b, i) => (
-          <Tile key={b.id} i={i} icon={ICON[b.id]} label={labelOf(b.id)} tag={tagOf[b.group]} color={b.color} size={b.size} busy={busy} onClick={() => send(labelOf(b.id))} />
+          <Tile key={b.id} i={i} icon={ICON[b.id]} label={labelOf(b.id)} tag={tagOf[b.group]} color={b.color} size={b.size} busy={busy} onClick={() => (b.id === 'photo' ? onPhoto() : send(labelOf(b.id)))} sub={b.id === 'photo' ? t.photoSub : null} />
         ))}
       </section>
       <p className="mt-2 text-center text-[14px] text-mitti-500">{meta?.ai?.enabled ? t.aiOn : t.aiOff}</p>

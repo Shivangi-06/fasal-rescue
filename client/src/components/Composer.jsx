@@ -7,7 +7,7 @@ const AUTO_SEND_MS = 1400;
  * dictate into the text field with Wispr Flow. When a whole phrase lands at once
  * (dictation or paste rather than typing) it is sent after a short pause.
  */
-export default function Composer({ t, voice, onMic, onSend, busy, notice, onDismiss, handsFree, onHandsFree }) {
+export default function Composer({ t, voice, onMic, onSend, busy, notice, onDismiss, handsFree, onHandsFree, photo, onPickPhoto, onClearPhoto }) {
   const [text, setText] = useState('');
   const [autoSending, setAutoSending] = useState(false);
   const timer = useRef(null);
@@ -22,7 +22,7 @@ export default function Composer({ t, voice, onMic, onSend, busy, notice, onDism
   const doSend = (value) => {
     clearTimer();
     const v = value.trim();
-    if (!v) return;
+    if (!v && !photo) return;
     onSend(v);
     setText('');
   };
@@ -48,6 +48,13 @@ export default function Composer({ t, voice, onMic, onSend, busy, notice, onDism
             <span>{notice.text}</span>
             {notice.retry && <button className="font-bold underline" onClick={onMic}>{t.retry}</button>}
             <button className="ml-auto" onClick={onDismiss} aria-label="Dismiss">✕</button>
+          </div>
+        )}
+        {photo && (
+          <div className="rise mb-2 flex items-center gap-3 rounded-3xl bg-white p-2 pr-3 shadow-lg ring-1 ring-paper-200">
+            <img src={photo.thumb} alt="" className="h-14 w-14 rounded-2xl object-cover" />
+            <p className="min-w-0 flex-1 text-[15px] leading-snug text-mitti-600">{t.photoAdded}</p>
+            <button type="button" onClick={onClearPhoto} className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-mitti-500 hover:bg-paper-100" aria-label={t.removePhoto}>✕</button>
           </div>
         )}
         <form
@@ -91,6 +98,19 @@ export default function Composer({ t, voice, onMic, onSend, busy, notice, onDism
             </div>
           )}
 
+          <button
+            type="button"
+            onClick={onPickPhoto}
+            disabled={busy}
+            aria-label={t.addPhoto}
+            title={t.photoCta}
+            className={`grid h-11 w-11 shrink-0 place-items-center rounded-full transition active:scale-95 disabled:opacity-40 ${photo ? 'bg-hara-100 text-hara-700' : 'text-mitti-600 hover:bg-paper-100'}`}
+          >
+            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden>
+              <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-8Z" />
+              <circle cx="12" cy="12.5" r="3.5" />
+            </svg>
+          </button>
           {voice.supported && (
             <button
               type="button"
@@ -104,10 +124,10 @@ export default function Composer({ t, voice, onMic, onSend, busy, notice, onDism
           )}
           <button
             type="submit"
-            disabled={busy || !text.trim() || voice.listening}
+            disabled={busy || (!text.trim() && !photo) || voice.listening}
             className="h-12 shrink-0 rounded-full bg-mitti-700 px-5 text-base font-semibold text-white transition hover:bg-black disabled:opacity-25"
           >
-            {busy ? '…' : t.send}
+            {busy ? '…' : photo && !text.trim() ? t.sendPhoto : t.send}
           </button>
         </form>
       </div>

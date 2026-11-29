@@ -4,7 +4,7 @@ import { handleMessage } from './dialog.js';
 import { extract, tokenize, isResetRequest, isStatusRequest } from './nlu.js';
 import { detectLanguage } from './lang/index.js';
 import { T, readbackText } from './i18n.js';
-import { detectTopic, staticAnswer, weatherAnswer, menuAnswer, aiErrorAnswer } from './helpdesk.js';
+import { detectTopic, detectSymptom, staticAnswer, weatherAnswer, menuAnswer, aiErrorAnswer, growAnswer, symptomAnswer, photoOfflineAnswer, photoErrorAnswer } from './helpdesk.js';
 import { askAI } from './ai.js';
 
 const HELP_STAGES = ['start', 'collecting', 'review', 'booked'];
@@ -21,6 +21,8 @@ function startsRescue(ext, topic) {
   if (topic) return false;
   return !!(ext.emergency || (ext.crop && ext.deadline));
 }
+
+const recent = (session) => session.transcript.slice(-6).map((m) => ({ role: m.role, text: m.text }));
 
 function say(session, text) {
   session.transcript.push({ role: 'assistant', text, at: Date.now() });
@@ -55,14 +57,26 @@ export async function respond(session, text, db, svc = {}) {
   if (topic && !isRescue) {
     kind = topic;
     if (topic === 'weather') answer = (await weatherAnswer(tokens, session, db.villages, lang, svc.fetch)).text;
-    else answer = staticAnswer(topic, lang);
+    else if (topic === 'grow' || topic === 'disease') {
+      // crop questions: the AI gives a fuller answer when a key is set; offline facts otherwise
+      const symptom = topic === 'disease' ? detectSymptom(tokens) : null;
+      const offline = topic === 'grow' ? growAnswer(ext.crop || session.request.crop, lang) : symptom ? symptomAnswer(symptom, lang) : staticAnswer('disease', lang);
+      answer = offline;
+      if (svc.ai) {
+        try {
+          answer = await askAI(clean, { lang, history: recent(session), cfg: svc.ai, fetchImpl: svc.fetch });
+          kind = 'ai';
+        } catch {
+          answer = offline;
+        }
+      }
+    } else answer = staticAnswer(topic, lang);
   } else if (!isRescue && (session.stage === 'start' || session.stage === 'booked')) {
     // anything else: optional AI, otherwise explain what we can do
     kind = 'general';
     if (svc.ai) {
-      const history = session.transcript.slice(-6).map((m) => ({ role: m.role, text: m.text }));
       try {
-        answer = await askAI(clean, { lang, history, cfg: svc.ai, fetchImpl: svc.fetch });
+        answer = await askAI(clean, { lang, history: recent(session), cfg: svc.ai, fetchImpl: svc.fetch });
         kind = 'ai';
       } catch {
         answer = aiErrorAnswer(lang);
@@ -81,3 +95,38 @@ export async function respond(session, text, db, svc = {}) {
   return { session, reply, kind };
 }
 
+const DEFAULT_PHOTO_QUESTION = 'What does this photo show, what is the problem, and what should I do?';
+
+/**
+ * A photo from the farmer: a crop, pest, soil, or a notice/letter. With an AI key the
+ * model reads it; without one the farmer gets honest offline guidance on what to do next.
+ * @param {{ mime: string, data: string }} image  base64 JPEG/PNG/WebP (already validated)
+ * @param {string} text   optional spoken/typed question
+ * @param {string} thumb  optional small data-URL preview kept in the transcript
+ */
+export async function respondPhoto(session, { image, text = '', thumb = null }, db, svc = {}) {
+  const question = String(text || '').trim().slice(0, 500);
+  const lang = question ? detectLanguage(question, session.lang, tokenize(question)) : session.lang;
+  let answer;
+  let kind;
+  if (svc.ai) {
+    try {
+      answer = await askAI(question || DEFAULT_PHOTO_QUESTION, { lang, cfg: svc.ai, fetchImpl: svc.fetch, image });
+      kind = 'photo_ai';
+    } catch {
+      answer = photoErrorAnswer(lang);
+      kind = 'photo_error';
+    }
+  } else {
+    answer = photoOfflineAnswer(lang);
+    kind = 'photo_offline';
+  }
+  session.lang = lang;
+  session.transcript.push({ role: 'user', text: question ? `📷 ${question}` : '📷', photo: thumb || undefined, at: Date.now() });
+  // keep only the latest few thumbnails so the session file stays small
+  const withPhoto = session.transcript.filter((m) => m.photo);
+  for (const m of withPhoto.slice(0, -4)) delete m.photo;
+  const reply = say(session, answer + resumeLine(session, db));
+  session.lastAnswer = { kind, at: Date.now() };
+  return { session, reply, kind };
+}

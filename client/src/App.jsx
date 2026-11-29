@@ -4,6 +4,7 @@ import { getUI } from './i18n.js';
 import { useSpeechRecognition, speak, stopSpeaking, errorText } from './voice.js';
 import Header from './components/Header.jsx';
 import Composer from './components/Composer.jsx';
+import { preparePhoto } from './photo.js';
 import Transcript from './components/Transcript.jsx';
 import Stepper from './components/Stepper.jsx';
 import VoiceHome from './screens/VoiceHome.jsx';
@@ -30,6 +31,8 @@ export default function App() {
   const [meta, setMeta] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null);
+  const [photo, setPhoto] = useState(null); // { image, thumb } waiting to be sent
+  const fileRef = useRef(null);
   const [muted, setMuted] = useState(false);
   const [matching, setMatching] = useState(false);
   const [handsFree, setHandsFree] = useState(false);
@@ -109,7 +112,41 @@ export default function App() {
     say(reply, next.lang, next.stage);
   }, [meta, say]);
 
+  const sendPhoto = useCallback(async (text = '') => {
+    if (!session || !photo || busy) return;
+    setBusy(true);
+    setNotice(null);
+    const prev = session;
+    const shot = photo;
+    setPhoto(null);
+    setSession((s) => ({ ...s, transcript: [...s.transcript, { role: 'user', text: text ? `📷 ${text}` : '📷', photo: shot.thumb, at: Date.now(), pending: true }] }));
+    try {
+      const { reply, session: next } = await api.photo(session.id, shot.image, shot.thumb, text);
+      applyReply(prev, reply, next);
+    } catch {
+      setPhoto(shot);
+      setSession((s) => ({ ...s, transcript: s.transcript.filter((m) => !m.pending) }));
+      setNotice({ kind: 'error', text: t.serverDown });
+    } finally {
+      setBusy(false);
+    }
+  }, [session, photo, busy, applyReply, t]);
+
+  const pickPhoto = useCallback(() => fileRef.current?.click(), []);
+  const onPhotoFile = useCallback(async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      setPhoto(await preparePhoto(file));
+      setNotice(null);
+    } catch {
+      setNotice({ kind: 'warn', text: t.photoBad });
+    }
+  }, [t]);
+
   const send = useCallback(async (text) => {
+    if (photo) return sendPhoto(text?.trim() || '');
     if (!session || !text?.trim() || busy) return;
     setBusy(true);
     setNotice(null);
@@ -124,7 +161,7 @@ export default function App() {
     } finally {
       setBusy(false);
     }
-  }, [session, busy, applyReply, t]);
+  }, [session, busy, applyReply, t, photo, sendPhoto]);
 
   const onVoiceError = useCallback((code) => {
     setHandsFree(false);
@@ -232,7 +269,7 @@ export default function App() {
               <button className="ml-auto shrink-0 rounded-full bg-paper-100 px-3 py-1.5 text-sm hover:bg-hara-100" onClick={() => say(lastAssistant.text, lang, null)} aria-label="Replay">🔊</button>
             </div>
           )}
-          {screen === 'home' && <VoiceHome {...common} voice={voice} onMic={toggleMic} languages={meta?.languages || []} onLang={switchLang} />}
+          {screen === 'home' && <VoiceHome {...common} voice={voice} onMic={toggleMic} onPhoto={pickPhoto} languages={meta?.languages || []} onLang={switchLang} />}
           {screen === 'assess' && <Assessment {...common} onMic={toggleMic} onLocation={shareLocation} />}
           {screen === 'matching' && <Matching {...common} />}
           {screen === 'plan' && <RescuePlan {...common} />}
@@ -255,7 +292,11 @@ export default function App() {
         onDismiss={() => setNotice(null)}
         handsFree={handsFree}
         onHandsFree={() => setHandsFree((h) => !h)}
+        photo={photo}
+        onPickPhoto={pickPhoto}
+        onClearPhoto={() => { setPhoto(null); setNotice(null); }}
       />
+      <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onPhotoFile} aria-label={t.addPhoto} />
     </div>
   );
 }

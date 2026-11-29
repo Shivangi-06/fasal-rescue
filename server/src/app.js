@@ -8,12 +8,13 @@ import { CROP_IDS, THREAT_IDS, MACHINE_IDS, UNIT_FACTORS } from './nlu.js';
 import { LANG_CODES, PACKS, isLang, languageList } from './lang/index.js';
 import { networkFor } from './network.js';
 import { T } from './i18n.js';
-import { respond } from './assistant.js';
+import { respond, respondPhoto } from './assistant.js';
 import { aiConfig, aiStatus } from './ai.js';
 import { topicLabels, uiStrings } from './helpdesk.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(here, '..', 'data');
+const MAX_PHOTO_B64 = 6_000_000; // ~4.5 MB image; the app resizes photos to well under this
 
 export function loadDb() {
   return {
@@ -34,7 +35,9 @@ export function createApp({ storeFile = null, staticDir = null, svc = null } = {
   const store = new SessionStore(storeFile);
   const app = express();
   app.disable('x-powered-by');
-  app.use(express.json({ limit: '20kb' }));
+  const smallJson = express.json({ limit: '20kb' });
+  const photoJson = express.json({ limit: '8mb' });
+  app.use((req, res, next) => (req.path.endsWith('/photo') ? next() : smallJson(req, res, next)));
 
   const getSession = (req, res) => {
     const s = store.get(req.params.id);
@@ -106,6 +109,24 @@ export function createApp({ storeFile = null, staticDir = null, svc = null } = {
     }
   });
 
+  // A photo of a crop, pest or notice: { image: "data:image/jpeg;base64,...", text?, thumb? }
+  app.post('/api/sessions/:id/photo', photoJson, async (req, res, next) => {
+    try {
+      const s = getSession(req, res);
+      if (!s) return;
+      const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(req.body?.image || '');
+      if (!m) return res.status(400).json({ error: 'image_required' });
+      if (m[2].length > MAX_PHOTO_B64) return res.status(413).json({ error: 'image_too_large' });
+      const text = typeof req.body.text === 'string' ? req.body.text.slice(0, 500) : '';
+      const thumb = typeof req.body.thumb === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(req.body.thumb) && req.body.thumb.length <= 40000 ? req.body.thumb : null;
+      const { reply, kind } = await respondPhoto(s, { image: { mime: m[1], data: m[2] }, text, thumb }, db, services);
+      store.save(s);
+      res.json({ reply, kind, session: view(s) });
+    } catch (err) {
+      next(err);
+    }
+  });
+
   app.post('/api/sessions/:id/location', (req, res) => {
     const s = getSession(req, res);
     if (!s) return;
@@ -149,7 +170,7 @@ export function createApp({ storeFile = null, staticDir = null, svc = null } = {
 
   app.use((err, _req, res, _next) => {
     console.error(err);
-    res.status(err.status || 500).json({ error: err.type === 'entity.parse.failed' ? 'invalid_json' : 'server_error' });
+    res.status(err.status || 500).json({ error: err.type === 'entity.parse.failed' ? 'invalid_json' : err.type === 'entity.too.large' ? 'too_large' : 'server_error' });
   });
 
   return app;

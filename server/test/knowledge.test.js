@@ -1,0 +1,134 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { respond, respondPhoto } from '../src/assistant.js';
+import { createSession } from '../src/dialog.js';
+import { detectTopic, detectSymptom, growAnswer } from '../src/helpdesk.js';
+import { tokenize } from '../src/nlu.js';
+import { aiConfig } from '../src/ai.js';
+import { loadDb, createApp } from '../src/app.js';
+import { KNOW, CROP_FACTS, SYMPTOMS } from '../src/lang/knowledge.js';
+import { HELP } from '../src/lang/help.js';
+
+const db = loadDb();
+const toks = (t) => tokenize(t);
+const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
+function fakeAi(log, text = 'Leaf blast in paddy.') {
+  return async (url, opts = {}) => {
+    log.push({ url: String(url), body: JSON.parse(opts.body) });
+    const json = (data) => ({ ok: true, status: 200, json: async () => data });
+    if (String(url).includes('generativelanguage')) return json({ candidates: [{ content: { parts: [{ text }] } }] });
+    return json({ content: [{ type: 'text', text }] });
+  };
+}
+
+test('every language has the full crop guide, symptom and photo texts', () => {
+  for (const [lang, k] of Object.entries(KNOW)) {
+    for (const key of ['label', 'grow', 'askCrop', 'anyTime', 'photoOffline', 'photoError']) assert.ok(k[key], `${lang}.${key}`);
+    for (const s of SYMPTOMS) assert.ok(k.sym[s] && k.symKw[s]?.length, `${lang} symptom ${s}`);
+    for (const s of ['kharif', 'rabi', 'both', 'year']) assert.ok(k.season[s], `${lang} season ${s}`);
+    for (const w of ['low', 'medium', 'high']) assert.ok(k.water[w], `${lang} water ${w}`);
+    for (const crop of Object.keys(CROP_FACTS)) {
+      const a = growAnswer(crop, lang);
+      assert.ok(!/\{\w+\}/.test(a), `${lang} ${crop} has unfilled slot`);
+      assert.match(a, /1800-180-1551/);
+    }
+  }
+  assert.equal(Object.keys(KNOW).length, Object.keys(HELP).length);
+});
+
+test('crop guide questions are recognised and answered offline', () => {
+  assert.equal(detectTopic(toks('gehun ki kheti kaise kare')), 'grow');
+  assert.equal(detectTopic(toks('धान में खाद कब डालें')), 'grow');
+  assert.equal(detectTopic(toks('how to grow mustard')), 'grow');
+  assert.equal(detectTopic(toks('ಗೊಬ್ಬರ ಎಷ್ಟು ಹಾಕಬೇಕು')), 'grow');
+  assert.match(growAnswer('wheat', 'hi'), /रबी/);
+  assert.match(growAnswer('wheat', 'hi'), /नवंबर/);
+  assert.match(growAnswer('mustard', 'en'), /October–November/);
+  assert.equal(growAnswer(undefined, 'ta'), KNOW.ta.askCrop);
+});
+
+test('crop symptoms map to first-aid guidance', () => {
+  assert.equal(detectSymptom(toks('dhaan ke patte peele ho rahe hain')), 'yellow');
+  assert.equal(detectSymptom(toks('टमाटर के पत्तों में छेद')), 'holes');
+  assert.equal(detectSymptom(toks('leaves have brown spots')), 'spots');
+  assert.equal(detectSymptom(toks('पौधे मुरझा रहे हैं')), 'wilt');
+  assert.equal(detectSymptom(toks('ಎಲೆ ಹಳದಿ ಆಗಿದೆ')), 'yellow');
+  assert.equal(detectTopic(toks('patte peele ho rahe hain')), 'disease');
+});
+
+test('assistant: crop questions answered offline, AI used when a key is set', async () => {
+  let s = createSession('hi');
+  let r = await respond(s, 'dhaan ke patte peele ho rahe hain kya karu', db, {});
+  assert.equal(r.kind, 'disease');
+  assert.match(r.reply, /नाइट्रोजन/);
+  assert.equal(s.stage, 'start');
+
+  s = createSession('hi');
+  r = await respond(s, 'aalu ki kheti kaise kare', db, {});
+  assert.equal(r.kind, 'grow');
+  assert.match(r.reply, /आलू/);
+
+  const log = [];
+  s = createSession('hi');
+  r = await respond(s, 'aalu ki kheti kaise kare', db, { ai: aiConfig({ GEMINI_API_KEY: 'k' }), fetch: fakeAi(log, 'आलू के लिए…') });
+  assert.equal(r.kind, 'ai');
+  assert.equal(log.length, 1);
+  // a rescue request with a symptom word still starts the rescue flow
+  s = createSession('hi');
+  r = await respond(s, 'fasal sukh rahi hai, kal tak harvester chahiye', db, {});
+  assert.notEqual(s.stage, 'start');
+});
+
+test('photo without an AI key: honest offline guidance, kept in the transcript', async () => {
+  const s = createSession('hi');
+  const r = await respondPhoto(s, { image: { mime: 'image/png', data: PNG }, text: '', thumb: `data:image/jpeg;base64,${PNG}` }, db, {});
+  assert.equal(r.kind, 'photo_offline');
+  assert.equal(r.reply, KNOW.hi.photoOffline);
+  const user = s.transcript.at(-2);
+  assert.equal(user.role, 'user');
+  assert.ok(user.photo.startsWith('data:image/jpeg'));
+});
+
+test('photo with Gemini and with Claude: image is sent inline, answer in the farmer language', async () => {
+  for (const env of [{ GEMINI_API_KEY: 'g' }, { ANTHROPIC_API_KEY: 'a' }]) {
+    const log = [];
+    const s = createSession('ta');
+    const r = await respondPhoto(s, { image: { mime: 'image/png', data: PNG }, text: 'இந்த இலைக்கு என்ன ஆச்சு' }, db, { ai: aiConfig(env), fetch: fakeAi(log) });
+    assert.equal(r.kind, 'photo_ai');
+    assert.equal(r.reply, 'Leaf blast in paddy.');
+    const body = log[0].body;
+    if (env.GEMINI_API_KEY) {
+      assert.equal(body.contents.at(-1).parts[0].inline_data.data, PNG);
+      assert.match(body.systemInstruction.parts[0].text, /Tamil/);
+      assert.match(body.systemInstruction.parts[0].text, /OTP/);
+    } else {
+      assert.equal(body.messages.at(-1).content[0].source.data, PNG);
+      assert.match(body.system, /Tamil/);
+    }
+  }
+  // AI failure falls back to a helpful message, not an error
+  const s = createSession('en');
+  const r = await respondPhoto(s, { image: { mime: 'image/png', data: PNG } }, db, { ai: aiConfig({ GEMINI_API_KEY: 'g' }), fetch: async () => ({ ok: false, status: 500, json: async () => ({}) }) });
+  assert.equal(r.kind, 'photo_error');
+  assert.match(r.reply, /1800-180-1551/);
+});
+
+test('HTTP: photo route validates input and answers without keys', async () => {
+  const server = createApp({ svc: { fetch: null, ai: null } }).listen(0);
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const post = (p, body) => fetch(`${base}${p}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  try {
+    const s = await (await post('/api/sessions', { lang: 'en' })).json();
+    assert.equal((await post(`/api/sessions/${s.id}/photo`, { image: 'not an image' })).status, 400);
+    const ok = await post(`/api/sessions/${s.id}/photo`, { image: `data:image/png;base64,${PNG}`, text: 'what is this notice' });
+    assert.equal(ok.status, 200);
+    const r = await ok.json();
+    assert.equal(r.kind, 'photo_offline');
+    assert.match(r.session.transcript.at(-2).text, /what is this notice/);
+    // the normal message route still rejects big bodies
+    assert.equal((await post(`/api/sessions/${s.id}/messages`, { text: 'x'.repeat(30000) })).status, 413);
+  } finally {
+    server.close();
+  }
+});
