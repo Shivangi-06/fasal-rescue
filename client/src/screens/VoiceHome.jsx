@@ -2,6 +2,7 @@ import { SAMPLES } from '../i18n.js';
 import FarmerSays from '../components/Farmer.jsx';
 import Crops from '../components/Crops.jsx';
 import HeroScene from '../components/HeroScene.jsx';
+import WisprFlow from '../components/WisprFlow.jsx';
 
 const ICON = {
   harvester: '🌾', tractor: '🚜', labour: '👷', transport: '🛻',
@@ -129,6 +130,9 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
           <p className="text-[18px] leading-relaxed text-mitti-700">{last.text}</p>
         </div>
       )}
+
+      {/* Wispr Flow: dictate instead of typing */}
+      <WisprFlow lang={lang} />
 
       {/* the board */}
       <section className="mt-12 columns-2 gap-4 sm:columns-3 lg:columns-4" aria-label={`${t.bookHelp}, ${t.findOut}, ${t.askExpert}`}>

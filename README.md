@@ -62,6 +62,7 @@ cd server && npm install && npm test
 - **Kisan Kaka:** a friendly farmer in a pagdi (drawn in SVG) who waves, blinks and shares a farming saying in the farmer's language every few seconds, such as *"जैसा बोओगे, वैसा काटोगे"* or *"बारिश से पहले कटाई, फसल की भलाई"*.
 - **Board:** a masonry grid of rounded pastel tiles (*Book help*: harvester, tractor, labour, transport; *Find out*: weather, mandi prices, PM-KISAN, insurance, KCC loan; *Ask an expert*: crop disease, helpline). The tiles float in once on load and lift on hover. Tapping a tile "says" the words, so tapping and speaking take the same path.
 - **Speaking bar:** a white floating pill with a sage mic and auto-send for Wispr Flow dictation.
+- **“Life made easier with Wispr Flow”:** a home-screen section, in all 10 languages, showing farmers how to dictate (hold Ctrl + Win on Windows, fn on Mac). Its **Try it now** button readies the speaking bar so the next Wispr Flow dictation lands there and sends itself.
 
 | Name | Hex | Used for |
 |---|---|---|
