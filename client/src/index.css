@@ -53,6 +53,16 @@ body {
   66% { border-radius: 38% 62% 52% 48% / 62% 38% 62% 38%; transform: rotate(-6deg) scale(.97); }
 }
 
+/* Kisan Kaka: waves now and then, blinks, bobs gently */
+.farmer-wave { animation: farmer-wave 4s ease-in-out infinite; }
+@keyframes farmer-wave { 0%, 60%, 100% { transform: rotate(0deg); } 66% { transform: rotate(-18deg); } 72% { transform: rotate(10deg); } 78% { transform: rotate(-14deg); } 84% { transform: rotate(6deg); } }
+.farmer-blink { animation: blink 4.5s infinite; }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.farmer-bob { animation: bob 3.5s ease-in-out infinite; }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.crop-sway { animation: crop-sway 3.4s ease-in-out infinite alternate; }
+@keyframes crop-sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+
 /* tiles float in once, one after another, when the board first appears */
 .tile-in { opacity: 0; animation: tile-in .6s cubic-bezier(.2,.7,.2,1) forwards; }
 @keyframes tile-in { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }

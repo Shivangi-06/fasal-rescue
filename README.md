@@ -55,7 +55,8 @@ cd server && npm install && npm test
 
 **Calm and minimal, made for the farmer:** one sentence, one big mic in the middle, then a Pinterest-style board of pastel tiles. Every service is one tap or one sentence away.
 
-- **Hero:** a soft blob breathes slowly behind the mic. While the mic listens it turns butter-yellow, pulses, and shows a live waveform.
+- **Hero:** a soft blob breathes slowly behind the mic, with wheat and paddy swaying on either side. While the mic listens it turns butter-yellow, pulses, and shows a live waveform.
+- **Kisan Kaka:** a friendly farmer in a pagdi (drawn in SVG) who waves, blinks and shares a farming saying in the farmer's language every few seconds, such as *"जैसा बोओगे, वैसा काटोगे"* or *"बारिश से पहले कटाई, फसल की भलाई"*.
 - **Board:** a masonry grid of rounded pastel tiles (*Book help*: harvester, tractor, labour, transport; *Find out*: weather, mandi prices, PM-KISAN, insurance, KCC loan; *Ask an expert*: crop disease, helpline). The tiles float in once on load and lift on hover. Tapping a tile "says" the words, so tapping and speaking take the same path.
 - **Speaking bar:** a white floating pill with a sage mic and auto-send for Wispr Flow dictation.
 

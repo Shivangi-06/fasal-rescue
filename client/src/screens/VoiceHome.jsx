@@ -1,4 +1,6 @@
 import { SAMPLES } from '../i18n.js';
+import FarmerSays from '../components/Farmer.jsx';
+import Crops from '../components/Crops.jsx';
 
 const ICON = {
   harvester: '🌾', tractor: '🚜', labour: '👷', transport: '🛻',
@@ -65,6 +67,8 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, send, 
         {lang !== 'en' && <p className="mt-2 text-lg text-mitti-500">One Voice Can Save a Harvest</p>}
 
         <div className={`relative my-8 grid h-64 w-64 place-items-center sm:h-72 sm:w-72 ${voice.listening ? 'listening' : ''}`}>
+          <Crops kind="wheat" className="absolute -left-10 bottom-0 h-24 w-20 sm:-left-20 sm:h-32 sm:w-24" />
+          <Crops kind="paddy" className="absolute -right-10 bottom-0 h-24 w-20 sm:-right-20 sm:h-32 sm:w-24" />
           <span className={`blob absolute inset-2 ${voice.listening ? 'bg-genda-100' : 'bg-hara-100'}`} aria-hidden />
           <span className={`blob b2 absolute inset-8 opacity-80 ${voice.listening ? 'bg-genda-400/40' : 'bg-genda-100'}`} aria-hidden />
           <button
@@ -95,6 +99,9 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, send, 
 
         <p className="text-2xl font-semibold text-mitti-700">{voice.listening ? t.micListening : t.micCta}</p>
         <p className="mt-1 max-w-md text-mitti-500" aria-live="polite">{voice.listening && voice.interim ? `“${voice.interim}”` : t.micHint}</p>
+        <div className="mt-8">
+          <FarmerSays lang={lang} />
+        </div>
         {!voice.supported && (
           <p className="mt-3 rounded-2xl bg-genda-100 px-4 py-2 text-[15px] text-mitti-700">
             {lang === 'hi' ? 'इस ब्राउज़र में आवाज़ पहचान नहीं है — नीचे Wispr Flow से बोलकर लिखें।' : 'No speech recognition in this browser. Dictate below with Wispr Flow.'}
