@@ -92,6 +92,32 @@ body {
 .eq span:nth-child(3) { animation-delay: .3s; }
 .eq span:nth-child(4) { animation-delay: .45s; }
 
+/* ---- home hero farm scene (HeroScene.jsx) */
+.hs-sway { transform-box: fill-box; transform-origin: 50% 100%; animation: hs-sway 3.4s ease-in-out infinite alternate; }
+@keyframes hs-sway { from { transform: rotate(-3deg); } to { transform: rotate(3.5deg); } }
+.hs-cut { transform-box: fill-box; transform-origin: 0 0; animation: hs-cut 1.3s ease-in-out infinite alternate; }
+@keyframes hs-cut { from { transform: rotate(-18deg); } to { transform: rotate(22deg); } }
+.hs-lift { animation: hs-lift 1.8s ease-in-out infinite alternate; }
+@keyframes hs-lift { from { transform: translateY(2px); } to { transform: translateY(-3px); } }
+.hs-walk { animation: hs-walk 46s linear infinite; animation-delay: -14s; }
+@keyframes hs-walk { from { transform: translateX(-80px); } to { transform: translateX(1520px); } }
+.hs-step { animation: hs-step .5s ease-in-out infinite alternate; }
+@keyframes hs-step { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+.hs-tractor { animation: hs-tractor 38s linear infinite; animation-delay: -22s; }
+@keyframes hs-tractor { from { transform: translateX(1520px) scaleX(-1); } to { transform: translateX(-80px) scaleX(-1); } }
+.hs-dust { transform-box: fill-box; transform-origin: center; animation: hs-dust .9s ease-out infinite; }
+@keyframes hs-dust { from { opacity: .9; transform: scale(.5); } to { opacity: 0; transform: translateX(8px) scale(1.5); } }
+.hs-sunrise { animation: hs-sunrise 2.6s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes hs-sunrise { from { transform: translateY(70px); opacity: .4; } to { transform: none; opacity: 1; } }
+.hs-rays { transform-box: view-box; transform-origin: 1170px 170px; animation: hs-spin 48s linear infinite; }
+@keyframes hs-spin { to { transform: rotate(360deg); } }
+.hs-cloud { animation: hs-cloud 80s linear infinite; animation-delay: -30s; }
+.hs-cloud.c2 { animation-duration: 110s; animation-delay: -75s; }
+@keyframes hs-cloud { from { transform: translateX(-140px); } to { transform: translateX(1580px); } }
+.hs-bird { animation: hs-bird 16s linear infinite; }
+.hs-bird.b2 { animation-delay: -1.2s; animation-duration: 17s; }
+@keyframes hs-bird { from { transform: translate(120px, 230px); } to { transform: translate(1500px, 70px); } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .tile-in { opacity: 1; }

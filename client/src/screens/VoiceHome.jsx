@@ -1,6 +1,7 @@
 import { SAMPLES } from '../i18n.js';
 import FarmerSays from '../components/Farmer.jsx';
 import Crops from '../components/Crops.jsx';
+import HeroScene from '../components/HeroScene.jsx';
 
 const ICON = {
   harvester: '🌾', tractor: '🚜', labour: '👷', transport: '🛻',
@@ -68,7 +69,8 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
   return (
     <div className="mx-auto max-w-5xl">
       {/* hero: one sentence, one button */}
-      <section className="flex flex-col items-center pt-6 text-center sm:pt-10">
+      <section className="relative isolate flex flex-col items-center pt-6 text-center sm:pt-10">
+        <HeroScene className="pointer-events-none absolute left-1/2 top-0 -z-10 h-full w-screen -translate-x-1/2" />
         <h2 className="font-display max-w-3xl text-[2.4rem] leading-[1.1] text-mitti-700 sm:text-6xl">{t.tagline}</h2>
         <p className="mt-2 text-lg text-mitti-500">{lang === 'en' ? 'Kheti ki har zaroorat, bas ek awaaz par' : 'Every farm need, one voice away'}</p>
 
