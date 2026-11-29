@@ -1,34 +1,40 @@
 import { SAMPLES } from '../i18n.js';
-import FieldScene from '../components/FieldScene.jsx';
 
 const ICON = {
   harvester: '🌾', tractor: '🚜', labour: '👷', transport: '🛻',
   weather: '🌦️', price: '📈', pmkisan: '💰', insurance: '🛡️', loan: '🏦', disease: '🌿', helpline: '📞',
 };
-const TINT = ['bg-hara-100', 'bg-genda-100'];
+const BG = { sage: 'bg-hara-100', butter: 'bg-genda-100', blush: 'bg-blush-100', sky: 'bg-sky-100', lilac: 'bg-lilac-100' };
+const H = { tall: 'h-60', mid: 'h-48', short: 'h-36' };
 
-/** Round icon button with its label underneath, app-style. Tapping "says" the words. */
-function RoundService({ id, label, i, send, busy }) {
-  return (
-    <li>
-      <button type="button" disabled={busy} onClick={() => send(label)}
-        className="group flex w-full flex-col items-center gap-2 rounded-2xl p-1 text-center disabled:opacity-50">
-        <span className={`grid h-16 w-16 place-items-center rounded-full text-3xl shadow-sm ring-1 ring-black/5 transition group-hover:scale-105 group-active:scale-95 ${TINT[i % 2]}`} aria-hidden>
-          {ICON[id]}
-        </span>
-        <span className="text-[15px] font-semibold leading-tight text-mitti-700">{label}</span>
-      </button>
-    </li>
-  );
-}
+// The board: one tile per service, in a varied rhythm of heights and colours.
+const BOARD = [
+  { id: 'harvester', group: 'book', color: 'sage', size: 'tall' },
+  { id: 'weather', group: 'know', color: 'sky', size: 'mid' },
+  { id: 'tractor', group: 'book', color: 'butter', size: 'short' },
+  { id: 'pmkisan', group: 'know', color: 'butter', size: 'mid' },
+  { id: 'labour', group: 'book', color: 'blush', size: 'mid' },
+  { id: 'price', group: 'know', color: 'lilac', size: 'short' },
+  { id: 'transport', group: 'book', color: 'sky', size: 'tall' },
+  { id: 'disease', group: 'expert', color: 'sage', size: 'mid' },
+  { id: 'insurance', group: 'know', color: 'blush', size: 'short' },
+  { id: 'loan', group: 'know', color: 'lilac', size: 'mid' },
+  { id: 'helpline', group: 'expert', color: 'butter', size: 'short' },
+];
 
-function Section({ title, children, note }) {
+function Tile({ label, tag, icon, color, size, i, onClick, busy }) {
   return (
-    <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-paper-200">
-      <h3 className="mb-4 text-xl font-bold text-hara-800">{title}</h3>
-      {children}
-      {note && <p className="mt-4 text-[14px] text-mitti-500">{note}</p>}
-    </section>
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={busy}
+      style={{ animationDelay: `${120 + i * 60}ms` }}
+      className={`tile-in group mb-4 flex w-full break-inside-avoid flex-col justify-between rounded-[28px] p-5 text-left transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-mitti-700/10 active:scale-[.98] disabled:opacity-50 ${BG[color]} ${H[size]}`}
+    >
+      <span className="text-[13px] font-medium text-mitti-600">{tag}</span>
+      <span className="text-5xl transition duration-300 group-hover:scale-110" aria-hidden>{icon}</span>
+      <span className="text-[19px] font-semibold leading-snug text-mitti-700">{label}</span>
+    </button>
   );
 }
 
@@ -37,15 +43,12 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, send, 
   const answered = session.transcript.length > 1 && last !== session.transcript[0];
   const lastUser = [...session.transcript].reverse().find((m) => m.role === 'user');
   const L = (group, id) => meta?.labels?.[group]?.[id]?.[lang] ?? meta?.labels?.[group]?.[id]?.en ?? id;
-
-  const book = [
-    { id: 'harvester', label: L('machines', 'harvester') },
-    { id: 'tractor', label: L('machines', 'tractor') },
-    { id: 'labour', label: meta?.labels?.labourWord?.[lang] ?? 'labourers' },
-    { id: 'transport', label: L('machines', 'transport') },
-  ];
-  const know = ['weather', 'price', 'pmkisan', 'insurance', 'loan'].map((id) => ({ id, label: L('helpTopics', id) }));
-  const expert = ['disease', 'helpline'].map((id) => ({ id, label: L('helpTopics', id) }));
+  const labelOf = (id) => {
+    if (id === 'labour') return meta?.labels?.labourWord?.[lang] ?? 'labourers';
+    if (['harvester', 'tractor', 'transport'].includes(id)) return L('machines', id);
+    return L('helpTopics', id);
+  };
+  const tagOf = { book: t.bookHelp, know: t.findOut, expert: t.askExpert };
 
   const third = lang === 'en' ? { key: 'ta', label: 'தமிழ்', text: SAMPLES.ta } : { key: 'en', label: 'English', text: SAMPLES.en };
   const samples = [
@@ -55,120 +58,104 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, send, 
   ].filter((s) => s.text);
 
   return (
-    <div>
-      {/* hero: a farm at sunrise with one big mic in the middle of the field */}
-      <div className="relative left-1/2 w-screen -translate-x-1/2 overflow-hidden">
-        <FieldScene listening={voice.listening} />
-        <div className="relative mx-auto flex min-h-[440px] max-w-3xl flex-col items-center px-4 pb-8 pt-8 text-center sm:min-h-[480px]">
-          <h2 className="text-[2rem] font-bold leading-tight text-hara-800 sm:text-5xl">{t.tagline}</h2>
-          {lang !== 'en' && <p className="mt-1 text-lg font-medium text-hara-700">One Voice Can Save a Harvest</p>}
+    <div className="mx-auto max-w-5xl">
+      {/* hero: one sentence, one button */}
+      <section className="flex flex-col items-center pt-6 text-center sm:pt-10">
+        <h2 className="font-display max-w-3xl text-[2.4rem] leading-[1.1] text-mitti-700 sm:text-6xl">{t.tagline}</h2>
+        {lang !== 'en' && <p className="mt-2 text-lg text-mitti-500">One Voice Can Save a Harvest</p>}
 
-          <div className="mt-auto flex flex-col items-center pt-8">
-            <button
-              type="button"
-              onClick={onMic}
-              disabled={busy}
-              aria-label={t.micCta}
-              aria-pressed={voice.listening}
-              className="relative grid h-32 w-32 place-items-center rounded-full bg-white/90 p-2.5 shadow-2xl shadow-hara-900/30 transition active:scale-95 disabled:opacity-50 sm:h-36 sm:w-36"
-            >
-              {voice.listening && (
-                <>
-                  <span className="pulse-ring absolute inset-0 rounded-full bg-genda-400" aria-hidden />
-                  <span className="pulse-ring delay absolute inset-0 rounded-full bg-genda-400" aria-hidden />
-                </>
-              )}
-              <span className={`relative grid h-full w-full place-items-center rounded-full text-white transition ${voice.listening ? 'bg-genda-500' : 'bg-hara-700 hover:bg-hara-800'}`}>
-                {voice.listening ? (
-                  <span className="wave scale-150" aria-hidden><span /><span /><span /><span /><span /></span>
-                ) : (
-                  <svg viewBox="0 0 24 24" className="h-12 w-12" fill="currentColor" aria-hidden><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z" /></svg>
-                )}
-              </span>
-            </button>
-            <div className="mt-4 rounded-2xl bg-white/90 px-5 py-2.5 shadow-lg backdrop-blur-sm">
-              <p className="text-xl font-bold text-hara-800">{voice.listening ? t.micListening : t.micCta}</p>
-              <p className="max-w-sm text-[15px] text-mitti-600" aria-live="polite">{voice.listening && voice.interim ? `“${voice.interim}”` : t.micHint}</p>
-            </div>
-            {!voice.supported && (
-              <p className="mt-2 rounded-xl bg-genda-100 px-3 py-1.5 text-[14px] text-mitti-700">
-                {lang === 'hi' ? 'इस ब्राउज़र में आवाज़ पहचान नहीं है — नीचे Wispr Flow से बोलकर लिखें।' : 'No speech recognition in this browser. Dictate below with Wispr Flow.'}
-              </p>
+        <div className={`relative my-8 grid h-64 w-64 place-items-center sm:h-72 sm:w-72 ${voice.listening ? 'listening' : ''}`}>
+          <span className={`blob absolute inset-2 ${voice.listening ? 'bg-genda-100' : 'bg-hara-100'}`} aria-hidden />
+          <span className={`blob b2 absolute inset-8 opacity-80 ${voice.listening ? 'bg-genda-400/40' : 'bg-genda-100'}`} aria-hidden />
+          <button
+            type="button"
+            onClick={onMic}
+            disabled={busy}
+            aria-label={t.micCta}
+            aria-pressed={voice.listening}
+            className={`relative grid h-28 w-28 place-items-center rounded-full text-white shadow-xl transition duration-300 hover:scale-105 active:scale-95 disabled:opacity-50 sm:h-32 sm:w-32 ${
+              voice.listening ? 'bg-genda-500 shadow-genda-500/30' : 'bg-hara-600 shadow-hara-900/20'
+            }`}
+          >
+            {voice.listening && (
+              <>
+                <span className="pulse-ring absolute inset-0 rounded-full bg-genda-500" aria-hidden />
+                <span className="pulse-ring delay absolute inset-0 rounded-full bg-genda-500" aria-hidden />
+              </>
             )}
-          </div>
+            <span className="relative">
+              {voice.listening ? (
+                <span className="wave scale-150" aria-hidden><span /><span /><span /><span /><span /></span>
+              ) : (
+                <svg viewBox="0 0 24 24" className="h-11 w-11" fill="currentColor" aria-hidden><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z" /></svg>
+              )}
+            </span>
+          </button>
         </div>
-      </div>
 
-      <div className="relative z-10 mx-auto mt-6 max-w-3xl space-y-5">
-        {/* latest reply */}
-        {last && (
-          <div key={last.at} className={`rise rounded-3xl p-5 ${answered ? 'bg-hara-800 text-white shadow-lg' : 'bg-white text-mitti-700 ring-1 ring-paper-200'}`}>
-            {answered && lastUser && <p className="mb-2 text-[15px] font-semibold text-hara-100">{lastUser.text}</p>}
-            <p className="text-[18px] leading-relaxed">{last.text}</p>
-          </div>
+        <p className="text-2xl font-semibold text-mitti-700">{voice.listening ? t.micListening : t.micCta}</p>
+        <p className="mt-1 max-w-md text-mitti-500" aria-live="polite">{voice.listening && voice.interim ? `“${voice.interim}”` : t.micHint}</p>
+        {!voice.supported && (
+          <p className="mt-3 rounded-2xl bg-genda-100 px-4 py-2 text-[15px] text-mitti-700">
+            {lang === 'hi' ? 'इस ब्राउज़र में आवाज़ पहचान नहीं है — नीचे Wispr Flow से बोलकर लिखें।' : 'No speech recognition in this browser. Dictate below with Wispr Flow.'}
+          </p>
         )}
+      </section>
 
-        <Section title={t.bookHelp}>
-          <ul className="grid grid-cols-4 gap-2">
-            {book.map((s, i) => <RoundService key={s.id} {...s} i={i} send={send} busy={busy} />)}
-          </ul>
-        </Section>
+      {/* latest reply */}
+      {last && (
+        <div key={last.at} className="rise mx-auto mt-10 max-w-2xl rounded-[28px] bg-white p-6 shadow-sm ring-1 ring-paper-200">
+          {answered && lastUser && <p className="mb-2 text-[15px] font-medium text-mitti-500">{lastUser.text}</p>}
+          <p className="text-[18px] leading-relaxed text-mitti-700">{last.text}</p>
+        </div>
+      )}
 
-        <Section title={t.findOut}>
-          <ul className="grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-5">
-            {know.map((s, i) => <RoundService key={s.id} {...s} i={i + 1} send={send} busy={busy} />)}
-          </ul>
-        </Section>
+      {/* the board */}
+      <section className="mt-12 columns-2 gap-4 sm:columns-3 lg:columns-4" aria-label={`${t.bookHelp}, ${t.findOut}, ${t.askExpert}`}>
+        {BOARD.map((b, i) => (
+          <Tile key={b.id} i={i} icon={ICON[b.id]} label={labelOf(b.id)} tag={tagOf[b.group]} color={b.color} size={b.size} busy={busy} onClick={() => send(labelOf(b.id))} />
+        ))}
+      </section>
+      <p className="mt-2 text-center text-[14px] text-mitti-500">{meta?.ai?.enabled ? t.aiOn : t.aiOff}</p>
 
-        <Section title={t.askExpert} note={meta?.ai?.enabled ? t.aiOn : t.aiOff}>
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {expert.map((s) => (
-              <li key={s.id}>
-                <button type="button" disabled={busy} onClick={() => send(s.label)}
-                  className="flex w-full items-center gap-4 rounded-2xl bg-paper-100 p-3 text-left text-[17px] font-semibold text-mitti-700 transition hover:bg-hara-100 disabled:opacity-50">
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white text-2xl shadow-sm" aria-hidden>{ICON[s.id]}</span>
-                  {s.label}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </Section>
+      {/* language */}
+      <section className="mt-12 text-center">
+        <p className="mb-3 text-[15px] font-medium text-mitti-500">{t.chooseLang}</p>
+        <div className="flex flex-wrap justify-center gap-2">
+          {languages.map((l) => (
+            <button
+              key={l.code}
+              onClick={() => onLang(l.code)}
+              aria-pressed={l.code === lang}
+              className={`rounded-full px-4 py-2 text-[16px] font-medium transition ${
+                l.code === lang ? 'bg-mitti-700 text-white' : 'bg-white text-mitti-700 ring-1 ring-paper-200 hover:ring-hara-500'
+              }`}
+            >
+              {l.name}
+            </button>
+          ))}
+        </div>
+      </section>
 
-        <Section title={t.chooseLang}>
-          <div className="flex flex-wrap gap-2">
-            {languages.map((l) => (
-              <button
-                key={l.code}
-                onClick={() => onLang(l.code)}
-                aria-pressed={l.code === lang}
-                className={`rounded-full px-4 py-2 text-[16px] font-semibold transition ${
-                  l.code === lang ? 'bg-hara-600 text-white shadow' : 'bg-paper-100 text-mitti-700 hover:bg-hara-100'
-                }`}
-              >
-                {l.name}
-              </button>
-            ))}
-          </div>
-        </Section>
+      {/* examples */}
+      <section className="mt-12">
+        <p className="mb-3 text-center text-[15px] font-medium text-mitti-500">{t.samples}</p>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {samples.map((s) => (
+            <button
+              key={s.key}
+              disabled={busy}
+              onClick={() => send(s.text)}
+              className="rounded-[24px] bg-white p-4 text-left text-[15px] text-mitti-600 shadow-sm ring-1 ring-paper-200 transition hover:-translate-y-0.5 hover:shadow-md disabled:opacity-50"
+            >
+              <span className="mb-1 block text-[13px] font-semibold text-hara-600">{s.label}</span>
+              <span className="line-clamp-3">{s.text}</span>
+            </button>
+          ))}
+        </div>
+      </section>
 
-        <Section title={t.samples}>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {samples.map((s) => (
-              <button
-                key={s.key}
-                disabled={busy}
-                onClick={() => send(s.text)}
-                className="rounded-2xl border-l-4 border-genda-500 bg-paper-100 p-3 text-left text-[15px] text-mitti-700 transition hover:bg-genda-100 disabled:opacity-50"
-              >
-                <span className="mb-1 block text-[13px] font-bold text-genda-500">{s.label}</span>
-                <span className="line-clamp-3">{s.text}</span>
-              </button>
-            ))}
-          </div>
-        </Section>
-
-        <p className="text-center text-[13px] text-mitti-500">Weather data: Open-Meteo.com (CC BY 4.0)</p>
-      </div>
+      <p className="mt-10 text-center text-[13px] text-mitti-500">Weather data: Open-Meteo.com (CC BY 4.0)</p>
     </div>
   );
 }

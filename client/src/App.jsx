@@ -224,12 +224,12 @@ export default function App() {
       <main className={`mx-auto grid w-full max-w-6xl flex-1 gap-5 px-4 pb-40 md:px-6 ${screen === 'home' ? 'pt-0' : 'pt-2 lg:grid-cols-[1fr_340px]'}`}>
         <section className="min-w-0">
           {lastAssistant && screen !== 'home' && (
-            <div className="rise mb-5 flex items-start gap-4 rounded-3xl bg-hara-800 p-5 text-paper-50 shadow-xl shadow-hara-900/15" key={lastAssistant.at}>
-              <span className="mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-genda-500 text-hara-900" aria-hidden>
+            <div className="rise mb-5 flex items-start gap-4 rounded-[28px] bg-white p-5 text-mitti-700 shadow-sm ring-1 ring-paper-200" key={lastAssistant.at}>
+              <span className="mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-hara-100 text-hara-700" aria-hidden>
                 <span className="wave h-4"><span /><span /><span /></span>
               </span>
               <p className="text-[18px] leading-relaxed">{lastAssistant.text}</p>
-              <button className="ml-auto shrink-0 rounded-full bg-hara-600 px-3 py-1.5 text-sm hover:bg-hara-500" onClick={() => say(lastAssistant.text, lang, null)} aria-label="Replay">🔊</button>
+              <button className="ml-auto shrink-0 rounded-full bg-paper-100 px-3 py-1.5 text-sm hover:bg-hara-100" onClick={() => say(lastAssistant.text, lang, null)} aria-label="Replay">🔊</button>
             </div>
           )}
           {screen === 'home' && <VoiceHome {...common} voice={voice} onMic={toggleMic} languages={meta?.languages || []} onLang={switchLang} />}

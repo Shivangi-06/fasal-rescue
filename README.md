@@ -53,21 +53,20 @@ cd server && npm install && npm test
 
 ## 🎨 Design
 
-**Designed for the farmer:** one big mic in the middle of the screen, large text, round picture buttons, and every action reachable by voice or a single tap.
+**Calm and minimal, made for the farmer:** one sentence, one big mic in the middle, then a Pinterest-style board of pastel tiles. Every service is one tap or one sentence away.
 
-- **Farm hero:** a field at sunrise drawn in SVG. Wheat sways, clouds drift, a tractor crosses the far field, and the sun glows brighter while the mic listens. The mic sits centred on the field.
-- **One-stop home:** *Book help* covers harvester, tractor, labour and transport; *Find out* covers weather, mandi prices, PM-KISAN, insurance and loans; *Ask an expert* covers the crop doctor and the helpline. Tapping a button "says" the words, so tapping and speaking take the same path.
-- **Khet palette** (taken from the field):
+- **Hero:** a soft blob breathes slowly behind the mic. While the mic listens it turns butter-yellow, pulses, and shows a live waveform.
+- **Board:** a masonry grid of rounded pastel tiles (*Book help*: harvester, tractor, labour, transport; *Find out*: weather, mandi prices, PM-KISAN, insurance, KCC loan; *Ask an expert*: crop disease, helpline). The tiles float in once on load and lift on hover. Tapping a tile "says" the words, so tapping and speaking take the same path.
+- **Speaking bar:** a white floating pill with a sage mic and auto-send for Wispr Flow dictation.
 
 | Name | Hex | Used for |
 |---|---|---|
-| Paddy green | `#2E7D32` | brand, main actions |
-| Deep leaf | `#1B5E20` | headings, speaking bar |
-| Wheat gold | `#E9A825` | warmth, the listening mic |
-| Soil brown | `#3B2A1E` | body text |
-| Sky blue | `#9FD6EC` | hero sky |
-| Morning haze | `#F6F8F2` | background |
-| Alert red | `#D64545` | urgency only |
+| Sage | `#5E7F63` | main actions, the mic |
+| Butter | `#D9A441` | listening state, highlights |
+| Ink | `#2B2B2B` | text |
+| Page | `#FAF7F2` | background |
+| Tiles | `#E4EDE2` `#FBF1D6` `#F6DDD3` `#DCE8EF` `#E7E1F2` | sage, butter, blush, sky, lilac |
+| Alert | `#C8553D` | urgency only |
 
 - **Type:** [Anek](https://fonts.google.com/?query=Anek), an Indian type family with versions for all 10 scripts. `prefers-reduced-motion` stops all animation.
 

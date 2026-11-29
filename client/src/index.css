@@ -1,35 +1,32 @@
 @import "tailwindcss";
 
 /*
-  Fasal Rescue visual system: a bright, friendly farmer app.
-  - Hara (leaf green) is the brand and primary action.
-  - Genda (marigold orange) is the warm accent: highlights, the speaking mic.
-  - Kumkum marks urgency; dhaan marks "on time / done".
-  - Paper is a clean, slightly green-tinted white; mitti is the text grey.
+  Fasal Rescue — calm, minimal, Pinterest-style.
+  Warm off-white page, soft sage for actions, pastel tiles, charcoal ink.
 */
 @theme {
-  /* Khet palette — taken from the field itself */
-  --color-hara-900: #12391c;  /* deep leaf */
-  --color-hara-800: #1b5e20;
-  --color-hara-700: #2e7d32;  /* paddy green: brand, main actions */
-  --color-hara-600: #388e3c;
-  --color-hara-500: #4caf50;
-  --color-hara-100: #e8f5e9;
-  --color-genda-500: #e9a825; /* wheat gold: warmth, the speaking mic */
-  --color-genda-400: #f4c45a;
-  --color-genda-100: #fdf3dc;
-  --color-mitti-700: #3b2a1e; /* soil brown: text */
-  --color-mitti-600: #5c4433;
-  --color-mitti-500: #8a7262;
+  --color-hara-900: #2f4334;   /* deep sage */
+  --color-hara-800: #3e5a45;
+  --color-hara-700: #4f7058;
+  --color-hara-600: #5e7f63;   /* sage: main actions */
+  --color-hara-500: #84a48a;
+  --color-hara-100: #e4ede2;   /* sage tile */
+  --color-genda-500: #d9a441;  /* butter: highlights, listening */
+  --color-genda-400: #e9c27a;
+  --color-genda-100: #fbf1d6;  /* butter tile */
+  --color-blush-100: #f6ddd3;  /* blush tile */
+  --color-sky-100: #dce8ef;    /* sky tile */
+  --color-lilac-100: #e7e1f2;  /* lilac tile */
+  --color-mitti-700: #2b2b2b;  /* ink */
+  --color-mitti-600: #5f5a54;
+  --color-mitti-500: #8c857c;
   --color-paper-50: #ffffff;
-  --color-paper-100: #f6f8f2; /* morning field haze: background */
-  --color-paper-200: #e4ebdd;
-  --color-akash-300: #9fd6ec; /* sky */
-  --color-akash-100: #e3f4fa;
-  --color-kumkum-600: #d64545; /* urgency only */
-  --color-kumkum-100: #fbe3e3;
-  --color-dhaan-600: #388e3c;
-  --color-dhaan-100: #e8f5e9;
+  --color-paper-100: #faf7f2;  /* page */
+  --color-paper-200: #eee8df;
+  --color-kumkum-600: #c8553d; /* urgency only */
+  --color-kumkum-100: #f8e0d9;
+  --color-dhaan-600: #5e7f63;
+  --color-dhaan-100: #e4ede2;
   --font-sans: "Anek Latin", "Anek Devanagari", "Anek Bangla", "Anek Tamil", "Anek Telugu", "Anek Kannada", "Anek Gujarati", "Anek Gurmukhi", "Anek Odia", "Nirmala UI", system-ui, sans-serif;
   --font-display: var(--font-sans);
 }
@@ -40,14 +37,30 @@ body {
   @apply bg-paper-100 text-mitti-700 antialiased;
   font-size: 17px;
 }
-.font-display { font-weight: 700; letter-spacing: -0.01em; }
-
+.font-display { font-weight: 600; letter-spacing: -0.015em; }
 :focus-visible { outline: 3px solid var(--color-genda-500); outline-offset: 2px; }
 
+/* the soft blob that breathes behind the mic */
+.blob {
+  border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+  animation: morph 9s ease-in-out infinite;
+}
+.blob.b2 { animation-duration: 12s; animation-direction: reverse; }
+.listening .blob { animation-duration: 2.4s; }
+@keyframes morph {
+  0%, 100% { border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; transform: rotate(0deg) scale(1); }
+  33% { border-radius: 63% 37% 45% 55% / 55% 62% 38% 45%; transform: rotate(8deg) scale(1.04); }
+  66% { border-radius: 38% 62% 52% 48% / 62% 38% 62% 38%; transform: rotate(-6deg) scale(.97); }
+}
+
+/* tiles float in once, one after another, when the board first appears */
+.tile-in { opacity: 0; animation: tile-in .6s cubic-bezier(.2,.7,.2,1) forwards; }
+@keyframes tile-in { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
+
 /* mic: pulse rings while listening */
-@keyframes pulse-ring { 0% { transform: scale(.95); opacity: .45; } 100% { transform: scale(1.6); opacity: 0; } }
-.pulse-ring { animation: pulse-ring 1.4s cubic-bezier(.2,.6,.4,1) infinite; }
-.pulse-ring.delay { animation-delay: .7s; }
+@keyframes pulse-ring { 0% { transform: scale(.95); opacity: .4; } 100% { transform: scale(1.7); opacity: 0; } }
+.pulse-ring { animation: pulse-ring 1.5s cubic-bezier(.2,.6,.4,1) infinite; }
+.pulse-ring.delay { animation-delay: .75s; }
 
 /* speaking waveform */
 .wave { display: inline-flex; align-items: center; gap: 3px; height: 22px; }
@@ -56,22 +69,8 @@ body {
 .wave span:nth-child(3) { animation-delay: .2s; }
 .wave span:nth-child(4) { animation-delay: .3s; }
 .wave span:nth-child(5) { animation-delay: .4s; }
-.wave span:nth-child(6) { animation-delay: .5s; }
-.wave span:nth-child(7) { animation-delay: .6s; }
 @keyframes wave { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
 
-/* farm scene */
-.stalk { animation: sway 3.2s ease-in-out infinite alternate; }
-@keyframes sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
-.cloud { animation: drift linear infinite; }
-@keyframes drift { from { transform: translateX(-300px); } to { transform: translateX(1300px); } }
-.tractor { animation: tractor 38s linear infinite; }
-@keyframes tractor { from { transform: translateX(-80px); } to { transform: translateX(1260px); } }
-.sun-glow { transform-box: fill-box; transform-origin: center; transition: opacity .4s; }
-.sun-glow.listening { animation: glow 1.6s ease-in-out infinite; }
-@keyframes glow { 0%, 100% { transform: scale(1); opacity: .8; } 50% { transform: scale(1.25); opacity: 1; } }
-
-/* new answers settle in */
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .rise { animation: rise .35s ease-out both; }
 
@@ -85,4 +84,5 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .tile-in { opacity: 1; }
 }

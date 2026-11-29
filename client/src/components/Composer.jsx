@@ -52,14 +52,14 @@ export default function Composer({ t, voice, onMic, onSend, busy, notice, onDism
         )}
         <form
           onSubmit={(e) => { e.preventDefault(); doSend(text); }}
-          className={`flex items-center gap-2 rounded-full p-2 shadow-2xl shadow-hara-900/30 transition-colors ${voice.listening ? 'bg-hara-900' : 'bg-hara-800'}`}
+          className={`flex items-center gap-2 rounded-full bg-white p-2 shadow-xl shadow-mitti-700/10 ring-1 transition ${voice.listening ? 'ring-genda-500' : 'ring-paper-200'}`}
         >
           <button
             type="button"
             onClick={onMic}
             aria-label={t.micCta}
             aria-pressed={voice.listening}
-            className={`grid h-12 w-12 shrink-0 place-items-center rounded-full transition active:scale-95 ${voice.listening ? 'bg-kumkum-600 text-paper-50' : 'bg-genda-500 text-hara-900 hover:bg-genda-400'}`}
+            className={`grid h-12 w-12 shrink-0 place-items-center rounded-full transition active:scale-95 ${voice.listening ? 'bg-genda-500 text-white' : 'bg-hara-600 text-white hover:bg-hara-700'}`}
           >
             {voice.listening ? (
               <span className="wave" aria-hidden><span /><span /><span /><span /><span /></span>
@@ -69,7 +69,7 @@ export default function Composer({ t, voice, onMic, onSend, busy, notice, onDism
           </button>
 
           {voice.listening ? (
-            <p className="min-w-0 flex-1 truncate px-2 text-lg text-paper-50" aria-live="polite">
+            <p className="min-w-0 flex-1 truncate px-2 text-lg text-mitti-700" aria-live="polite">
               {voice.interim || t.micListening}
             </p>
           ) : (
@@ -83,10 +83,10 @@ export default function Composer({ t, voice, onMic, onSend, busy, notice, onDism
                 placeholder={t.typePlaceholder}
                 autoComplete="off"
                 maxLength={500}
-                className="h-12 w-full bg-transparent px-2 text-lg text-paper-50 outline-none placeholder:text-hara-100/60"
+                className="h-12 w-full bg-transparent px-2 text-lg text-mitti-700 outline-none placeholder:text-mitti-500"
               />
               {autoSending && (
-                <span className="absolute -top-7 right-0 rounded-full bg-genda-500 px-2.5 py-0.5 text-xs font-bold text-hara-900">{t.sendingSoon}</span>
+                <span className="absolute -top-7 right-0 rounded-full bg-genda-500 px-2.5 py-0.5 text-xs font-bold text-white">{t.sendingSoon}</span>
               )}
             </div>
           )}
@@ -97,7 +97,7 @@ export default function Composer({ t, voice, onMic, onSend, busy, notice, onDism
               onClick={onHandsFree}
               aria-pressed={handsFree}
               title={handsFree ? t.handsFree : t.handsFreeOff}
-              className={`hidden h-10 shrink-0 rounded-full px-3 text-sm font-semibold sm:block ${handsFree ? 'bg-hara-600 text-paper-50' : 'text-hara-100/70 hover:text-paper-50'}`}
+              className={`hidden h-10 shrink-0 rounded-full px-3 text-sm font-semibold sm:block ${handsFree ? 'bg-hara-100 text-hara-800' : 'text-mitti-500 hover:text-mitti-700'}`}
             >
               🔁<span className="sr-only">{handsFree ? t.handsFree : t.handsFreeOff}</span>
             </button>
@@ -105,7 +105,7 @@ export default function Composer({ t, voice, onMic, onSend, busy, notice, onDism
           <button
             type="submit"
             disabled={busy || !text.trim() || voice.listening}
-            className="h-12 shrink-0 rounded-full bg-paper-50 px-5 text-base font-bold text-hara-800 transition hover:bg-white disabled:opacity-30"
+            className="h-12 shrink-0 rounded-full bg-mitti-700 px-5 text-base font-semibold text-white transition hover:bg-black disabled:opacity-25"
           >
             {busy ? '…' : t.send}
           </button>
