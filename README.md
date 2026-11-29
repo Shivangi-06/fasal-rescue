@@ -15,7 +15,7 @@ Fasal Rescue then:
 2. **asks out loud** for anything missing, such as the village or farm size
 3. reads the request back and accepts **spoken corrections** (*"paanch nahi, saat mazdoor"*) without starting over
 4. matches nearby machinery and labour groups and builds a **rescue plan** with costs and arrival times
-5. books it when the farmer says *"haan, confirm kar do"*, then shows a **live tracker**
+5. books it when the farmer says *"haan, confirm kar do"*, then shows a **live tracker** with a delivery-app style map: each harvester, tractor and labour group moves along its road to the farm with an "arriving in X min" countdown (drawn in SVG, so it needs no map key and works offline)
 6. handles a **provider cancellation**: it finds a backup provider and asks the farmer to approve it by voice
 
 > ⚠️ All providers, prices, weather and bookings are **simulated** for this prototype, and the app labels them clearly. No real booking is made.

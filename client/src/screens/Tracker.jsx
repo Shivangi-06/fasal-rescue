@@ -1,6 +1,7 @@
 import { ProviderCard } from './RescuePlan.jsx';
 import { inr } from '../labels.js';
 import AskAnything from '../components/AskAnything.jsx';
+import LiveMap from '../components/LiveMap.jsx';
 
 const STEPS = ['requested', 'accepted', 'en_route', 'arrived'];
 
@@ -47,6 +48,7 @@ export default function Tracker({ session, meta, t, lang, send, busy, onCancelDe
           <p className="text-sm font-semibold text-hara-800">{inr(total)}</p>
         </div>
       </div>
+      <LiveMap items={b.items} lang={lang} />
       <p className="text-xs text-mitti-700/80">⏩ {t.timeNote}</p>
 
       {pending && (
