@@ -64,7 +64,7 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, send, 
       {/* hero: one sentence, one button */}
       <section className="flex flex-col items-center pt-6 text-center sm:pt-10">
         <h2 className="font-display max-w-3xl text-[2.4rem] leading-[1.1] text-mitti-700 sm:text-6xl">{t.tagline}</h2>
-        {lang !== 'en' && <p className="mt-2 text-lg text-mitti-500">One Voice Can Save a Harvest</p>}
+        <p className="mt-2 text-lg text-mitti-500">{lang === 'en' ? 'Kheti ki har zaroorat, bas ek awaaz par' : 'Every farm need, one voice away'}</p>
 
         <div className={`relative my-8 grid h-64 w-64 place-items-center sm:h-72 sm:w-72 ${voice.listening ? 'listening' : ''}`}>
           <Crops kind="wheat" className="absolute -left-10 bottom-0 h-24 w-20 sm:-left-20 sm:h-32 sm:w-24" />

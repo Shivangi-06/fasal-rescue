@@ -1,4 +1,6 @@
-# 🌾 Fasal Rescue — One Voice Can Save a Harvest
+# 🌾 Fasal Rescue — Every farm need, one voice away
+
+**खेती की हर ज़रूरत, बस एक आवाज़ पर.** One app, one voice: book harvesters, tractors, labour and transport; check weather, mandi prices and government schemes; and get expert help, all by speaking in your own language.
 
 > *Imagine losing four months of hard work in just one night because nobody was available to help you harvest your crops. That's the problem Fasal Rescue solves.*
 
