@@ -22,6 +22,7 @@ function startsRescue(ext, topic) {
   return !!(ext.emergency || (ext.crop && ext.deadline));
 }
 
+const logAiError = (what, err) => console.warn(`[ai] ${what} failed: ${err?.name === 'AbortError' ? 'timed out' : err?.message}`);
 const recent = (session) => session.transcript.slice(-6).map((m) => ({ role: m.role, text: m.text }));
 
 function say(session, text) {
@@ -66,7 +67,8 @@ export async function respond(session, text, db, svc = {}) {
         try {
           answer = await askAI(clean, { lang, history: recent(session), cfg: svc.ai, fetchImpl: svc.fetch });
           kind = 'ai';
-        } catch {
+        } catch (err) {
+          logAiError('question', err);
           answer = offline;
         }
       }
@@ -78,7 +80,8 @@ export async function respond(session, text, db, svc = {}) {
       try {
         answer = await askAI(clean, { lang, history: recent(session), cfg: svc.ai, fetchImpl: svc.fetch });
         kind = 'ai';
-      } catch {
+      } catch (err) {
+        logAiError('question', err);
         answer = aiErrorAnswer(lang);
       }
     } else {
@@ -113,7 +116,8 @@ export async function respondPhoto(session, { image, text = '', thumb = null }, 
     try {
       answer = await askAI(question || DEFAULT_PHOTO_QUESTION, { lang, cfg: svc.ai, fetchImpl: svc.fetch, image });
       kind = 'photo_ai';
-    } catch {
+    } catch (err) {
+      logAiError('photo', err);
       answer = photoErrorAnswer(lang);
       kind = 'photo_error';
     }

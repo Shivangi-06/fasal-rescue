@@ -54,7 +54,15 @@ async function post(fetchImpl, url, headers, body) {
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
   try {
     const res = await fetchImpl(url, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body), signal: ctrl.signal });
-    if (!res.ok) throw new Error(`AI HTTP ${res.status}`);
+    if (!res.ok) {
+      // keep the provider's reason (e.g. wrong model name, key not allowed) for the server log
+      let reason = '';
+      try {
+        const body = await res.json();
+        reason = body?.error?.message || body?.error?.type || '';
+      } catch { /* not JSON */ }
+      throw new Error(`AI HTTP ${res.status}${reason ? `: ${String(reason).slice(0, 300)}` : ''}`);
+    }
     return await res.json();
   } finally {
     clearTimeout(timer);
