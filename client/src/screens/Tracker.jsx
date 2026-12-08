@@ -5,6 +5,13 @@ import LiveMap from '../components/LiveMap.jsx';
 
 const STEPS = ['requested', 'accepted', 'en_route', 'arrived'];
 
+// a real provider on the partner app (live mode)
+const LIVE = {
+  en: ['Live partner', 'Waiting for their answer…'], hi: ['लाइव साथी', 'उनके जवाब का इंतज़ार…'], mr: ['लाइव्ह साथी', 'त्यांच्या उत्तराची वाट…'],
+  bn: ['লাইভ সাথী', 'ওঁর উত্তরের অপেক্ষা…'], ta: ['நேரலை கூட்டாளர்', 'அவரது பதிலுக்காகக் காத்திருக்கிறோம்…'], te: ['లైవ్ భాగస్వామి', 'వారి సమాధానం కోసం ఎదురుచూస్తున్నాం…'],
+  kn: ['ಲೈವ್ ಪಾಲುದಾರ', 'ಅವರ ಉತ್ತರಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದ್ದೇವೆ…'], gu: ['લાઇવ સાથી', 'તેમના જવાબની રાહ…'], pa: ['ਲਾਈਵ ਸਾਥੀ', 'ਉਨ੍ਹਾਂ ਦੇ ਜਵਾਬ ਦੀ ਉਡੀਕ…'], or: ['ଲାଇଭ୍ ସାଥୀ', 'ତାଙ୍କ ଉତ୍ତରକୁ ଅପେକ୍ଷା…'],
+};
+
 function Progress({ item, t }) {
   if (['cancelled', 'dropped'].includes(item.status)) {
     return <span className="rounded-full bg-kumkum-100 px-3 py-1 font-bold text-kumkum-600">✕ {t.statuses[item.status]}</span>;
@@ -40,7 +47,7 @@ export default function Tracker({ session, meta, t, lang, send, busy, onCancelDe
       <div className="flex flex-wrap items-end gap-3">
         <div>
           <h2 className="font-display text-3xl font-bold text-hara-800">{t.tracker}</h2>
-          <p className="text-mitti-700">{t.bookingNo} <span className="font-bold">{b.id}</span> <span className="ml-1 rounded bg-genda-100 px-1.5 text-xs font-bold text-mitti-700">DEMO</span></p>
+          <p className="text-mitti-700">{t.bookingNo} <span className="font-bold">{b.id}</span> {b.items.some((i) => i.live) ? <span className="ml-1 rounded bg-kumkum-600 px-1.5 text-xs font-bold text-white">LIVE</span> : <span className="ml-1 rounded bg-genda-100 px-1.5 text-xs font-bold text-mitti-700">DEMO</span>}</p>
         </div>
         <div className="ml-auto text-right">
           <p className="font-display text-3xl font-bold text-hara-700">{arrived}/{active.length}</p>
@@ -66,6 +73,8 @@ export default function Tracker({ session, meta, t, lang, send, busy, onCancelDe
         {b.items.map((i, idx) => (
           <ProviderCard key={`${i.providerId}-${idx}`} item={i} meta={meta} t={t} lang={lang} tone={['cancelled', 'dropped'].includes(i.status) ? 'muted' : i.isBackup ? 'backup' : 'default'}>
             {i.isBackup && <span className="rounded-full bg-genda-500 px-3 py-1 text-xs font-bold text-hara-900">{t.backup}</span>}
+            {i.live && <span className="flex items-center gap-1.5 rounded-full bg-kumkum-600 px-3 py-1 text-xs font-bold text-white"><span className="h-2 w-2 rounded-full bg-white" />{(LIVE[lang] || LIVE.en)[0]}</span>}
+            {i.live && !i.acceptedAt && !['cancelled', 'dropped'].includes(i.status) && <p className="w-full animate-pulse text-sm font-semibold text-kumkum-600">{(LIVE[lang] || LIVE.en)[1]}</p>}
             <Progress item={i} t={t} />
           </ProviderCard>
         ))}

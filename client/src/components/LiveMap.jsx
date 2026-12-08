@@ -37,6 +37,7 @@ function hash(s) {
 export function liveState(item, now = Date.now()) {
   if (['cancelled', 'dropped'].includes(item.status)) return { status: item.status, p: 0 };
   if (item.status === 'arrived') return { status: 'arrived', p: 1 };
+  if (item.live && !item.acceptedAt) return { status: 'requested', p: 0 }; // a real provider is deciding
   const s = (now - item.startedAt) / 1000;
   const travel = Math.max(1, Math.min(item.etaMinutes * SEC_PER_MIN, MAX_TRAVEL));
   if (s < 3) return { status: 'requested', p: 0 };

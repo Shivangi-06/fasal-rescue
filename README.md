@@ -40,7 +40,7 @@ cd ../server && npm install && npm start     # http://localhost:3000
 ```bash
 cd server && npm install && npm test
 ```
-52 automated tests cover:
+56 automated tests cover:
 - a full emergency request in each of the 10 languages
 - automatic language detection, including Hindi vs Marathi
 - spoken corrections and negations in regional languages
@@ -53,6 +53,20 @@ cd server && npm install && npm test
 - the HTTP API
 
 ---
+
+
+## Live two-sided mode (partner app)
+
+Providers are no longer only simulated. Open **`/provider`** on a second phone (for example `http://<your-laptop-ip>:3000/provider?id=P01`, or your live link) and pick who you are: a harvester owner, tractor owner or labour-group leader from the pilot villages. While the partner app is open, that provider is **online**:
+
+1. A farmer books by voice. Matching prefers providers who are online, among those who can finish before the deadline.
+2. The job arrives on the provider's phone with a buzz and is **read aloud in Hindi** ("नया काम! कांके में 2 एकड़ धान, हार्वेस्टर चाहिए…").
+3. The provider answers **by voice** ("हां, आ रहा हूं" / "नहीं") or with a big button.
+4. Accept: the farmer's phone says "Ramesh Mahto ने आपका काम स्वीकार कर लिया है" and the live map starts moving. Decline: the farmer is offered a backup and approves it by voice.
+
+Providers who are not online keep the simulated timeline, so the app still demos on one screen. Phone browsers only allow the microphone on `https://` pages or `localhost`; on a plain `http://` LAN address the partner uses the buttons instead.
+
+API: `GET /api/provider/roster`, `GET /api/provider/:id/jobs` (polled; marks the provider online), `POST /api/provider/:id/jobs/:jobId` with `{ "text": "haan, aa raha hoon" }` or `{ "action": "accept" | "decline" }`.
 
 ## 🎨 Design
 

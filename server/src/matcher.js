@@ -43,7 +43,7 @@ function workHours(p, acres) {
 }
 
 /** Score candidates of one type; best first. */
-export function rankProviders({ providers, villages, type, village, acres, deadlineHours, exclude = [] }) {
+export function rankProviders({ providers, villages, type, village, acres, deadlineHours, exclude = [], isOnline = null }) {
   return providers
     .filter((p) => p.type === type && p.availableInHours != null && !exclude.includes(p.id))
     .map((p) => {
@@ -52,9 +52,10 @@ export function rankProviders({ providers, villages, type, village, acres, deadl
       const etaHours = Math.round((p.availableInHours + travelH) * 100) / 100;
       const wh = type === 'labour' ? 0 : workHours(p, acres);
       const finishHours = etaHours + wh;
-      return { provider: p, distanceKm, etaHours, workHours: wh, finishHours, meetsDeadline: finishHours <= deadlineHours };
+      return { provider: p, distanceKm, etaHours, workHours: wh, finishHours, meetsDeadline: finishHours <= deadlineHours, online: Boolean(isOnline?.(p.id)) };
     })
-    .sort((a, b) => Number(b.meetsDeadline) - Number(a.meetsDeadline) || a.etaHours - b.etaHours || a.provider.rate - b.provider.rate);
+    // providers with the partner app open come first among those who can finish in time
+    .sort((a, b) => Number(b.meetsDeadline) - Number(a.meetsDeadline) || Number(b.online) - Number(a.online) || a.etaHours - b.etaHours || a.provider.rate - b.provider.rate);
 }
 
 function toItem(c, villages, extra = {}) {
@@ -111,7 +112,7 @@ export function matchLabour(ctx, needed, hasMachine, exclude = []) {
 /** Matching context (provider network + farm details) for a request. */
 export function contextFor(request, db) {
   const net = networkFor(request, db);
-  return { providers: net.providers, villages: net.villages, village: net.village, acres: request.farmSize?.acres ?? 1, deadlineHours: request.deadline?.hours ?? 24, pilot: net.pilot };
+  return { providers: net.providers, villages: net.villages, village: net.village, acres: request.farmSize?.acres ?? 1, deadlineHours: request.deadline?.hours ?? 24, pilot: net.pilot, isOnline: db.isOnline || null };
 }
 
 export function buildPlan(request, db, { exclude = [] } = {}) {

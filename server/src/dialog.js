@@ -94,6 +94,7 @@ export function createBooking(plan, now = Date.now()) {
 /** Item status for the tracker, derived from (accelerated) elapsed time. */
 export function itemStatus(item, now = Date.now()) {
   if (['cancelled', 'dropped'].includes(item.status)) return item.status;
+  if (item.live && !item.acceptedAt) return 'requested'; // waiting for a real provider to answer
   const s = (now - item.startedAt) / 1000;
   const travel = Math.min(item.etaMinutes * DEMO_SECONDS_PER_MINUTE, MAX_DEMO_TRAVEL_SECONDS);
   if (s < 3) return 'requested';

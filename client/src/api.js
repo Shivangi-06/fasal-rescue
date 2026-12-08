@@ -21,6 +21,12 @@ async function call(path, { method = 'GET', body } = {}) {
   return data;
 }
 
+export const partner = {
+  roster: () => call('/api/provider/roster'),
+  jobs: (pid) => call(`/api/provider/${pid}/jobs`),
+  answer: (pid, jobId, body) => call(`/api/provider/${pid}/jobs/${jobId}`, { method: 'POST', body }),
+};
+
 export const api = {
   meta: () => call('/api/meta'),
   providers: () => call('/api/providers'),

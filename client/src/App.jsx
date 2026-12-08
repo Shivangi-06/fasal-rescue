@@ -89,10 +89,19 @@ export default function App() {
   }, []);
 
   // ---- live tracker refresh
+  const seenRef = useRef({ id: null, n: 0 }); // how much of this session's transcript the farmer has heard
+  if (session && seenRef.current.id !== session.id) seenRef.current = { id: session.id, n: session.transcript.length };
+  else if (session) seenRef.current.n = Math.max(seenRef.current.n, session.transcript.length);
   const stage = session?.stage;
   useEffect(() => {
     if (!session || !['booked', 'backup_pending'].includes(stage)) return;
-    const id = setInterval(() => api.getSession(session.id).then(setSession).catch(() => {}), 1500);
+    const id = setInterval(() => api.getSession(session.id).then((next) => {
+      // a live partner answered: speak the news the farmer has not heard yet
+      const fresh = next.transcript.slice(seenRef.current.n).filter((m) => m.role === 'assistant' && m.live);
+      seenRef.current = { id: next.id, n: next.transcript.length };
+      setSession(next);
+      if (fresh.length) say(fresh[fresh.length - 1].text, next.lang, next.stage);
+    }).catch(() => {}), 1500);
     return () => clearInterval(id);
   }, [session?.id, stage]); // eslint-disable-line react-hooks/exhaustive-deps
 

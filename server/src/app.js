@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createSession, bookingView, simulateCancellation, setLocation } from './dialog.js';
 import { SessionStore } from './store.js';
+import { LiveHub } from './live.js';
 import { CROP_IDS, THREAT_IDS, MACHINE_IDS, UNIT_FACTORS } from './nlu.js';
 import { LANG_CODES, PACKS, isLang, languageList } from './lang/index.js';
 import { networkFor } from './network.js';
@@ -33,6 +34,7 @@ export function createApp({ storeFile = null, staticDir = null, svc = null } = {
   // services for the help desk: live weather (Open-Meteo, no key) and optional AI (key from .env)
   const services = svc ?? { fetch: process.env.OFFLINE === '1' ? null : globalThis.fetch, ai: aiConfig() };
   const store = new SessionStore(storeFile);
+  const live = new LiveHub(store, db); // real providers on their own phones
   const app = express();
   app.disable('x-powered-by');
   const smallJson = express.json({ limit: '20kb' });
@@ -102,6 +104,7 @@ export function createApp({ storeFile = null, staticDir = null, svc = null } = {
       if (typeof text !== 'string') return res.status(400).json({ error: 'text_required' });
       if (text.length > 1000) return res.status(413).json({ error: 'text_too_long' });
       const { reply, kind } = await respond(s, text, db, services);
+      live.sync(s);
       store.save(s);
       res.json({ reply, kind: kind ?? 'rescue', session: view(s) });
     } catch (err) {
@@ -154,11 +157,44 @@ export function createApp({ storeFile = null, staticDir = null, svc = null } = {
     try {
       const idx = Number.isInteger(req.body?.itemIndex) ? req.body.itemIndex : null;
       const reply = simulateCancellation(s, db, idx);
+      live.sync(s);
       store.save(s);
       res.json({ reply, session: view(s) });
     } catch (err) {
       res.status(409).json({ error: err.message });
     }
+  });
+
+  // ---- partner app: harvester owners and labour-group leaders on their own phones
+  const providerId = (req, res) => {
+    const p = db.providers.find((x) => x.id === req.params.pid);
+    if (!p) res.status(404).json({ error: 'provider_not_found' });
+    return p?.id;
+  };
+
+  app.get('/api/provider/roster', (_req, res) => res.json({ providers: live.roster() }));
+
+  // polled every ~1.5 s by the partner app; also marks the provider online
+  app.get('/api/provider/:pid/jobs', (req, res) => {
+    const pid = providerId(req, res);
+    if (!pid) return;
+    live.heartbeat(pid);
+    res.json({ providerId: pid, online: true, jobs: live.jobsFor(pid) });
+  });
+
+  // the provider's answer: { action: "accept" | "decline" } or { text: "haan, aa raha hoon" }
+  app.post('/api/provider/:pid/jobs/:jobId', (req, res) => {
+    const pid = providerId(req, res);
+    if (!pid) return;
+    live.heartbeat(pid);
+    const text = typeof req.body?.text === 'string' ? req.body.text.slice(0, 300) : undefined;
+    const { result, session } = live.answer(pid, req.params.jobId, { action: req.body?.action, text });
+    if (result === 'not_found') return res.status(404).json({ error: 'job_not_found' });
+    if (session) {
+      live.sync(session); // a decline may have offered a backup to another live provider
+      store.save(session);
+    }
+    res.json({ result, jobs: live.jobsFor(pid) });
   });
 
   if (staticDir && fs.existsSync(staticDir)) {
