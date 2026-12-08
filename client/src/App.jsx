@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './api.js';
 import { getUI } from './i18n.js';
-import { useSpeechRecognition, speak, stopSpeaking, errorText } from './voice.js';
+import { useVoiceInput, speak, stopSpeaking, errorText } from './voice.js';
 import Header from './components/Header.jsx';
 import Composer from './components/Composer.jsx';
 import { preparePhoto } from './photo.js';
@@ -20,6 +20,12 @@ const SCREEN_FOR_STAGE = { start: 'home', collecting: 'assess', review: 'assess'
 const LISTEN_STAGES = ['collecting', 'review', 'plan', 'backup_pending'];
 
 function readStoredSession() {
+  // the Kisan Mitra desk opens a farmer's rescue with /?session=<id>
+  const fromLink = new URLSearchParams(window.location.search).get('session');
+  if (fromLink) {
+    window.history.replaceState(null, '', window.location.pathname);
+    return fromLink;
+  }
   try { return localStorage.getItem(SESSION_KEY); } catch { return null; }
 }
 function storeSession(id) {
@@ -36,6 +42,7 @@ export default function App() {
   const [muted, setMuted] = useState(false);
   const [matching, setMatching] = useState(false);
   const [handsFree, setHandsFree] = useState(false);
+  const [wisprOff, setWisprOff] = useState(false); // Wispr Flow failed: use the device mic
   const [toast, setToast] = useState(null);
   const mutedRef = useRef(muted);
   mutedRef.current = muted;
@@ -174,14 +181,21 @@ export default function App() {
 
   const onVoiceError = useCallback((code) => {
     setHandsFree(false);
+    if (code === 'wispr_failed' || code === 'wispr_not_configured' || code === 'unsupported') {
+      if (meta?.wispr?.enabled && !wisprOff) {
+        setWisprOff(true);
+        if (code !== 'unsupported') return setNotice({ kind: 'warn', text: errorText(code, lang), retry: true });
+      }
+    }
     setNotice({ kind: 'warn', text: errorText(code, lang), retry: code === 'no-speech' || code === 'default' });
-  }, [lang]);
+  }, [lang, meta, wisprOff]);
 
-  const voice = useSpeechRecognition({ speechLang: speechCode, onFinal: send, onError: onVoiceError });
+  const voice = useVoiceInput({ wispr: !!meta?.wispr?.enabled && !wisprOff, lang, speechLang: speechCode, app: 'farmer', onFinal: send, onError: onVoiceError });
   voiceRef.current = voice;
 
   const toggleMic = useCallback(() => {
     setNotice(null);
+    if (voice.busy) return; // Wispr Flow is still writing
     if (voice.listening) {
       voice.stop();
       setHandsFree(false);

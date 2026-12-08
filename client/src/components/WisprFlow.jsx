@@ -137,6 +137,11 @@ const W = {
   },
 };
 
+const MITRA = {
+  en: ['Kisan Mitra desk', "Helping many farmers? Say all their needs in one go, and get one booking per farmer."],
+  hi: ['किसान मित्र डेस्क', 'कई किसानों की मदद करते हैं? सबकी ज़रूरत एक साथ बोलिए, हर किसान की अलग बुकिंग पाइए।'],
+};
+
 export default function WisprFlow({ lang }) {
   const w = W[lang] || W.en;
   const [ready, setReady] = useState(false);
@@ -177,6 +182,14 @@ export default function WisprFlow({ lang }) {
       <p className="mt-5 text-[14px] text-paper-200" aria-live="polite">
         {ready ? <span className="font-semibold text-genda-500">✓ {w.ready}</span> : w.keys}
       </p>
+      <a href="/mitra" className="mt-4 flex items-center gap-3 rounded-[22px] bg-white/10 p-4 transition hover:bg-white/15">
+        <span className="text-2xl" aria-hidden>🧑‍🌾</span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[17px] font-semibold">{MITRA[lang]?.[0] || MITRA.en[0]}</span>
+          <span className="block text-[14px] text-paper-200">{MITRA[lang]?.[1] || MITRA.en[1]}</span>
+        </span>
+        <span aria-hidden>→</span>
+      </a>
     </section>
   );
 }

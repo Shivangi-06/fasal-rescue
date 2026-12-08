@@ -40,7 +40,7 @@ cd ../server && npm install && npm start     # http://localhost:3000
 ```bash
 cd server && npm install && npm test
 ```
-56 automated tests cover:
+61 automated tests cover:
 - a full emergency request in each of the 10 languages
 - automatic language detection, including Hindi vs Marathi
 - spoken corrections and negations in regional languages
@@ -50,6 +50,8 @@ cd server && npm install && npm test
 - the full booking journey, with cancellation and backup
 - help-desk topics in every language, with weather and AI tested against a simulated network (including AI failure)
 - the crop guide, symptom guidance and photo check (offline, and with Gemini and Claude against a simulated network)
+- the built-in Wispr Flow mic against a simulated Wispr Flow API (key, audio format, Hinglish, errors)
+- the Kisan Mitra desk: splitting one dictation into farmers, shared details, follow-up answers and booking
 - the HTTP API
 
 ---
@@ -129,12 +131,34 @@ Scheme facts were checked against official sources in Nov 2026; amounts and limi
 - **Mixed speech works:** keywords from all languages are merged, so "harvester", "tractor" and numbers are understood in any script.
 - Each language is one file in `server/src/lang/`. Adding a language means adding one file.
 
+## Built-in Wispr Flow mic
+
+The app's mic can run on **Wispr Flow's speech-to-text**, not just the browser's. Tap the mic, speak, pause: the app records 16 kHz mono WAV (the format the [Wispr Flow API](https://api-docs.wisprflow.ai) asks for), stops by itself after a short silence, and sends it to our server, which calls Wispr Flow with the API key. The key **never reaches the phone**. Each call tells Wispr the speaker may mix Hindi and English (Hinglish), and passes the pilot village and provider names as a dictionary so names like *Ormanjhi* come out right.
+
+- Turn it on: put `WISPR_API_KEY=...` in `.env` (see `.env.example`) and restart. The mic then shows a purple dot and **"आवाज़: Wispr Flow"**, and says "Wispr Flow लिख रहा है…" while the text comes back.
+- Wispr Flow API access is given by the Wispr team on request (enterprise@wisprflow.ai). Without a key, or if a call fails, the app switches to the browser's own speech recognition and says so. Nothing breaks.
+- The Wispr Flow **app** (Ctrl + Win on Windows, fn on Mac) still works too: it types into any text box here, and the speaking bar sends a dictated phrase by itself.
+- Microphones need `https://` or `localhost`.
+
+API: `POST /api/voice/transcribe` with `{ "audio": "<base64 16 kHz WAV>", "lang": "hi" }` returns `{ "text", "language", "engine": "wispr-flow" }`.
+
+## Kisan Mitra desk (`/mitra`)
+
+For the village helper (Kisan Mitra, FPO coordinator, volunteer) who takes calls from many farmers on a rain night. They press the Wispr Flow mic once and say everyone's needs:
+
+> "Sab kisan Kanke ke hain, kal subah baarish hai. Ramesh ji, teen acre dhaan, harvester chahiye. Sunita devi, do acre gehun, chaar mazdoor. Mohan ji Ormanjhi se, makka, harvester aur do mazdoor."
+
+Fasal Rescue splits it into **one rescue per farmer** (names with ji / devi / bhai, "agla kisan", numbered lists, or a new crop and field size), applies details said once for everyone (village, deadline, weather), and shows a card per farmer. A missing detail is asked on that farmer's card and answered by voice or typing. After reading each plan to the farmer, the helper confirms all bookings at once; the cards then show providers accepting and on the way, and each card opens the farmer's own screen. It is linked from the Wispr Flow section on the home screen.
+
+API: `POST /api/mitra/bookings` `{ text, lang }`, `POST /api/mitra/cards` `{ ids }`, `POST /api/mitra/confirm` `{ ids }`.
+
 ## 🎙️ Voice capabilities
 
 | Capability | How it works | Needs a key? |
 |---|---|---|
 | Voice input | Browser Speech Recognition (`hi-IN` / `en-IN`), best in Chrome or Edge | No |
-| Wispr Flow | Wispr Flow dictates into any focused text box, so the composer box at the bottom is the Wispr Flow entry point. A dictated phrase is **sent automatically** after a short pause. | No |
+| Built-in Wispr Flow mic | The mic records and transcribes with the Wispr Flow API (Hinglish-aware, village names as dictionary); falls back to the browser if unavailable | `WISPR_API_KEY` |
+| Wispr Flow app | Wispr Flow dictates into any focused text box, so the composer box at the bottom is the Wispr Flow entry point. A dictated phrase is **sent automatically** after a short pause. | No |
 | Hands-free mode | After the first mic tap, the mic re-opens by itself after each spoken reply | No |
 | Spoken replies | Browser Text-to-Speech in the farmer's language. **Microsoft Edge** includes natural voices for all 10 languages; Chrome on Windows mainly has Hindi and English. If a language has no voice on the device, replies are shown as text (we never read Tamil with an English voice). | No |
 | Tap-to-answer | Every follow-up question shows big answer chips in the farmer's language, plus "Use my location" | No |

@@ -57,6 +57,11 @@ export default function Composer({ t, voice, onMic, onSend, busy, notice, onDism
             <button type="button" onClick={onClearPhoto} className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-mitti-500 hover:bg-paper-100" aria-label={t.removePhoto}>✕</button>
           </div>
         )}
+        {voice.engine === 'wispr' && (
+          <p className="mb-1.5 ml-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-semibold text-mitti-600 shadow-sm ring-1 ring-paper-200">
+            <span className="h-2 w-2 rounded-full bg-lilac-600" aria-hidden />{t.wisprBadge}
+          </p>
+        )}
         <form
           onSubmit={(e) => { e.preventDefault(); doSend(text); }}
           className={`flex items-center gap-2 rounded-full bg-white p-2 shadow-xl shadow-mitti-700/10 ring-1 transition ${voice.listening ? 'ring-genda-500' : 'ring-paper-200'}`}
@@ -64,20 +69,26 @@ export default function Composer({ t, voice, onMic, onSend, busy, notice, onDism
           <button
             type="button"
             onClick={onMic}
+            disabled={voice.busy}
             aria-label={t.micCta}
             aria-pressed={voice.listening}
-            className={`grid h-12 w-12 shrink-0 place-items-center rounded-full transition active:scale-95 ${voice.listening ? 'bg-genda-500 text-white' : 'bg-hara-600 text-white hover:bg-hara-700'}`}
+            title={voice.engine === 'wispr' ? t.wisprBadge : undefined}
+            className={`relative grid h-12 w-12 shrink-0 place-items-center rounded-full transition active:scale-95 disabled:opacity-60 ${voice.listening ? 'bg-genda-500 text-white' : 'bg-hara-600 text-white hover:bg-hara-700'}`}
           >
-            {voice.listening ? (
+            {voice.engine === 'wispr' && <WisprDot />}
+            {voice.busy ? (
+              <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden />
+            ) : voice.listening ? (
               <span className="wave" aria-hidden><span /><span /><span /><span /><span /></span>
             ) : (
               <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z" /></svg>
             )}
           </button>
 
-          {voice.listening ? (
-            <p className="min-w-0 flex-1 truncate px-2 text-lg text-mitti-700" aria-live="polite">
-              {voice.interim || t.micListening}
+          {voice.listening || voice.busy ? (
+            <p className="flex min-w-0 flex-1 items-center gap-2 truncate px-2 text-lg text-mitti-700" aria-live="polite">
+              {voice.engine === 'wispr' && voice.listening && <LevelBar level={voice.level} />}
+              <span className="truncate">{voice.busy ? t.wisprWriting : voice.interim || (voice.engine === 'wispr' ? t.wisprListening : t.micListening)}</span>
             </p>
           ) : (
             <div className="relative min-w-0 flex-1">
@@ -124,7 +135,7 @@ export default function Composer({ t, voice, onMic, onSend, busy, notice, onDism
           )}
           <button
             type="submit"
-            disabled={busy || (!text.trim() && !photo) || voice.listening}
+            disabled={busy || (!text.trim() && !photo) || voice.listening || voice.busy}
             className="h-12 shrink-0 rounded-full bg-mitti-700 px-5 text-base font-semibold text-white transition hover:bg-black disabled:opacity-25"
           >
             {busy ? '…' : photo && !text.trim() ? t.sendPhoto : t.send}
@@ -132,5 +143,21 @@ export default function Composer({ t, voice, onMic, onSend, busy, notice, onDism
         </form>
       </div>
     </div>
+  );
+}
+
+/** Small mark on the mic: this mic is Wispr Flow. */
+function WisprDot() {
+  return <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full bg-lilac-600 ring-2 ring-white" aria-hidden />;
+}
+
+/** Live loudness of the speaker's voice while Wispr Flow records. */
+export function LevelBar({ level = 0, className = '' }) {
+  return (
+    <span className={`inline-flex h-5 shrink-0 items-end gap-[3px] ${className}`} aria-hidden>
+      {[0.55, 0.85, 1, 0.75, 0.5].map((k, i) => (
+        <span key={i} className="w-[3px] rounded-full bg-genda-500 transition-[height] duration-75" style={{ height: `${Math.max(18, Math.min(100, level * k * 160))}%` }} />
+      ))}
+    </span>
   );
 }

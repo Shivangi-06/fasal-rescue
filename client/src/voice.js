@@ -2,6 +2,7 @@
 // Wispr Flow works system-wide: it types dictated text into whichever text box is
 // focused, so the composer's text box is the Wispr Flow entry point — no API key needed.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useWisprMic } from './wispr.js';
 
 const Recognition = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
 
@@ -12,6 +13,8 @@ const ERRORS = {
   network: { hi: 'आवाज़ पहचान के लिए इंटरनेट चाहिए। नीचे टाइप करें या Wispr Flow इस्तेमाल करें।', en: 'Speech recognition needs internet. Type below or use Wispr Flow.' },
   'language-not-supported': { hi: 'यह ब्राउज़र इस भाषा में आवाज़ नहीं पहचानता। Microsoft Edge आज़माएं, या नीचे Wispr Flow से बोलकर लिखें।', en: "This browser can't recognise speech in this language. Try Microsoft Edge, or dictate below with Wispr Flow." },
   unsupported: { hi: 'यह ब्राउज़र आवाज़ पहचान नहीं करता। Chrome या Edge इस्तेमाल करें, या नीचे Wispr Flow से बोलकर लिखें।', en: 'This browser has no speech recognition. Use Chrome or Edge, or dictate below with Wispr Flow.' },
+  wispr_failed: { hi: 'Wispr Flow से जुड़ नहीं पाए। अब फोन का अपना माइक इस्तेमाल होगा, फिर से बोलिए।', en: "Couldn't reach Wispr Flow. Switching to the device mic, please speak again." },
+  wispr_not_configured: { hi: 'Wispr Flow की API key सर्वर पर नहीं है। अब फोन का अपना माइक इस्तेमाल होगा।', en: 'The Wispr Flow API key is not set on the server. Using the device mic instead.' },
   default: { hi: 'आवाज़ पहचानने में दिक्कत हुई। फिर से कोशिश करें।', en: 'Voice recognition had a problem. Please try again.' },
 };
 export const errorText = (code, lang) => (ERRORS[code] || ERRORS.default)[lang === 'hi' || lang === 'mr' ? 'hi' : 'en'];
@@ -70,7 +73,17 @@ export function useSpeechRecognition({ speechLang, onFinal, onError }) {
 
   useEffect(() => () => recRef.current?.abort(), []);
 
-  return { supported: !!Recognition, listening, interim, start, stop };
+  return { supported: !!Recognition, listening, interim, start, stop, busy: false, level: 0, engine: 'device' };
+}
+
+/**
+ * The app's mic. With Wispr Flow switched on (server has WISPR_API_KEY) the built-in
+ * Wispr Flow mic is used; otherwise the browser's own speech recognition.
+ */
+export function useVoiceInput({ wispr, lang, speechLang, app, onFinal, onError }) {
+  const device = useSpeechRecognition({ speechLang, onFinal, onError });
+  const flow = useWisprMic({ lang, app, onFinal, onError });
+  return wispr && flow.supported ? flow : device;
 }
 
 // ---------------------------------------------------------------- text-to-speech

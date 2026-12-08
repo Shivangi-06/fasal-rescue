@@ -83,7 +83,7 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
           <button
             type="button"
             onClick={onMic}
-            disabled={busy}
+            disabled={busy || voice.busy}
             aria-label={t.micCta}
             aria-pressed={voice.listening}
             className={`relative grid h-28 w-28 place-items-center rounded-full text-white shadow-xl transition duration-300 hover:scale-105 active:scale-95 disabled:opacity-50 sm:h-32 sm:w-32 ${
@@ -106,8 +106,9 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
           </button>
         </div>
 
-        <p className="text-2xl font-semibold text-mitti-700">{voice.listening ? t.micListening : t.micCta}</p>
+        <p className="text-2xl font-semibold text-mitti-700">{voice.busy ? t.wisprWriting : voice.listening ? (voice.engine === 'wispr' ? t.wisprListening : t.micListening) : t.micCta}</p>
         <p className="mt-1 max-w-md text-mitti-500" aria-live="polite">{voice.listening && voice.interim ? `“${voice.interim}”` : t.micHint}</p>
+
         <div className="mt-8">
           <FarmerSays lang={lang} />
         </div>

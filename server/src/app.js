@@ -12,10 +12,13 @@ import { T } from './i18n.js';
 import { respond, respondPhoto } from './assistant.js';
 import { aiConfig, aiStatus } from './ai.js';
 import { topicLabels, uiStrings } from './helpdesk.js';
+import { wisprConfig, wisprStatus, transcribe, checkAudio, dictionaryFor } from './wispr.js';
+import { createMitraSessions, mitraCard, confirmMitra } from './mitra.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(here, '..', 'data');
 const MAX_PHOTO_B64 = 6_000_000; // ~4.5 MB image; the app resizes photos to well under this
+const MAX_AUDIO_B64 = 4_400_000; // ~100 s of 16 kHz mono 16-bit WAV
 
 export function loadDb() {
   return {
@@ -32,14 +35,19 @@ function view(session) {
 export function createApp({ storeFile = null, staticDir = null, svc = null } = {}) {
   const db = loadDb();
   // services for the help desk: live weather (Open-Meteo, no key) and optional AI (key from .env)
-  const services = svc ?? { fetch: process.env.OFFLINE === '1' ? null : globalThis.fetch, ai: aiConfig() };
+  const services = svc ?? { fetch: process.env.OFFLINE === '1' ? null : globalThis.fetch, ai: aiConfig(), wispr: wisprConfig() };
+  const wispr = services.wispr ?? null;
+  const dictionary = dictionaryFor(db);
   const store = new SessionStore(storeFile);
   const live = new LiveHub(store, db); // real providers on their own phones
   const app = express();
   app.disable('x-powered-by');
   const smallJson = express.json({ limit: '20kb' });
   const photoJson = express.json({ limit: '8mb' });
-  app.use((req, res, next) => (req.path.endsWith('/photo') ? next() : smallJson(req, res, next)));
+  const audioJson = express.json({ limit: '6mb' });
+  const mitraJson = express.json({ limit: '40kb' });
+  const bigBody = (p) => p.endsWith('/photo') || p === '/api/voice/transcribe' || p.startsWith('/api/mitra/');
+  app.use((req, res, next) => (bigBody(req.path) ? next() : smallJson(req, res, next)));
 
   const getSession = (req, res) => {
     const s = store.get(req.params.id);
@@ -48,7 +56,7 @@ export function createApp({ storeFile = null, staticDir = null, svc = null } = {
   };
 
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, providers: db.providers.length, villages: db.villages.length, keysRequired: false, ai: aiStatus(services.ai), weather: services.fetch ? 'open-meteo' : 'offline' });
+    res.json({ ok: true, providers: db.providers.length, villages: db.villages.length, keysRequired: false, ai: aiStatus(services.ai), wispr: wisprStatus(wispr), weather: services.fetch ? 'open-meteo' : 'offline' });
   });
 
   // labels[group][id][lang] for every supported language
@@ -68,6 +76,7 @@ export function createApp({ storeFile = null, staticDir = null, svc = null } = {
     },
     helpUi: uiStrings(),
     ai: aiStatus(services.ai),
+    wispr: wisprStatus(wispr),
     simulated: true,
   };
   app.get('/api/meta', (_req, res) => res.json(meta));
@@ -163,6 +172,49 @@ export function createApp({ storeFile = null, staticDir = null, svc = null } = {
     } catch (err) {
       res.status(409).json({ error: err.message });
     }
+  });
+
+  // ---- Wispr Flow mic: the app records 16 kHz WAV, we transcribe it with Wispr Flow
+  app.post('/api/voice/transcribe', audioJson, async (req, res) => {
+    if (!wispr || !services.fetch) return res.status(503).json({ error: 'wispr_not_configured' });
+    const bad = checkAudio(req.body?.audio, MAX_AUDIO_B64);
+    if (bad) return res.status(bad === 'audio_too_long' ? 413 : 400).json({ error: bad });
+    const lang = isLang(req.body?.lang) ? req.body.lang : 'hi';
+    try {
+      const out = await transcribe(wispr, services.fetch, { audio: req.body.audio, lang, dictionary, appName: req.body?.app === 'mitra' ? 'Fasal Rescue Kisan Mitra desk' : 'Fasal Rescue' });
+      res.json({ ...out, engine: 'wispr-flow' });
+    } catch (err) {
+      console.error('[wispr] transcription failed:', err.message);
+      res.status(502).json({ error: 'wispr_failed' });
+    }
+  });
+
+  // ---- Kisan Mitra desk: one dictation -> one rescue per farmer
+  app.post('/api/mitra/bookings', mitraJson, (req, res) => {
+    const text = req.body?.text;
+    if (typeof text !== 'string' || !text.trim()) return res.status(400).json({ error: 'text_required' });
+    if (text.length > 4000) return res.status(413).json({ error: 'text_too_long' });
+    const lang = isLang(req.body?.lang) ? req.body.lang : 'hi';
+    const { preamble, sessions } = createMitraSessions(text, lang, db);
+    for (const s of sessions) store.save(s);
+    res.status(201).json({ preamble, farmers: sessions.map(mitraCard) });
+  });
+
+  const mitraSessions = (ids) => (Array.isArray(ids) ? ids : []).slice(0, 20).map((id) => store.get(String(id))).filter((s) => s?.source === 'mitra');
+
+  app.post('/api/mitra/cards', mitraJson, (req, res) => {
+    res.json({ farmers: mitraSessions(req.body?.ids).map(mitraCard) });
+  });
+
+  // confirm on the farmers' behalf (the Kisan Mitra read the plan out to them)
+  app.post('/api/mitra/confirm', mitraJson, (req, res) => {
+    const out = mitraSessions(req.body?.ids).map((s) => {
+      confirmMitra(s, db);
+      live.sync(s);
+      store.save(s);
+      return mitraCard(s);
+    });
+    res.json({ farmers: out });
   });
 
   // ---- partner app: harvester owners and labour-group leaders on their own phones

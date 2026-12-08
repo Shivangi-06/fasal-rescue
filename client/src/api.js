@@ -39,3 +39,9 @@ export const api = {
   photo: (id, image, thumb, text) => call(`/api/sessions/${id}/photo`, { method: 'POST', body: { image, thumb, text } }),
   network: (id) => call(`/api/sessions/${id}/network`),
 };
+
+export const mitra = {
+  bookings: (text, lang) => call('/api/mitra/bookings', { method: 'POST', body: { text, lang } }),
+  cards: (ids) => call('/api/mitra/cards', { method: 'POST', body: { ids } }),
+  confirm: (ids) => call('/api/mitra/confirm', { method: 'POST', body: { ids } }),
+};

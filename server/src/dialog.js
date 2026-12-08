@@ -276,6 +276,28 @@ export function handleMessage(session, text, db, now = Date.now()) {
   }
 }
 
+/**
+ * Fill details the farmer did not say from shared context (Kisan Mitra desk:
+ * "everyone here is from Kanke, rain tomorrow"). Re-asks or reads back if anything
+ * changed. Returns the list of fields filled.
+ */
+export function seedRequest(session, db, shared = {}, now = Date.now()) {
+  if (!['start', 'collecting', 'review'].includes(session.stage)) return [];
+  const req = session.request;
+  const used = [];
+  if (!req.village && shared.village) {
+    Object.assign(req, { village: shared.village, placeName: shared.placeName ?? null, coords: shared.coords ?? null });
+    used.push('village');
+  }
+  if (!req.deadline && shared.deadline) { req.deadline = shared.deadline; used.push('deadline'); }
+  if (!req.emergency && shared.emergency) { req.emergency = shared.emergency; used.push('emergency'); }
+  if (!used.length) return used;
+  // replace the question just asked with one that knows the filled-in details
+  if (session.transcript.at(-1)?.role === 'assistant') session.transcript.pop();
+  say(session, proceedOrAsk(session, db, understoodText(req, session.lang)), now);
+  return used;
+}
+
 function prettyPlace(raw) {
   return raw.split(' ').map((w) => (/^[a-z]/.test(w) ? w[0].toUpperCase() + w.slice(1) : w)).join(' ');
 }
