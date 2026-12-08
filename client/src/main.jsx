@@ -3,10 +3,17 @@ import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import ProviderApp from './screens/ProviderApp.jsx';
 import MitraDesk from './screens/MitraDesk.jsx';
+import Story from './screens/Story.jsx';
 import './index.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    {window.location.pathname.startsWith('/provider') ? <ProviderApp /> : window.location.pathname.startsWith('/mitra') ? <MitraDesk /> : <App />}
+    {(() => {
+      const path = window.location.pathname;
+      if (path.startsWith('/provider')) return <ProviderApp />;
+      if (path.startsWith('/mitra')) return <MitraDesk />;
+      if (path.startsWith('/story')) return <Story />;
+      return <App />;
+    })()}
   </StrictMode>,
 );

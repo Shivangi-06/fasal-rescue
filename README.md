@@ -131,6 +131,17 @@ Scheme facts were checked against official sources in Nov 2026; amounts and limi
 - **Mixed speech works:** keywords from all languages are merged, so "harvester", "tractor" and numbers are understood in any script.
 - Each language is one file in `server/src/lang/`. Adding a language means adding one file.
 
+## Story page (`/story`)
+
+A scrolling showcase for judges and anyone the link is shared with, kept separate so the farmer app stays calm:
+- a live countdown to dawn rain and the headline "बारिश कल सुबह है। फसल आज रात बचानी है।"
+- "paddy" in all ten languages on a moving band
+- a voice-to-booking demo (Hindi, Hinglish, Tamil): words arrive as spoken, filler words are struck out and fold away, and each detail lights up as a chip until the rescue is booked
+- **a race against the rain**: a pinned scene driven by scrolling, where the harvester cuts the field row by row while the rain front closes in
+- sourced numbers that count up, a Wispr Flow before/after slider, and doors into the farmer app, partner app and Kisan Mitra desk
+
+It respects "reduce motion" settings (everything is shown still).
+
 ## Built-in Wispr Flow mic
 
 The app's mic can run on **Wispr Flow's speech-to-text**, not just the browser's. Tap the mic, speak, pause: the app records 16 kHz mono WAV (the format the [Wispr Flow API](https://api-docs.wisprflow.ai) asks for), stops by itself after a short silence, and sends it to our server, which calls Wispr Flow with the API key. The key **never reaches the phone**. Each call tells Wispr the speaker may mix Hindi and English (Hinglish), and passes the pilot village and provider names as a dictionary so names like *Ormanjhi* come out right.

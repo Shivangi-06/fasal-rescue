@@ -33,7 +33,7 @@
 }
 
 html, body, #root { min-height: 100%; }
-html, body { overflow-x: hidden; }
+html, body { overflow-x: clip; }
 body {
   @apply bg-paper-100 text-mitti-700 antialiased;
   font-size: 17px;
@@ -122,4 +122,29 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .tile-in { opacity: 1; }
+}
+
+/* ---------- /story showcase ---------- */
+.story-line { opacity: 0; animation: story-line .9s cubic-bezier(.2,.7,.2,1) forwards; }
+@keyframes story-line { from { opacity: 0; transform: translateY(28px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.story-marquee { animation: story-marquee 38s linear infinite; }
+@keyframes story-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.story-word { animation: story-word .35s ease-out both; }
+@keyframes story-word { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+/* filler words appear, get struck through, then fold away (what Wispr Flow cleans) */
+.story-filler { animation: story-word .35s ease-out both, story-filler 1.4s .45s ease-in forwards; text-decoration: line-through; text-decoration-color: transparent; white-space: nowrap; overflow: hidden; vertical-align: bottom; }
+@keyframes story-filler { 0% { text-decoration-color: #d9a441; } 55% { opacity: .5; max-width: 8em; text-decoration-color: #d9a441; } 100% { opacity: 0; max-width: 0; margin-right: 0; text-decoration-color: #d9a441; } }
+.story-caret { animation: blink-caret 1s steps(2) infinite; }
+@keyframes blink-caret { 50% { opacity: 0; } }
+.story-rain { animation: story-rain .7s linear infinite; }
+@keyframes story-rain { to { stroke-dashoffset: -48; } }
+.story-dust { animation: hs-dust .9s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.story-range { accent-color: #d9a441; height: 2rem; }
+.say-swap { animation: say-swap 5s ease-in-out infinite; }
+@keyframes say-swap { 0% { opacity: 0; transform: translateY(6px); } 10%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .story-line, .story-word, .say-swap { animation: none; opacity: 1; }
+  .story-marquee, .story-rain, .story-dust, .story-caret { animation: none; }
+  .story-filler { animation: none; display: none; }
 }

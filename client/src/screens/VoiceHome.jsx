@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { SAMPLES } from '../i18n.js';
 import FarmerSays from '../components/Farmer.jsx';
 import Crops from '../components/Crops.jsx';
@@ -44,6 +45,22 @@ function Tile({ label, sub, tag, icon, color, size, i, onClick, busy }) {
         {sub && <span className="mt-1 block text-[14px] leading-snug text-mitti-600">{sub}</span>}
       </span>
     </button>
+  );
+}
+
+// "Try saying…": one short phrase at a time, cycling through the languages the app understands.
+const PHRASES = ['hi', 'ta', 'hinglish', 'bn', 'te', 'mr', 'kn', 'gu', 'pa', 'or', 'en'].map((k) => SAMPLES[k].split(/[,،।.]/)[0].trim());
+function TrySaying({ lang }) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setI((k) => (k + 1) % PHRASES.length), 5000);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <p className="mt-3 h-7 text-[16px] text-mitti-500" aria-hidden>
+      {lang === 'en' ? 'Try saying ' : 'जैसे: '}
+      <span key={i} className="say-swap inline-block font-semibold text-hara-700">“{PHRASES[i]}…”</span>
+    </p>
   );
 }
 
@@ -108,6 +125,7 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
 
         <p className="text-2xl font-semibold text-mitti-700">{voice.busy ? t.wisprWriting : voice.listening ? (voice.engine === 'wispr' ? t.wisprListening : t.micListening) : t.micCta}</p>
         <p className="mt-1 max-w-md text-mitti-500" aria-live="polite">{voice.listening && voice.interim ? `“${voice.interim}”` : t.micHint}</p>
+        {!voice.listening && !voice.busy && <TrySaying lang={lang} />}
 
         <div className="mt-8">
           <FarmerSays lang={lang} />
@@ -180,7 +198,10 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
         </div>
       </section>
 
-      <p className="mt-10 text-center text-[13px] text-mitti-500">Weather data: Open-Meteo.com (CC BY 4.0)</p>
+      <p className="mt-10 text-center text-[15px]">
+        <a href="/story" className="font-semibold text-hara-700 underline underline-offset-4 hover:text-hara-900">{lang === 'en' ? 'The story behind Fasal Rescue' : 'फसल रेस्क्यू की कहानी देखें'}</a>
+      </p>
+      <p className="mt-3 text-center text-[13px] text-mitti-500">Weather data: Open-Meteo.com (CC BY 4.0)</p>
     </div>
   );
 }
