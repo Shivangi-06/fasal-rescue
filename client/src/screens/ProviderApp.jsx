@@ -34,7 +34,7 @@ function beep() {
   } catch { /* no audio: fine */ }
 }
 
-function SignIn({ onPick }) {
+function SignIn({ onPick, onSwitchRole }) {
   const [roster, setRoster] = useState([]);
   useEffect(() => { partner.roster().then((r) => setRoster(r.providers)).catch(() => {}); }, []);
   const groups = [
@@ -45,10 +45,11 @@ function SignIn({ onPick }) {
     <div className="mx-auto max-w-md px-4 pb-16 pt-8">
       <div className="flex items-center gap-3">
         <Mark />
-        <div>
+        <div className="min-w-0 flex-1">
           <h1 className="font-display text-2xl text-mitti-700">Fasal Rescue साथी</h1>
           <p className="text-[15px] text-mitti-500">Partner app for machine owners and labour groups</p>
         </div>
+        {onSwitchRole && <button type="button" onClick={onSwitchRole} className="shrink-0 rounded-full px-3 py-1.5 text-[14px] font-semibold text-mitti-600 ring-1 ring-paper-200">← वापस</button>}
       </div>
       <p className="mt-6 text-lg text-mitti-700">आप कौन हैं? अपना नाम चुनिए।</p>
       <p className="text-[15px] text-mitti-500">Pick who you are. While this app is open, farmers’ jobs come straight to you.</p>
@@ -113,7 +114,7 @@ function JobCard({ job, onAnswer, busy, listening, heard }) {
   );
 }
 
-export default function ProviderApp() {
+export default function ProviderApp({ onSwitchRole }) {
   const params = new URLSearchParams(window.location.search);
   const [pid, setPid] = useState(params.get('id') || localStorage.getItem('fr:partner') || '');
   const [me, setMe] = useState(null);
@@ -186,7 +187,7 @@ export default function ProviderApp() {
     return () => { stop = true; clearInterval(id); stopSpeaking(); };
   }, [pid]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!pid) return <SignIn onPick={setPid} />;
+  if (!pid) return <SignIn onPick={setPid} onSwitchRole={onSwitchRole} />;
 
   const earned = jobs.filter((j) => j.status === 'accepted').reduce((s, j) => s + (j.cost || 0), 0);
   const offered = jobs.filter((j) => j.status === 'offered');
@@ -201,6 +202,7 @@ export default function ProviderApp() {
           <p className="text-[14px] text-mitti-500">Fasal Rescue साथी · {me ? `${TYPE_HI[me.type]} · ${me.villageName}` : ''}</p>
         </div>
         <button type="button" onClick={() => { localStorage.removeItem('fr:partner'); setPid(''); setJobs([]); }} className="rounded-full px-3 py-1.5 text-[13px] text-mitti-500 ring-1 ring-paper-200">बदलें</button>
+        {onSwitchRole && <button type="button" onClick={onSwitchRole} className="rounded-full px-3 py-1.5 text-[13px] text-mitti-500 ring-1 ring-paper-200" title="भूमिका बदलें">👤</button>}
       </header>
 
       <div className="mt-5 flex items-center justify-between rounded-3xl bg-mitti-700 px-5 py-4 text-white">

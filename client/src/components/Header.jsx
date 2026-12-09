@@ -1,7 +1,7 @@
 import Mark from './Mark.jsx';
 
 /** Quiet header: brand on the left, language and controls on the right. */
-export default function Header({ t, lang, languages, onLang, muted, onMute, onReset }) {
+export default function Header({ t, lang, languages, onLang, muted, onMute, onReset, onSwitchRole }) {
   const pill = 'rounded-full bg-white px-2.5 py-2 sm:px-3 text-[15px] font-medium text-mitti-700 shadow-sm ring-1 ring-paper-200 hover:ring-hara-500';
   return (
     <header>
@@ -29,6 +29,11 @@ export default function Header({ t, lang, languages, onLang, muted, onMute, onRe
           <button onClick={onMute} className={pill} aria-pressed={!muted} title={muted ? t.voiceOff : t.voiceOn}>
             {muted ? '🔇' : '🔊'}<span className="ml-1 hidden md:inline">{muted ? t.voiceOff : t.voiceOn}</span>
           </button>
+          {onSwitchRole && (
+            <button onClick={onSwitchRole} className={pill} title={lang === 'en' ? 'Switch: farmer, provider or Kisan Mitra' : 'भूमिका बदलें: किसान, मशीन वाला या किसान मित्र'}>
+              👤<span className="ml-1 hidden md:inline">{lang === 'en' ? 'Switch' : 'बदलें'}</span>
+            </button>
+          )}
           <button onClick={onReset} className={pill} title={t.newRequest}>
             ↺<span className="ml-1 hidden md:inline">{t.newRequest}</span>
           </button>

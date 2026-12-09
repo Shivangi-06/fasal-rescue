@@ -105,7 +105,7 @@ const SAMPLE = {
 const ICON = { harvester: '🌾', reaper: '✂️', tractor: '🚜', thresher: '⚙️', transport: '🛻', labour: '👷' };
 const inr = (n) => `₹${Math.round(n || 0).toLocaleString('en-IN')}`;
 
-export default function MitraDesk() {
+export default function MitraDesk({ onSwitchRole }) {
   const [lang, setLang] = useState('hi');
   const [meta, setMeta] = useState(null);
   const [text, setText] = useState('');
@@ -219,7 +219,7 @@ export default function MitraDesk() {
             <button key={l} type="button" onClick={() => setLang(l)} aria-pressed={lang === l} className={`rounded-full px-3 py-1 ${lang === l ? 'bg-hara-600 text-white' : 'text-mitti-600'}`}>{l === 'hi' ? 'हिंदी' : 'English'}</button>
           ))}
         </div>
-        <a href="/" className="hidden text-sm font-semibold text-hara-700 underline-offset-4 hover:underline sm:block">{t.back}</a>
+        {onSwitchRole && <button type="button" onClick={onSwitchRole} className="rounded-full bg-white px-3 py-1.5 text-sm font-semibold ring-1 ring-paper-200 hover:ring-hara-500">👤 {lang === 'en' ? 'Switch' : 'बदलें'}</button>}
       </header>
 
       <main className="mx-auto max-w-5xl px-4">

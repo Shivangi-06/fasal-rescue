@@ -167,6 +167,10 @@ A scrolling showcase for judges and anyone the link is shared with, kept separat
 
 It respects "reduce motion" settings (everything is shown still).
 
+## One app for everyone
+
+Fasal Rescue is **one app at one address**. The first screen asks **"आप कौन हैं?"** with three big pictures: 🧑‍🌾 farmer, 🚜 machine or labour provider, 🗣️ Kisan Mitra. The choice is remembered on the device and can be changed any time with 👤 in the header. Older links (`/provider`, `/mitra`) and QR codes (`/?role=provider&id=P01`) open the same app in the right role. `/story` and `/qr` are presentation pages for the stage, not part of the app.
+
 ## Put it online (https link + QR codes)
 
 **Render (free):** sign in at render.com with GitHub, choose **New > Blueprint**, pick this repo, and deploy. `render.yaml` builds the Dockerfile and gives an `https://….onrender.com` link (phones need https for the mic). The free plan sleeps after 15 minutes idle and takes about a minute to wake, so open the link a couple of minutes before a demo. Optional keys (`GEMINI_API_KEY`, `WISPR_API_KEY`) are set in the Render dashboard, never in the repo.

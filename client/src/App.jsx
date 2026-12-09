@@ -34,7 +34,7 @@ function storeSession(id) {
   try { localStorage.setItem(SESSION_KEY, id); } catch { /* private mode: state lives on the server only */ }
 }
 
-export default function App() {
+export default function App({ onSwitchRole }) {
   const [session, setSession] = useState(null);
   const [meta, setMeta] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -324,7 +324,7 @@ export default function App() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <Header t={t} lang={lang} languages={meta?.languages || []} onLang={switchLang} muted={muted} onMute={() => { stopSpeaking(); setMuted((m) => !m); }} onReset={reset} />
+      <Header onSwitchRole={onSwitchRole} t={t} lang={lang} languages={meta?.languages || []} onLang={switchLang} muted={muted} onMute={() => { stopSpeaking(); setMuted((m) => !m); }} onReset={reset} />
       {screen !== 'home' && <div className="mx-auto w-full max-w-6xl"><Stepper screen={screen} t={t} /></div>}
 
       {toast && (

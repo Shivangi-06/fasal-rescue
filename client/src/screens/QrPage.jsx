@@ -37,8 +37,8 @@ export default function QrPage() {
         <h1 className="font-display text-4xl font-bold leading-tight tracking-tight sm:text-6xl">Scan and try it on your phone</h1>
         <p className="mt-2 text-xl text-mitti-600">फोन से स्कैन कीजिए। बोलिए, और मदद बुक हो जाएगी।</p>
         <div className="mt-8 grid gap-5 md:grid-cols-2">
-          <Qr url={`${origin}/`} label="🧑‍🌾 Be the farmer" sub="किसान बनिए: एक वाक्य बोलिए" tone="bg-hara-100" />
-          <Qr url={`${origin}/provider?id=P01`} label="🚜 Be the harvester owner" sub="हार्वेस्टर मालिक बनिए: काम आएगा, “हां” बोलिए" tone="bg-genda-100" />
+          <Qr url={`${origin}/?role=farmer`} label="🧑‍🌾 Be the farmer" sub="किसान बनिए: एक वाक्य बोलिए" tone="bg-hara-100" />
+          <Qr url={`${origin}/?role=provider&id=P01`} label="🚜 Be the harvester owner" sub="हार्वेस्टर मालिक बनिए: काम आएगा, “हां” बोलिए" tone="bg-genda-100" />
         </div>
         {insecure && <p className="mt-6 rounded-2xl bg-genda-100 px-4 py-3">Phones only allow the microphone on an https link. Open this page from the hosted https address for the mic to work.</p>}
         <p className="mt-6 text-mitti-500">Providers and bookings are simulated for the demo. The partner app works with buttons too.</p>

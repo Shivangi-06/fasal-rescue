@@ -460,9 +460,9 @@ function WisprSlider() {
 
 // ------------------------------------------------------------------ three ways in
 const DOORS = [
-  { href: '/', title: 'The farmer', text: 'One button, ten languages. Say the problem; hear the plan; say “haan”.', tone: 'bg-hara-100', icon: '🧑‍🌾' },
-  { href: '/provider', title: 'The harvester owner', text: 'Jobs arrive as a spoken offer. Accept with one word. Idle hours become income.', tone: 'bg-genda-100', icon: '🚜' },
-  { href: '/mitra', title: 'The Kisan Mitra', text: 'One dictation with Wispr Flow, many farmers. Each gets their own booking.', tone: 'bg-lilac-100', icon: '🗣️' },
+  { href: '/?role=farmer', title: 'The farmer', text: 'One button, ten languages. Say the problem; hear the plan; say “haan”.', tone: 'bg-hara-100', icon: '🧑‍🌾' },
+  { href: '/?role=provider', title: 'The harvester owner', text: 'Jobs arrive as a spoken offer. Accept with one word. Idle hours become income.', tone: 'bg-genda-100', icon: '🚜' },
+  { href: '/?role=mitra', title: 'The Kisan Mitra', text: 'One dictation with Wispr Flow, many farmers. Each gets their own booking.', tone: 'bg-lilac-100', icon: '🗣️' },
 ];
 
 function Doors() {
@@ -475,7 +475,7 @@ function Doors() {
             <span className="text-5xl transition duration-300 group-hover:scale-110" aria-hidden>{d.icon}</span>
             <span className="mt-auto block text-2xl font-bold">{d.title}</span>
             <span className="mt-1 block text-[16px] text-mitti-600">{d.text}</span>
-            <span className="mt-4 text-[15px] font-semibold text-hara-700 underline-offset-4 group-hover:underline">Open {d.href === '/' ? 'the app' : d.href}</span>
+            <span className="mt-4 text-[15px] font-semibold text-hara-700 underline-offset-4 group-hover:underline">Open as {d.title.replace('The ', '').toLowerCase()}</span>
           </a>
         ))}
       </div>
