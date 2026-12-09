@@ -1,0 +1,17 @@
+# One-click hosting on Render (render.com): New > Blueprint > pick this repo.
+# Builds the Dockerfile and gives an https link (phones need https for the mic).
+# Free plan: sleeps after 15 minutes idle and wakes in about a minute; open the
+# link a couple of minutes before a demo. Keys are optional and set in the dashboard.
+services:
+  - type: web
+    name: fasal-rescue
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: WISPR_API_KEY
+        sync: false

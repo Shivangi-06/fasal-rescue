@@ -493,6 +493,7 @@ export default function Story() {
         <nav className="ml-auto flex items-center gap-1 text-[15px] font-semibold">
           <a href="#demo" className="hidden rounded-full px-3 py-2 hover:bg-white sm:block">Demo</a>
           <a href={VIDEO} target="_blank" rel="noreferrer" className="hidden rounded-full px-3 py-2 hover:bg-white sm:block">Video</a>
+          <a href="/qr" className="hidden rounded-full px-3 py-2 hover:bg-white sm:block">Scan to try</a>
           <a href="/" className="rounded-full bg-mitti-700 px-4 py-2 text-white hover:bg-black">Open the app</a>
         </nav>
       </header>

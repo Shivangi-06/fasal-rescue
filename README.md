@@ -167,6 +167,14 @@ A scrolling showcase for judges and anyone the link is shared with, kept separat
 
 It respects "reduce motion" settings (everything is shown still).
 
+## Put it online (https link + QR codes)
+
+**Render (free):** sign in at render.com with GitHub, choose **New > Blueprint**, pick this repo, and deploy. `render.yaml` builds the Dockerfile and gives an `https://….onrender.com` link (phones need https for the mic). The free plan sleeps after 15 minutes idle and takes about a minute to wake, so open the link a couple of minutes before a demo. Optional keys (`GEMINI_API_KEY`, `WISPR_API_KEY`) are set in the Render dashboard, never in the repo.
+
+**Backup from your laptop:** with the app running on port 3000, `cloudflared tunnel --url http://localhost:3000` prints a temporary `https://….trycloudflare.com` link (no account needed; it lasts while the window is open).
+
+**QR codes:** open `/qr` on the big screen. One code opens the farmer app; the other turns a judge's phone into harvester owner Ramesh Mahto's partner app (`/provider?id=P01`), so the judge hears the job and says "haan".
+
 ## Wispr Flow mode: built on top of Wispr Flow
 
 Fasal Rescue treats **Wispr Flow as its voice layer**. Turn on the **Wispr Flow mode** switch on the home screen (it is remembered on the device). Then:
