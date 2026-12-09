@@ -162,16 +162,17 @@ function KhataCard({ c, lang }) {
   const t = tr(lang);
   const s = c.summary;
   const tile = (icon, label, value, cls) => (
-    <div className={`rounded-3xl p-4 ${cls}`}>
+    <div className={`flex min-w-0 items-center gap-3 rounded-3xl px-4 py-3 sm:block sm:p-4 ${cls}`}>
       <p className="text-3xl" aria-hidden>{icon}</p>
-      <p className="mt-1 text-[15px] font-semibold text-mitti-600">{label}</p>
-      <p className="font-display text-3xl font-bold tabular-nums tracking-tight sm:text-4xl">{value}</p>
+      <p className="text-[16px] font-semibold text-mitti-600 sm:mt-1 sm:text-[15px]">{label}</p>
+      {/* stacked rows on a phone, so even ₹1,25,000 fits on one line */}
+      <p className={`ml-auto whitespace-nowrap font-display font-bold tabular-nums tracking-tight sm:ml-0 ${value.length > 8 ? 'text-3xl sm:text-2xl' : 'text-3xl sm:text-4xl'}`}>{value}</p>
     </div>
   );
   const kind = { sale: ['⬆️', t.sale, 'text-hara-700'], expense: ['⬇️', t.expense, 'text-kumkum-600'], loan: ['🤝', t.loanE, 'text-mitti-600'], lent: ['🤝', t.lent, 'text-mitti-600'] };
   return (
     <div>
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+      <div className="grid gap-2 sm:grid-cols-3 sm:gap-3">
         {tile('💰', t.earned, inr(s.sales), 'bg-hara-100')}
         {tile('🧾', t.spent, inr(s.spent), 'bg-kumkum-100')}
         {tile(s.net >= 0 ? '😊' : '😟', t.net, inr(s.net), s.net >= 0 ? 'bg-genda-100' : 'bg-blush-100')}

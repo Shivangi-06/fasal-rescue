@@ -39,10 +39,10 @@ export default function Impact() {
     <div className="min-h-screen bg-paper-100 px-5 py-8 text-mitti-700">
       <header className="mx-auto flex max-w-5xl items-center gap-3">
         <Mark size={44} />
-        <p className="text-2xl font-bold">Fasal Rescue</p>
+        <p className="whitespace-nowrap text-xl font-bold sm:text-2xl">Fasal Rescue</p>
         <a href="/story" className="ml-auto hidden rounded-full px-4 py-2 font-semibold hover:bg-white sm:block">Story</a>
         <a href="/qr" className="hidden rounded-full px-4 py-2 font-semibold hover:bg-white sm:block">Scan to try</a>
-        <a href="/" className="rounded-full bg-mitti-700 px-4 py-2 font-semibold text-white">Open the app</a>
+        <a href="/" className="ml-auto whitespace-nowrap rounded-full sm:ml-0 bg-mitti-700 px-4 py-2 font-semibold text-white">Open the app</a>
       </header>
 
       <main className="mx-auto mt-8 max-w-5xl">

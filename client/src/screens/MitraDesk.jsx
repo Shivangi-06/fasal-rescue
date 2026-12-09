@@ -210,9 +210,9 @@ export default function MitraDesk({ onSwitchRole }) {
 
   return (
     <div className="min-h-screen bg-paper-100 pb-16 text-mitti-700">
-      <header className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-4">
+      <header className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-4">
         <Mark size={40} />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[12rem] flex-1">
           <p className="text-lg font-bold leading-tight">{t.title}</p>
           <p className="text-sm text-mitti-500">Fasal Rescue</p>
         </div>

@@ -30,9 +30,9 @@ export default function QrPage() {
     <div className="min-h-screen bg-paper-100 px-5 py-8 text-mitti-700">
       <header className="mx-auto flex max-w-5xl items-center gap-3">
         <Mark size={44} />
-        <p className="text-2xl font-bold">Fasal Rescue</p>
-        <a href="/impact" className="ml-auto rounded-full px-4 py-2 font-semibold hover:bg-white">Impact</a>
-        <a href="/" className="rounded-full bg-mitti-700 px-4 py-2 font-semibold text-white">Open the app</a>
+        <p className="whitespace-nowrap text-xl font-bold sm:text-2xl">Fasal Rescue</p>
+        <a href="/impact" className="ml-auto hidden rounded-full px-4 py-2 font-semibold hover:bg-white sm:block">Impact</a>
+        <a href="/" className="ml-auto whitespace-nowrap rounded-full sm:ml-0 bg-mitti-700 px-4 py-2 font-semibold text-white">Open the app</a>
       </header>
       <main className="mx-auto mt-8 max-w-5xl">
         <h1 className="font-display text-4xl font-bold leading-tight tracking-tight sm:text-6xl">Scan and try it on your phone</h1>

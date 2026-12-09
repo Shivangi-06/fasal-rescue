@@ -11,6 +11,16 @@ import { wisprKey } from '../wisprMode.js';
 
 // The farmer's one-stop desk: big pictures for people who don't read. Each speaks
 // its name when tapped, then the farmer just talks.
+// one tap per service, for a noisy room or a first look; each is a real sentence a farmer would say
+const TRY = [
+  { icon: '🛡️', hi: 'ओले से फसल खराब', en: 'Hail ruined my crop', text: 'कल रात ओले गिरे, मेरी 3 एकड़ गेहूं बर्बाद हो गई' },
+  { icon: '🔒', hi: 'यह मैसेज सही है?', en: 'Is this message real?', text: 'मैसेज आया है: आपका पीएम किसान बंद हो जाएगा, KYC के लिए लिंक पर OTP भेजें' },
+  { icon: '⚖️', hi: 'सही भाव मिल रहा?', en: 'Am I getting a fair price?', text: 'व्यापारी गेहूं 2000 रुपये क्विंटल में ले रहा है' },
+  { icon: '📝', hi: 'किस्त नहीं आई', en: 'Instalment did not come', text: 'पीएम किसान की किस्त नहीं आई, मेरा नाम रमेश महतो है, गांव कांके' },
+  { icon: '📒', hi: 'बिक्री लिखो', en: 'Note a sale', text: 'दो क्विंटल धान 4200 में बेचा, खाद 1200 का लिया' },
+  { icon: '❤️', hi: 'सांप ने काटा', en: 'Snake bite', text: 'खेत में सांप ने काट लिया' },
+];
+
 const SEVA = [
   { id: 'rescue', icon: '🌾', bg: 'bg-hara-100', hi: ['फसल बचाओ', 'हार्वेस्टर, मज़दूर'], en: ['Save my harvest', 'Harvester, labour'] },
   { id: 'claim', icon: '🛡️', bg: 'bg-kumkum-100', hi: ['बीमा क्लेम', 'फसल खराब हुई?'], en: ['Insurance claim', 'Crop damaged?'] },
@@ -287,8 +297,21 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
         </div>
       </section>
 
+      {/* every service in one tap */}
+      <section className="mt-12" aria-label={lang === 'en' ? 'Try in one tap' : 'एक टैप में आज़माइए'}>
+        <p className="mb-3 text-center text-[15px] font-medium text-mitti-500">{lang === 'en' ? 'No mic? Try any service in one tap' : 'माइक नहीं? किसी भी सेवा को एक टैप में आज़माइए'}</p>
+        <div className="flex flex-wrap justify-center gap-2">
+          {TRY.map((x) => (
+            <button key={x.icon} type="button" disabled={busy} onClick={() => { send(x.text); scrollToPanel(); }}
+              className="rounded-full bg-white px-4 py-2.5 text-[16px] font-semibold text-mitti-700 shadow-sm ring-1 ring-paper-200 transition hover:ring-hara-500 disabled:opacity-50">
+              <span aria-hidden>{x.icon}</span> {lang === 'en' ? x.en : x.hi}
+            </button>
+          ))}
+        </div>
+      </section>
+
       {/* examples */}
-      <section className="mt-12">
+      <section className="mt-8">
         <p className="mb-3 text-center text-[15px] font-medium text-mitti-500">{t.samples}</p>
         <div className="grid gap-4 sm:grid-cols-3">
           {samples.map((s) => (

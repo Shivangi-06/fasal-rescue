@@ -8,7 +8,7 @@ export default function Header({ t, lang, languages, onLang, muted, onMute, onRe
       <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-4 sm:gap-3 md:px-6">
         <div className="flex min-w-0 items-center gap-2">
           <span className="shrink-0"><Mark size={34} /></span>
-          <span className="whitespace-nowrap text-base font-semibold text-mitti-700 sm:text-xl">Fasal Rescue</span>
+          <span className="hidden whitespace-nowrap text-base font-semibold text-mitti-700 min-[430px]:inline sm:text-xl">Fasal Rescue</span>
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
           <label className="relative flex items-center rounded-full bg-white pl-3 text-[15px] font-medium text-mitti-700 shadow-sm ring-1 ring-paper-200 hover:ring-hara-500">

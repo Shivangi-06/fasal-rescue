@@ -1,12 +1,13 @@
-import { StrictMode, useState } from 'react';
+import { StrictMode, Suspense, lazy, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App.jsx';
-import ProviderApp from './screens/ProviderApp.jsx';
-import MitraDesk from './screens/MitraDesk.jsx';
 import RolePicker from './screens/RolePicker.jsx';
-import Story from './screens/Story.jsx';
-import QrPage from './screens/QrPage.jsx';
-import Impact from './screens/Impact.jsx';
+// each screen loads only when opened, so a farmer's phone downloads less on a weak network
+const App = lazy(() => import('./App.jsx'));
+const ProviderApp = lazy(() => import('./screens/ProviderApp.jsx'));
+const MitraDesk = lazy(() => import('./screens/MitraDesk.jsx'));
+const Story = lazy(() => import('./screens/Story.jsx'));
+const QrPage = lazy(() => import('./screens/QrPage.jsx'));
+const Impact = lazy(() => import('./screens/Impact.jsx'));
 import { getRole, saveRole, roleFromUrl } from './roles.js';
 import './index.css';
 
@@ -30,9 +31,19 @@ function OneApp() {
   return <App onSwitchRole={switchRole} />;
 }
 
+function Loading() {
+  return (
+    <div className="grid min-h-screen place-items-center bg-paper-100" role="status" aria-label="Loading">
+      <div className="eq text-hara-600"><span /><span /><span /><span /></div>
+    </div>
+  );
+}
+
 const path = window.location.pathname;
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    {path.startsWith('/story') ? <Story /> : path.startsWith('/qr') ? <QrPage /> : path.startsWith('/impact') ? <Impact /> : <OneApp />}
+    <Suspense fallback={<Loading />}>
+      {path.startsWith('/story') ? <Story /> : path.startsWith('/qr') ? <QrPage /> : path.startsWith('/impact') ? <Impact /> : <OneApp />}
+    </Suspense>
   </StrictMode>,
 );

@@ -171,6 +171,13 @@ It respects "reduce motion" settings (everything is shown still).
 
 Fasal Rescue is **one app at one address**. The first screen asks **"आप कौन हैं?"** with three big pictures: 🧑‍🌾 farmer, 🚜 machine or labour provider, 🗣️ Kisan Mitra. The choice is remembered on the device and can be changed any time with 👤 in the header. Older links (`/provider`, `/mitra`) and QR codes (`/?role=provider&id=P01`) open the same app in the right role. `/story` and `/qr` are presentation pages for the stage, not part of the app.
 
+## Phone-ready
+
+- **Installs like an app**: web manifest, app icon and a small service worker. On Android Chrome a "📲 फोन पर लगाएं" button appears on the first screen; on iPhone use Share → Add to Home Screen. Pages load from the network first, so a new deploy shows at once; without network the last copy still opens.
+- **Light on weak networks**: each screen loads only when opened (the first screen is about 73 KB gzipped).
+- **No mic? One tap**: every service has a ready sentence under "माइक नहीं?" on the home screen, for noisy rooms and first-time users.
+- Demo run sheet for the finale: [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md).
+
 ## Trust and impact (for government and funders)
 
 - **`/impact`**: a live impact ledger (farmers helped, rescues and acres, claims inside the 72-hour window, rupees flagged from short bills and below-MSP sales, scams caught, applications, 108 routings, lessons, languages, Wispr Flow share). Built from `GET /api/impact`, which has **no names, phones, villages or message text**. Every number has a written definition (`server/src/impact.js`). Today it includes demo and test conversations.

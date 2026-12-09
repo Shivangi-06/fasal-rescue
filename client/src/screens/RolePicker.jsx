@@ -1,6 +1,18 @@
 // "Who are you?" — the one door into Fasal Rescue. Big pictures, spoken labels,
 // nothing to read.
+import { useEffect, useState } from 'react';
 import Mark from '../components/Mark.jsx';
+
+// Android Chrome offers "install"; we show our own big button for it
+function useInstall() {
+  const [prompt, setPrompt] = useState(null);
+  useEffect(() => {
+    const on = (e) => { e.preventDefault(); setPrompt(e); };
+    window.addEventListener('beforeinstallprompt', on);
+    return () => window.removeEventListener('beforeinstallprompt', on);
+  }, []);
+  return prompt && (async () => { prompt.prompt(); await prompt.userChoice.catch(() => null); setPrompt(null); });
+}
 
 const CHOICES = [
   { id: 'farmer', icon: '🧑‍🌾', hi: ['मैं किसान हूं', 'फसल बचानी है, सवाल पूछना है, कोई भी काम'], en: ["I'm a farmer", 'Save my harvest, ask anything, get things done'], bg: 'bg-hara-100', big: true },
@@ -18,12 +30,16 @@ function speak(text) {
 }
 
 export default function RolePicker({ onPick }) {
+  const install = useInstall();
   return (
     <div className="min-h-screen bg-paper-100 px-5 py-8 text-mitti-700">
       <div className="mx-auto max-w-3xl">
         <div className="flex items-center gap-3">
           <Mark size={44} />
           <p className="text-2xl font-bold">Fasal Rescue</p>
+          {install && (
+            <button type="button" onClick={install} className="ml-auto rounded-full bg-hara-600 px-4 py-2 text-[15px] font-semibold text-white shadow-sm hover:bg-hara-700">📲 फोन पर लगाएं</button>
+          )}
         </div>
         <h1 className="mt-10 font-display text-5xl font-bold leading-tight tracking-tight sm:text-6xl">आप कौन हैं?</h1>
         <p className="mt-1 text-xl text-mitti-500">Who are you? · तस्वीर दबाइए</p>
