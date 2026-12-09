@@ -40,7 +40,12 @@ export const api = {
   network: (id) => call(`/api/sessions/${id}/network`),
 };
 
+export const sections = {
+  open: (id, section) => call(`/api/sessions/${id}/section`, { method: 'POST', body: { section } }),
+};
+
 export const mitra = {
+  arzi: (text, lang) => call('/api/mitra/arzi', { method: 'POST', body: { text, lang } }),
   bookings: (text, lang) => call('/api/mitra/bookings', { method: 'POST', body: { text, lang } }),
   cards: (ids) => call('/api/mitra/cards', { method: 'POST', body: { ids } }),
   confirm: (ids) => call('/api/mitra/confirm', { method: 'POST', body: { ids } }),

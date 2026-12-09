@@ -6,6 +6,7 @@ import { detectLanguage } from './lang/index.js';
 import { T, readbackText } from './i18n.js';
 import { detectTopic, detectSymptom, staticAnswer, weatherAnswer, menuAnswer, aiErrorAnswer, growAnswer, symptomAnswer, photoOfflineAnswer, photoErrorAnswer } from './helpdesk.js';
 import { askAI } from './ai.js';
+import { detectSection, isExit, startSection, sectionStep, SECTION_INFO } from './sections.js';
 
 const HELP_STAGES = ['start', 'collecting', 'review', 'booked'];
 
@@ -46,12 +47,31 @@ export async function respond(session, text, db, svc = {}) {
   if (!clean || !HELP_STAGES.includes(session.stage)) return handleMessage(session, text, db);
 
   const tokens = tokenize(clean);
+  if (isResetRequest(tokens)) session.mode = null;
   if (isResetRequest(tokens) || (session.stage === 'booked' && isStatusRequest(tokens))) return handleMessage(session, text, db);
 
   const lang = detectLanguage(clean, session.lang, tokens);
   const ext = extract(clean, { villages: db.villages, pendingField: session.pendingField, currentCrop: session.request.crop, lang });
   const topic = detectTopic(tokens);
   const isRescue = session.stage === 'start' ? startsRescue(ext, topic) : rescueSignal(ext, topic);
+
+  // ---- the farmer's other needs: insurance claim, applications, accounts, health, learning
+  if (session.stage === 'start' || session.stage === 'booked') {
+    let sec = detectSection(clean);
+    if (sec && sec !== 'sehat' && !session.mode && topic && QUESTION_RE.test(clean)) sec = null;
+    let out = null;
+    if (session.mode && isExit(clean)) {
+      session.mode = null;
+      out = { reply: menuAnswer(lang) };
+    } else if (sec === 'sehat' || (sec && !wantsRescue(ext, topic, clean))) {
+      out = sec === session.mode ? sectionStep(session, clean, lang, db) : startSection(session, sec, lang, clean, db);
+    } else if (session.mode && !wantsRescue(ext, topic, clean)) {
+      out = sectionStep(session, clean, lang, db);
+    } else if (session.mode) {
+      session.mode = null; // asked for a harvester or labour: back to the rescue
+    }
+    if (out) return sectionReply(session, clean, lang, out);
+  }
 
   let answer = null;
   let kind = null;
@@ -96,6 +116,38 @@ export async function respond(session, text, db, svc = {}) {
   const reply = say(session, answer + resumeLine(session, db));
   session.lastAnswer = { kind, at: Date.now() };
   return { session, reply, kind };
+}
+
+// asking for help ("harvester chahiye"), not just mentioning labour ("mazdoori 800 di")
+const NEED_RE = /(चाहिए|चाहिये|chahiye|chahie|need|bhejo|भेजो|bulao|बुलाओ|book|बुक|मंगवा|mangwa)/i;
+const wantsRescue = (ext, topic, text) => rescueSignal(ext, topic) && NEED_RE.test(text);
+// "fasal bima kya hai?" is a question for the help desk, not the start of a claim
+const QUESTION_RE = /(\?|क्या है|कैसे|कब|कहां|कहाँ|kya hai|kaise|kab|kahan|what is|how|when|where)/i;
+
+function sectionReply(session, userText, lang, out) {
+  session.lang = lang;
+  if (userText) session.transcript.push({ role: 'user', text: userText.slice(0, 500), at: Date.now() });
+  session.transcript.push({ role: 'assistant', text: out.reply, card: out.card || undefined, mode: session.mode || undefined, at: Date.now() });
+  session.updatedAt = Date.now();
+  session.lastAnswer = { kind: `section:${session.mode}`, at: Date.now() };
+  return { session, reply: out.reply, kind: 'section' };
+}
+
+const RESCUE_INTRO = {
+  hi: 'फसल बचाओ। बोलिए: कौन सी फसल तैयार है, कितनी ज़मीन, कब बारिश है, और क्या मदद चाहिए, जैसे हार्वेस्टर या मज़दूर।',
+  en: 'Save my harvest. Say which crop is ready, how much land, when the rain is due, and what help you need, like a harvester or labourers.',
+};
+
+/** A picture tile was tapped: open that section and say what to do. */
+export function openSection(session, id, db) {
+  const lang = session.lang;
+  if (id === 'home' || id === 'rescue') {
+    session.mode = null;
+    const reply = id === 'rescue' ? (RESCUE_INTRO[lang] ?? RESCUE_INTRO.hi) : menuAnswer(lang);
+    return sectionReply(session, '', lang, { reply });
+  }
+  if (!SECTION_INFO[id]) return null;
+  return sectionReply(session, '', lang, startSection(session, id, lang, '', db));
 }
 
 const DEFAULT_PHOTO_QUESTION = 'What does this photo show, what is the problem, and what should I do?';

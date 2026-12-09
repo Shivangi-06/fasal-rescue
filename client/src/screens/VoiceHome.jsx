@@ -4,6 +4,48 @@ import FarmerSays from '../components/Farmer.jsx';
 import Crops from '../components/Crops.jsx';
 import HeroScene from '../components/HeroScene.jsx';
 import WisprFlow from '../components/WisprFlow.jsx';
+import SectionCard from '../components/SectionCards.jsx';
+
+// The farmer's one-stop desk: big pictures for people who don't read. Each speaks
+// its name when tapped, then the farmer just talks.
+const SEVA = [
+  { id: 'rescue', icon: '🌾', bg: 'bg-hara-100', hi: ['फसल बचाओ', 'हार्वेस्टर, मज़दूर'], en: ['Save my harvest', 'Harvester, labour'] },
+  { id: 'claim', icon: '🛡️', bg: 'bg-kumkum-100', hi: ['बीमा क्लेम', 'फसल खराब हुई?'], en: ['Insurance claim', 'Crop damaged?'] },
+  { id: 'arzi', icon: '📝', bg: 'bg-sky-100', hi: ['अर्ज़ी लिखवाओ', 'बोलो, अर्ज़ी तैयार'], en: ['Write my application', 'Speak, get a letter'] },
+  { id: 'khata', icon: '📒', bg: 'bg-genda-100', hi: ['हिसाब किताब', 'बिक्री और खर्च'], en: ['Account book', 'Sales and costs'] },
+  { id: 'sehat', icon: '❤️', bg: 'bg-blush-100', hi: ['सेहत', 'बीमारी, चोट, 108'], en: ['Health', 'Illness, injury, 108'] },
+  { id: 'seekho', icon: '🎓', bg: 'bg-lilac-100', hi: ['सीखो', 'सुनो और जीतो'], en: ['Learn', 'Listen and win'] },
+  { id: 'photo', icon: '📷', bg: 'bg-white', hi: ['फोटो दिखाओ', 'फसल या नोटिस'], en: ['Show a photo', 'Crop or notice'] },
+  { id: 'ask', icon: '💬', bg: 'bg-white', hi: ['कुछ भी पूछो', 'मौसम, भाव, सलाह'], en: ['Ask anything', 'Weather, prices, advice'] },
+];
+const sevaText = (s, lang) => (lang === 'en' ? s.en : s.hi);
+
+function SevaTiles({ lang, mode, busy, onSection, onPhoto, onMic, onSpeak }) {
+  return (
+    <section className="mt-10 w-full" aria-label={lang === 'en' ? 'What do you need?' : 'आपको क्या चाहिए?'}>
+      <p className="mb-3 text-center text-xl font-semibold text-mitti-700">{lang === 'en' ? 'Or tap a picture' : 'या तस्वीर दबाइए'}</p>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {SEVA.map((x) => {
+          const [name, sub] = sevaText(x, lang);
+          const active = mode === x.id;
+          const go = () => {
+            if (x.id === 'photo') { onSpeak(name); return onPhoto(); }
+            if (x.id === 'ask') { onSpeak(name); return onMic(); }
+            onSection(x.id);
+          };
+          return (
+            <button key={x.id} type="button" onClick={go} disabled={busy} aria-pressed={active}
+              className={`seva group flex min-h-[9.5rem] flex-col items-center justify-center rounded-[28px] p-4 text-center shadow-sm ring-1 transition duration-200 hover:-translate-y-1 hover:shadow-lg active:scale-[.97] disabled:opacity-60 ${x.bg} ${active ? 'ring-4 ring-hara-500' : 'ring-paper-200'}`}>
+              <span className="text-[3.4rem] leading-none transition duration-200 group-hover:scale-110" aria-hidden>{x.icon}</span>
+              <span className="mt-2 text-[19px] font-bold leading-tight text-mitti-700">{name}</span>
+              <span className="text-[14px] text-mitti-500">{sub}</span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 
 const ICON = {
   harvester: '🌾', tractor: '🚜', labour: '👷', transport: '🛻',
@@ -64,7 +106,7 @@ function TrySaying({ lang }) {
   );
 }
 
-export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhoto, send, busy, languages, onLang }) {
+export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhoto, send, busy, languages, onLang, onSection, onSpeak }) {
   const last = [...session.transcript].reverse().find((m) => m.role === 'assistant');
   const answered = session.transcript.length > 1 && last !== session.transcript[0];
   const lastUser = [...session.transcript].reverse().find((m) => m.role === 'user');
@@ -127,6 +169,7 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
         <p className="mt-1 max-w-md text-mitti-500" aria-live="polite">{voice.listening && voice.interim ? `“${voice.interim}”` : t.micHint}</p>
         {!voice.listening && !voice.busy && <TrySaying lang={lang} />}
 
+        <SevaTiles lang={lang} mode={session.mode} busy={busy} onSection={onSection} onPhoto={onPhoto} onMic={onMic} onSpeak={onSpeak} />
         <div className="mt-8">
           <FarmerSays lang={lang} />
         </div>
@@ -139,14 +182,33 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
 
       {/* latest reply */}
       {last && (
-        <div key={last.at} className="rise mx-auto mt-10 max-w-2xl rounded-[28px] bg-white p-6 shadow-sm ring-1 ring-paper-200">
+        <div id="answer" key={last.at} className={`rise mx-auto mt-10 scroll-mt-4 rounded-[28px] bg-white p-6 shadow-sm ring-1 ring-paper-200 ${last.card ? 'max-w-3xl' : 'max-w-2xl'}`}>
+          {last.mode && (() => {
+            const sec = SEVA.find((x) => x.id === last.mode);
+            return sec ? (
+              <div className="mb-4 flex items-center gap-3">
+                <span className={`grid h-12 w-12 place-items-center rounded-2xl text-3xl ${sec.bg}`} aria-hidden>{sec.icon}</span>
+                <p className="text-xl font-bold">{sevaText(sec, lang)[0]}</p>
+                <button type="button" onClick={() => onSection('home')} className="ml-auto rounded-full bg-paper-100 px-4 py-2 text-[15px] font-semibold hover:bg-hara-100">← {lang === 'en' ? 'Home' : 'होम'}</button>
+              </div>
+            ) : null;
+          })()}
           {answered && lastUser && (
             <div className="mb-3 flex items-center gap-3">
               {lastUser.photo && <img src={lastUser.photo} alt="" className="h-16 w-16 rounded-2xl object-cover" />}
-              {lastUser.text !== '📷' && <p className="text-[15px] font-medium text-mitti-500">{lastUser.text}</p>}
+              {lastUser.text !== '📷' && <p className="text-[15px] font-medium text-mitti-500">“{lastUser.text}”</p>}
             </div>
           )}
-          <p className="text-[18px] leading-relaxed text-mitti-700">{last.text}</p>
+          <div className="flex items-start gap-3">
+            <p className="flex-1 text-[18px] leading-relaxed text-mitti-700">{last.text}</p>
+            <button type="button" className="shrink-0 rounded-full bg-paper-100 px-3 py-1.5 text-sm hover:bg-hara-100" onClick={() => onSpeak(last.text)} aria-label={lang === 'en' ? 'Listen again' : 'फिर से सुनें'}>🔊</button>
+          </div>
+          {last.card && <div className="mt-5"><SectionCard card={last.card} lang={lang === 'en' ? 'en' : 'hi'} onSpeak={onSpeak} send={send} /></div>}
+          {last.mode && (
+            <p className="mt-5 flex items-center gap-2 rounded-2xl bg-hara-100 px-4 py-3 text-[16px] font-semibold text-hara-800">
+              <span aria-hidden>🎙️</span>{lang === 'en' ? 'Tap the mic and keep talking.' : 'माइक दबाइए और बोलते रहिए।'}
+            </p>
+          )}
         </div>
       )}
 

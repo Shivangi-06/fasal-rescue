@@ -6,6 +6,7 @@ import { api, mitra } from '../api.js';
 import { useVoiceInput, errorText } from '../voice.js';
 import { LevelBar } from '../components/Composer.jsx';
 import Mark from '../components/Mark.jsx';
+import { ArziCard } from '../components/SectionCards.jsx';
 
 const S = {
   hi: {
@@ -88,6 +89,15 @@ const S = {
   },
 };
 
+const TABS = {
+  hi: { book: '🌾 बुकिंग', arzi: '📝 अर्ज़ी', arziLead: 'बोलिए, अर्ज़ी तैयार', arziSub: 'किसान की समस्या उसकी ज़बान में Wispr Flow से बोलिए। फसल रेस्क्यू सही दफ़्तर के नाम पूरी अर्ज़ी लिख देगा।', arziMake: 'अर्ज़ी बनाएं', arziPh: 'जैसे: मेरा नाम रमेश महतो है, कांके गांव। मेरी पीएम किसान की दो किस्तें नहीं आईं, eKYC हो चुका है…', missing: 'अर्ज़ी में भरना बाकी:', name: 'नाम', village: 'गांव' },
+  en: { book: '🌾 Bookings', arzi: '📝 Application', arziLead: 'Speak, get an application', arziSub: "Say the farmer's problem in their words with Wispr Flow. Fasal Rescue writes a full application to the right office.", arziMake: 'Write application', arziPh: "For example: My name is Ramesh Mahto, Kanke village. Two PM-Kisan installments haven't come, eKYC is done…", missing: 'Still to fill in:', name: 'name', village: 'village' },
+};
+const ARZI_SAMPLE = {
+  hi: 'मेरा नाम रमेश महतो है, कांके गांव। मेरी पीएम किसान सम्मान निधि की पिछली दो किस्तें नहीं आई हैं, जबकि eKYC हो चुका है और बैंक खाता आधार से जुड़ा है।',
+  en: "My name is Ramesh Mahto, Kanke village. My last two PM-Kisan installments haven't come, though eKYC is done and the bank account is linked to Aadhaar.",
+};
+
 const SAMPLE = {
   hi: 'सब किसान कांके के हैं, कल सुबह बारिश आने वाली है। रमेश जी, तीन एकड़ धान, हार्वेस्टर चाहिए। सुनीता देवी, दो एकड़ गेहूं, चार मज़दूर। मोहन जी ओरमांझी से, मक्का, हार्वेस्टर और दो मज़दूर।',
   en: 'All farmers are from Kanke, rain is coming tomorrow morning. Ramesh ji, three acres paddy, needs a harvester. Sunita devi, two acres wheat, four labourers. Mohan ji from Ormanjhi, maize, a harvester and two labourers.',
@@ -104,7 +114,10 @@ export default function MitraDesk() {
   const [notice, setNotice] = useState(null);
   const [target, setTarget] = useState('main'); // where dictated text goes: the main box or a farmer's card
   const [answers, setAnswers] = useState({});
+  const [tab, setTab] = useState('book'); // book | arzi
+  const [arzi, setArzi] = useState(null);
   const t = S[lang];
+  const tt = TABS[lang];
 
   useEffect(() => { api.meta().then(setMeta).catch(() => setNotice(S.hi.failed)); }, []);
 
@@ -127,6 +140,12 @@ export default function MitraDesk() {
 
   const make = async () => {
     if (!text.trim() || working) return;
+    if (tab === 'arzi') {
+      setWorking(true);
+      setNotice(null);
+      try { setArzi(await mitra.arzi(text, lang)); } catch { setNotice(t.failed); } finally { setWorking(false); }
+      return;
+    }
     setWorking(true);
     setNotice(null);
     try {
@@ -205,8 +224,14 @@ export default function MitraDesk() {
 
       <main className="mx-auto max-w-5xl px-4">
         <section className="rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-paper-200 sm:p-7">
-          <h1 className="text-3xl font-bold leading-tight sm:text-4xl">{t.lead}</h1>
-          <p className="mt-2 max-w-2xl text-lg text-mitti-600">{t.sub}</p>
+          <div className="mb-5 inline-flex rounded-full bg-paper-100 p-1 text-[16px] font-semibold" role="tablist">
+            {['book', 'arzi'].map((k) => (
+              <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setText(''); setNotice(null); }}
+                className={`rounded-full px-5 py-2 transition ${tab === k ? 'bg-white text-mitti-700 shadow-sm' : 'text-mitti-500'}`}>{tt[k]}</button>
+            ))}
+          </div>
+          <h1 className="text-3xl font-bold leading-tight sm:text-4xl">{tab === 'arzi' ? tt.arziLead : t.lead}</h1>
+          <p className="mt-2 max-w-2xl text-lg text-mitti-600">{tab === 'arzi' ? tt.arziSub : t.sub}</p>
 
           <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-start">
             <div className="flex flex-col items-center gap-2">
@@ -245,7 +270,7 @@ export default function MitraDesk() {
                 onChange={(e) => setText(e.target.value)}
                 rows={5}
                 maxLength={4000}
-                placeholder={t.placeholder}
+                placeholder={tab === 'arzi' ? tt.arziPh : t.placeholder}
                 className="w-full resize-y rounded-2xl bg-paper-100 p-4 text-lg leading-relaxed outline-none ring-1 ring-paper-200 placeholder:text-mitti-500 focus:ring-2 focus:ring-hara-500"
               />
               <p className="mt-1 min-h-6 text-sm text-mitti-500" aria-live="polite">
@@ -253,17 +278,24 @@ export default function MitraDesk() {
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" onClick={make} disabled={!text.trim() || working} className="h-12 rounded-full bg-mitti-700 px-6 text-base font-semibold text-white hover:bg-black disabled:opacity-30">
-                  {working ? t.making : t.make}
+                  {working ? t.making : tab === 'arzi' ? tt.arziMake : t.make}
                 </button>
-                <button type="button" onClick={() => setText(SAMPLE[lang])} className="h-12 rounded-full px-4 font-semibold text-hara-700 ring-1 ring-hara-500/40 hover:bg-hara-100">{t.sample}</button>
-                {text && <button type="button" onClick={() => { setText(''); setCards([]); }} className="h-12 rounded-full px-4 font-semibold text-mitti-500 hover:text-mitti-700">{t.clear}</button>}
+                <button type="button" onClick={() => setText((tab === 'arzi' ? ARZI_SAMPLE : SAMPLE)[lang])} className="h-12 rounded-full px-4 font-semibold text-hara-700 ring-1 ring-hara-500/40 hover:bg-hara-100">{t.sample}</button>
+                {text && <button type="button" onClick={() => { setText(''); setCards([]); setArzi(null); }} className="h-12 rounded-full px-4 font-semibold text-mitti-500 hover:text-mitti-700">{t.clear}</button>}
               </div>
             </div>
           </div>
           {notice && <p role="alert" className="mt-4 rounded-2xl bg-genda-100 px-4 py-3 text-hara-900">{notice}</p>}
         </section>
 
-        {cards.length > 0 ? (
+        {tab === 'arzi' ? (
+          arzi && (
+            <section className="mt-6 rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-paper-200 sm:p-7" aria-live="polite">
+              {arzi.missing?.length > 0 && <p className="mb-4 rounded-2xl bg-genda-100 px-4 py-3 font-semibold">{tt.missing} {arzi.missing.map((m) => tt[m]).join(', ')}</p>}
+              <ArziCard c={arzi.card} lang={lang} />
+            </section>
+          )
+        ) : cards.length > 0 ? (
           <section className="mt-6" aria-live="polite">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <p className="text-xl font-bold">{t.farmers(cards.length)}</p>

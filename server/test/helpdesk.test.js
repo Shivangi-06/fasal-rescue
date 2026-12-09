@@ -55,8 +55,9 @@ test('topics are recognised across languages (and chip labels trigger them)', ()
 test('help answers come in the farmer\'s language without any key', async () => {
   const s = createSession('hi');
   let r = await respond(s, 'PM Kisan ka paisa nahi aaya', db, {});
-  assert.equal(r.kind, 'pmkisan');
-  assert.match(r.reply, /155261/);
+  assert.equal(r.kind, 'section', 'a PM-Kisan problem opens "Awaaz se Arzi"');
+  assert.match(r.reply, /155261/, 'with the helpline straight away');
+  s.mode = null;
   assert.equal(s.stage, 'start', 'a question does not start a rescue');
   r = await respond(s, 'பயிர் காப்பீடு', db, {});
   assert.equal(s.lang, 'ta');

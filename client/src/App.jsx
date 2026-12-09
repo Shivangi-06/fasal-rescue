@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { api } from './api.js';
+import { sections as sectionApi, api } from './api.js';
 import { getUI } from './i18n.js';
 import { useVoiceInput, speak, stopSpeaking, errorText } from './voice.js';
 import Header from './components/Header.jsx';
@@ -149,6 +149,22 @@ export default function App() {
   }, [session, photo, busy, applyReply, t]);
 
   const pickPhoto = useCallback(() => fileRef.current?.click(), []);
+
+  // picture tiles: open a section (insurance claim, application, accounts, health, learning)
+  const openSection = useCallback(async (id) => {
+    if (!session || busy) return;
+    stopSpeaking();
+    setNotice(null);
+    try {
+      const prev = session;
+      const { reply, session: next } = await sectionApi.open(session.id, id);
+      applyReply(prev, reply, next);
+      requestAnimationFrame(() => document.getElementById('answer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    } catch {
+      setNotice({ kind: 'error', text: t.serverDown });
+    }
+  }, [session, busy, applyReply, t]);
+  const speakText = useCallback((text) => say(text, lang, null), [say, lang]);
   const onPhotoFile = useCallback(async (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -292,7 +308,7 @@ export default function App() {
               <button className="ml-auto shrink-0 rounded-full bg-paper-100 px-3 py-1.5 text-sm hover:bg-hara-100" onClick={() => say(lastAssistant.text, lang, null)} aria-label="Replay">🔊</button>
             </div>
           )}
-          {screen === 'home' && <VoiceHome {...common} voice={voice} onMic={toggleMic} onPhoto={pickPhoto} languages={meta?.languages || []} onLang={switchLang} />}
+          {screen === 'home' && <VoiceHome {...common} voice={voice} onMic={toggleMic} onPhoto={pickPhoto} languages={meta?.languages || []} onLang={switchLang} onSection={openSection} onSpeak={speakText} />}
           {screen === 'assess' && <Assessment {...common} onMic={toggleMic} onLocation={shareLocation} />}
           {screen === 'matching' && <Matching {...common} />}
           {screen === 'plan' && <RescuePlan {...common} />}

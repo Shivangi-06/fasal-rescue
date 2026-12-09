@@ -9,7 +9,8 @@ import { CROP_IDS, THREAT_IDS, MACHINE_IDS, UNIT_FACTORS } from './nlu.js';
 import { LANG_CODES, PACKS, isLang, languageList } from './lang/index.js';
 import { networkFor } from './network.js';
 import { T } from './i18n.js';
-import { respond, respondPhoto } from './assistant.js';
+import { respond, respondPhoto, openSection } from './assistant.js';
+import { arziFromDictation, SECTION_IDS } from './sections.js';
 import { aiConfig, aiStatus } from './ai.js';
 import { topicLabels, uiStrings } from './helpdesk.js';
 import { wisprConfig, wisprStatus, transcribe, checkAudio, dictionaryFor } from './wispr.js';
@@ -103,6 +104,27 @@ export function createApp({ storeFile = null, staticDir = null, svc = null } = {
     }
     s.updatedAt = Date.now();
     res.json(view(store.save(s)));
+  });
+
+  // picture tiles on the home screen: open a section by tap, then speak
+  app.post('/api/sessions/:id/section', (req, res) => {
+    const s = getSession(req, res);
+    if (!s) return;
+    const id = req.body?.section;
+    if (![...SECTION_IDS, 'home', 'rescue'].includes(id)) return res.status(400).json({ error: 'unknown_section' });
+    if (!['start', 'booked'].includes(s.stage) && id !== 'home') return res.status(409).json({ error: 'rescue_in_progress' });
+    const { reply } = openSection(s, id, db);
+    store.save(s);
+    res.json({ reply, kind: 'section', session: view(s) });
+  });
+
+  // Kisan Mitra: dictate a farmer's problem with Wispr Flow, get a formal application
+  app.post('/api/mitra/arzi', mitraJson, (req, res) => {
+    const text = req.body?.text;
+    if (typeof text !== 'string' || text.trim().split(/\s+/).length < 3) return res.status(400).json({ error: 'text_required' });
+    if (text.length > 2000) return res.status(413).json({ error: 'text_too_long' });
+    const lang = req.body?.lang === 'en' ? 'en' : 'hi';
+    res.json(arziFromDictation(text, lang, db));
   });
 
   app.post('/api/sessions/:id/messages', async (req, res, next) => {

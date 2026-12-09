@@ -40,7 +40,7 @@ cd ../server && npm install && npm start     # http://localhost:3000
 ```bash
 cd server && npm install && npm test
 ```
-61 automated tests cover:
+70 automated tests cover:
 - a full emergency request in each of the 10 languages
 - automatic language detection, including Hindi vs Marathi
 - spoken corrections and negations in regional languages
@@ -52,6 +52,7 @@ cd server && npm install && npm test
 - the crop guide, symptom guidance and photo check (offline, and with Gemini and Claude against a simulated network)
 - the built-in Wispr Flow mic against a simulated Wispr Flow API (key, audio format, Hinglish, errors)
 - the Kisan Mitra desk: splitting one dictation into farmers, shared details, follow-up answers and booking
+- the farmer's sections: insurance claim (72-hour clock), applications, account book with spoken amounts, health triage with 108 first, voice quizzes, and that rescue requests and quick questions still work
 - the HTTP API
 
 ---
@@ -130,6 +131,25 @@ Scheme facts were checked against official sources in Nov 2026; amounts and limi
 - **Automatic switching:** every message is checked for its script (and for Hindi vs Marathi, its marker words). The app then replies in that language. This works especially well with Wispr Flow, which detects the spoken language by itself.
 - **Mixed speech works:** keywords from all languages are merged, so "harvester", "tractor" and numbers are understood in any script.
 - Each language is one file in `server/src/lang/`. Adding a language means adding one file.
+
+## One voice for the farmer's whole season
+
+Most farmers we build for cannot read forms. So the home screen is one big mic plus eight picture tiles (each says its name), and everything below works by speaking. Hindi and English are complete; other languages fall back to Hindi for these sections.
+
+| Tile | Hackathon track | What the farmer says | What they get |
+| --- | --- | --- | --- |
+| 🌾 फसल बचाओ | Small business / livelihoods | "Kal baarish hai, 3 acre dhaan taiyaar hai, harvester chahiye" | Harvester, labour and transport booked before the rain, tracked on a live map |
+| 🛡️ बीमा क्लेम | Civic services | "Kal ole gire, meri 3 acre gehun barbad ho gayi" | A live **72-hour countdown** (PMFBY loss intimation rule), a one-tap call to **14447**, the exact steps, and a ready **intimation letter** |
+| 📝 अर्ज़ी लिखवाओ | Civic services | "PM Kisan ki kist do baar se nahi aayi" | **Awaaz se Arzi**: a formal application to the right office (PM-Kisan, electricity, ration, land records, irrigation), the helpline, and WhatsApp / print / copy |
+| 📒 हिसाब किताब | Small business | "Do quintal dhaan chaar hazaar do sau mein becha" | A spoken account book: sales, costs, balance, loans, "galat hai" to undo |
+| ❤️ सेहत | Healthcare | "Dawa chhidakte samay chakkar aa raha hai" | Urgency in colour, **108** first for emergencies (snake bite, pesticide poisoning, chest pain), safe first aid; never a diagnosis |
+| 🎓 सीखो | Education | "Doosra" / "Haan" | Spoken lessons with voice quizzes and badges: crop insurance, safe spraying, phone fraud (1930), PM-Kisan |
+| 📷 फोटो | | a photo of a crop or a notice | What it shows and what to do (with an AI key) |
+| 💬 कुछ भी पूछो | | any question | Weather, mandi prices, schemes, crop advice |
+
+**Wispr Flow** shows up twice here: every letter is an editable box the Kisan Mitra can correct by speaking with Wispr Flow, and the Kisan Mitra desk has an **अर्ज़ी** tab where one dictation becomes a complete application.
+
+API: `POST /api/sessions/:id/section { section }` opens a tile (`claim`, `arzi`, `khata`, `sehat`, `seekho`, `rescue`, `home`); after that the farmer just talks to `POST /api/sessions/:id/messages`. `POST /api/mitra/arzi { text, lang }` writes an application from one dictation.
 
 ## Story page (`/story`)
 
