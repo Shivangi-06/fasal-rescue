@@ -14,6 +14,7 @@ import { arziFromDictation, SECTION_IDS } from './sections.js';
 import { aiConfig, aiStatus } from './ai.js';
 import { topicLabels, uiStrings } from './helpdesk.js';
 import { wisprConfig, wisprStatus, transcribe, checkAudio, dictionaryFor } from './wispr.js';
+import { impactSummary, isDeleteRequest } from './impact.js';
 import { createMitraSessions, mitraCard, confirmMitra } from './mitra.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -33,7 +34,7 @@ function view(session) {
   return { ...session, booking: bookingView(session.booking) };
 }
 
-export function createApp({ storeFile = null, staticDir = null, svc = null } = {}) {
+export function createApp({ storeFile = null, staticDir = null, svc = null, rateLimit = Number(process.env.RATE_LIMIT) || 240 } = {}) {
   const db = loadDb();
   // services for the help desk: live weather (Open-Meteo, no key) and optional AI (key from .env)
   const services = svc ?? { fetch: process.env.OFFLINE === '1' ? null : globalThis.fetch, ai: aiConfig(), wispr: wisprConfig() };
@@ -43,6 +44,32 @@ export function createApp({ storeFile = null, staticDir = null, svc = null } = {
   const live = new LiveHub(store, db); // real providers on their own phones
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', 1); // Render and tunnels sit in front: use the real client IP
+  // basic security headers (no extra dependency)
+  app.use((_req, res, next) => {
+    res.set({
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'X-Frame-Options': 'SAMEORIGIN',
+      'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=(self)',
+    });
+    next();
+  });
+  // simple per-IP limit on writes, so one phone or script cannot flood the server
+  const hits = new Map();
+  app.use((req, res, next) => {
+    if (req.method === 'GET' || !req.path.startsWith('/api/')) return next();
+    const now = Date.now();
+    const key = req.ip || 'x';
+    const h = hits.get(key);
+    if (!h || now - h.start > 60_000) hits.set(key, { start: now, n: 1 });
+    else if (++h.n > rateLimit) {
+      res.set('Retry-After', String(Math.ceil((h.start + 60_000 - now) / 1000)));
+      return res.status(429).json({ error: 'too_many_requests' });
+    }
+    if (hits.size > 5000) for (const [k, v] of hits) if (now - v.start > 60_000) hits.delete(k);
+    next();
+  });
   const smallJson = express.json({ limit: '20kb' });
   const photoJson = express.json({ limit: '8mb' });
   const audioJson = express.json({ limit: '6mb' });
@@ -85,6 +112,15 @@ export function createApp({ storeFile = null, staticDir = null, svc = null } = {
   app.get('/api/wispr/dictionary', (_req, res) => res.json({ words: dictionary }));
 
   app.get('/api/providers', (_req, res) => res.json(db.providers));
+
+  // live impact numbers, with no personal data (see impact.js for definitions)
+  app.get('/api/impact', (_req, res) => res.json(impactSummary(store.all())));
+
+  // privacy: the farmer can erase their conversation at any time
+  app.delete('/api/sessions/:id', (req, res) => {
+    const gone = store.remove(req.params.id);
+    res.status(gone ? 200 : 404).json({ deleted: gone });
+  });
 
   app.post('/api/sessions', (req, res) => {
     const s = store.save(createSession(req.body?.lang));
@@ -136,6 +172,13 @@ export function createApp({ storeFile = null, staticDir = null, svc = null } = {
       const text = req.body?.text;
       if (typeof text !== 'string') return res.status(400).json({ error: 'text_required' });
       if (text.length > 1000) return res.status(413).json({ error: 'text_too_long' });
+      if (isDeleteRequest(text)) {
+        store.remove(s.id);
+        const reply = s.lang === 'en'
+          ? 'Done. Your conversation has been deleted from our server. You can start fresh any time.'
+          : 'हो गया। आपकी पूरी बातचीत हमारे सर्वर से मिटा दी गई है। जब चाहें, फिर से शुरू कीजिए।';
+        return res.json({ reply, kind: 'deleted', deleted: true });
+      }
       const before = s.transcript.length;
       const { reply, kind } = await respond(s, text, db, services);
       // spoken through Wispr Flow (Wispr Flow mode): mark the farmer's message

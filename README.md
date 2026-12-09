@@ -171,6 +171,12 @@ It respects "reduce motion" settings (everything is shown still).
 
 Fasal Rescue is **one app at one address**. The first screen asks **"आप कौन हैं?"** with three big pictures: 🧑‍🌾 farmer, 🚜 machine or labour provider, 🗣️ Kisan Mitra. The choice is remembered on the device and can be changed any time with 👤 in the header. Older links (`/provider`, `/mitra`) and QR codes (`/?role=provider&id=P01`) open the same app in the right role. `/story` and `/qr` are presentation pages for the stage, not part of the app.
 
+## Trust and impact (for government and funders)
+
+- **`/impact`**: a live impact ledger (farmers helped, rescues and acres, claims inside the 72-hour window, rupees flagged from short bills and below-MSP sales, scams caught, applications, 108 routings, lessons, languages, Wispr Flow share). Built from `GET /api/impact`, which has **no names, phones, villages or message text**. Every number has a written definition (`server/src/impact.js`). Today it includes demo and test conversations.
+- **Privacy, aligned with India's DPDP Act**: only the text of what is said is stored, never audio. Conversations are erased after 3 days. A farmer can say **"मेरा डेटा मिटाओ" / "delete my data"** to erase theirs at once (`DELETE /api/sessions/:id` does the same). The notice is on the first screen, in Hindi and English.
+- **Hardening**: per-IP write limit (`RATE_LIMIT`, default 240/min, answers 429), security headers (`nosniff`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`), body-size caps on every route.
+
 ## Put it online (https link + QR codes)
 
 **Render (free):** sign in at render.com with GitHub, choose **New > Blueprint**, pick this repo, and deploy. `render.yaml` builds the Dockerfile and gives an `https://….onrender.com` link (phones need https for the mic). The free plan sleeps after 15 minutes idle and takes about a minute to wake, so open the link a couple of minutes before a demo. Optional keys (`GEMINI_API_KEY`, `WISPR_API_KEY`) are set in the Render dashboard, never in the repo.

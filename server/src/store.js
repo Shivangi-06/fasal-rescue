@@ -25,6 +25,18 @@ export class SessionStore {
     return this.sessions.get(id) || null;
   }
 
+  all() {
+    this.prune();
+    return [...this.sessions.values()];
+  }
+
+  // the farmer asked to erase their data: drop it from memory and from the file
+  remove(id) {
+    const had = this.sessions.delete(id);
+    if (had) this.flushSoon();
+    return had;
+  }
+
   save(session) {
     this.sessions.set(session.id, session);
     this.prune();

@@ -6,6 +6,7 @@ import MitraDesk from './screens/MitraDesk.jsx';
 import RolePicker from './screens/RolePicker.jsx';
 import Story from './screens/Story.jsx';
 import QrPage from './screens/QrPage.jsx';
+import Impact from './screens/Impact.jsx';
 import { getRole, saveRole, roleFromUrl } from './roles.js';
 import './index.css';
 
@@ -32,6 +33,6 @@ function OneApp() {
 const path = window.location.pathname;
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    {path.startsWith('/story') ? <Story /> : path.startsWith('/qr') ? <QrPage /> : <OneApp />}
+    {path.startsWith('/story') ? <Story /> : path.startsWith('/qr') ? <QrPage /> : path.startsWith('/impact') ? <Impact /> : <OneApp />}
   </StrictMode>,
 );

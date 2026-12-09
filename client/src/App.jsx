@@ -215,15 +215,22 @@ export default function App({ onSwitchRole }) {
     const prev = session;
     setSession((s) => ({ ...s, transcript: [...s.transcript, { role: 'user', text, at: Date.now(), pending: true, via }] }));
     try {
-      const { reply, session: next } = await api.send(session.id, text, via);
-      applyReply(prev, reply, next);
+      const res = await api.send(session.id, text, via);
+      if (res.deleted) {
+        // "मेरा डेटा मिटाओ": the server erased this conversation; start a clean one
+        const fresh = await api.createSession(session.lang).catch(() => null);
+        if (fresh) { storeSession(fresh.id); setSession({ ...fresh, transcript: [...fresh.transcript, { role: 'assistant', text: res.reply, at: Date.now() }] }); } else { try { localStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } }
+        say(res.reply, session.lang, 'start');
+        return;
+      }
+      applyReply(prev, res.reply, res.session);
     } catch {
       setSession((s) => ({ ...s, transcript: s.transcript.filter((m) => !m.pending) }));
       setNotice({ kind: 'error', text: t.serverDown });
     } finally {
       setBusy(false);
     }
-  }, [session, busy, applyReply, t, photo, sendPhoto, wispr]);
+  }, [session, busy, applyReply, t, photo, sendPhoto, wispr, say]);
 
   const onVoiceError = useCallback((code) => {
     setHandsFree(false);

@@ -40,6 +40,16 @@ export default function RolePicker({ onPick }) {
             </button>
           ))}
         </div>
+        <details className="mt-8 rounded-3xl bg-white/70 p-5 text-[16px] text-mitti-600 ring-1 ring-paper-200">
+          <summary className="cursor-pointer font-semibold text-mitti-700">🔒 आपकी जानकारी सुरक्षित है · Your data</summary>
+          <ul className="mt-3 list-disc space-y-1.5 pl-5">
+            <li>हम सिर्फ़ आपकी बोली हुई बात का लिखा हुआ रूप रखते हैं, आवाज़ की रिकॉर्डिंग नहीं। We keep only the text of what you say, never the audio.</li>
+            <li>बातचीत 3 दिन बाद अपने-आप मिट जाती है। Conversations are deleted automatically after 3 days.</li>
+            <li>कभी भी बोलिए “मेरा डेटा मिटाओ”, सब तुरंत मिट जाएगा। Say “delete my data” any time and it is erased at once.</li>
+            <li>हम आपकी जानकारी बेचते नहीं, न विज्ञापन दिखाते हैं। We never sell your data or show ads.</li>
+            <li>गिनती (कितने किसानों की मदद हुई) बिना नाम-पते के होती है। Impact counts carry no names or places.</li>
+          </ul>
+        </details>
       </div>
     </div>
   );
