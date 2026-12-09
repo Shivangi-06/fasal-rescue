@@ -13,7 +13,7 @@
 import { extract, tokenize, parseNumber } from './nlu.js';
 import { label } from './lang/index.js';
 
-export const SECTION_IDS = ['claim', 'arzi', 'khata', 'sehat', 'seekho'];
+export const SECTION_IDS = ['claim', 'arzi', 'khata', 'sehat', 'seekho', 'dhokha'];
 const L = (lang, o) => (o[lang] ?? o.hi);
 const norm = (s) => String(s ?? '').toLowerCase().normalize('NFC').replace(/़/g, '').replace(/ँ/g, 'ं');
 const any = (text, words) => words.some((w) => text.includes(norm(w)));
@@ -29,6 +29,7 @@ export const SECTION_INFO = {
   khata: { icon: '📒', name: { hi: 'हिसाब किताब', en: 'Account book' } },
   sehat: { icon: '❤️', name: { hi: 'सेहत', en: 'Health' } },
   seekho: { icon: '🎓', name: { hi: 'सीखो', en: 'Learn' } },
+  dhokha: { icon: '🔒', name: { hi: 'धोखा जांच', en: 'Fraud check' } },
 };
 
 // ------------------------------------------------------------------ detection
@@ -37,6 +38,7 @@ const KEYS = {
   arzi: ['अर्जी', 'arzi', 'arji', 'application', 'शिकायत', 'shikayat', 'complaint', 'चिट्ठी', 'chitthi', 'letter', 'लिखवाना', 'likhwana', 'किस्त', 'kist', 'qist', 'installment', 'सम्मान निधि', 'samman nidhi', 'pm kisan', 'पीएम किसान', 'पैसा नहीं आया', 'paisa nahi aaya', 'बिजली नहीं', 'bijli nahi', 'ट्रांसफार्मर', 'transformer', 'राशन', 'ration', 'खतौनी', 'khatauni', 'पटवारी', 'patwari', 'पेंशन', 'pension'],
   khata: ['हिसाब', 'hisaab', 'hisab', 'खाता', 'khata', 'बेचा', 'बेची', 'becha', 'bechi', 'sold', 'खरीदा', 'खरीदी', 'kharida', 'kharidi', 'bought', 'खर्च', 'kharch', 'spent', 'मुनाफा', 'munafa', 'profit', 'उधार', 'udhaar', 'udhar'],
   sehat: ['सेहत', 'sehat', 'health', 'बुखार', 'bukhar', 'fever', 'दर्द', 'dard', 'pain', 'खांसी', 'khansi', 'cough', 'उल्टी', 'ulti', 'vomit', 'चक्कर', 'chakkar', 'dizzy', 'सांप', 'saanp', 'sanp', 'snake', 'बेहोश', 'behosh', 'unconscious', 'सांस', 'saans', 'breath', 'दस्त', 'dast', 'diarrh', 'बीमार', 'bimar', 'sick', 'डॉक्टर', 'doctor', 'खून', 'bleeding', 'ज़हर', 'जहर', 'zehar', 'poison', 'लू लग', 'loo lag', 'heatstroke', 'कुत्ते ने काट', 'kutte ne kaat', 'dog bit'],
+  dhokha: ['धोखा', 'dhokha', 'fraud', 'scam', 'ठगी', 'thagi', 'फर्जी', 'farzi', 'fake', 'otp', 'ओटीपी', 'लॉटरी', 'lottery', 'इनाम', 'inaam', 'व्यापारी', 'vyapari', 'trader', 'आढ़ती', 'aadhti', 'msp', 'एमएसपी', 'समर्थन मूल्य', 'सही दाम', 'sahi daam', 'sahi bhav', 'कम दाम', 'kam daam', 'anydesk', 'link bheja', 'लिंक भेजा', 'kyc'],
   seekho: ['सीखना', 'सीखो', 'seekhna', 'seekho', 'sikhao', 'सिखाओ', 'learn', 'quiz', 'क्विज', 'पढ़ाई', 'padhai', 'सवाल पूछो', 'sawal pucho', 'teach me'],
 };
 const EXIT = ['वापस', 'wapas', 'home', 'होम', 'मेन्यू', 'menu', 'बंद करो', 'band karo', 'exit', 'stop'];
@@ -45,7 +47,7 @@ const EXIT = ['वापस', 'wapas', 'home', 'होम', 'मेन्यू'
 export function detectSection(text) {
   const t = norm(text);
   // order matters: a symptom wins over "dawa" etc., a damaged crop over "fasal"
-  for (const id of ['sehat', 'claim', 'arzi', 'khata', 'seekho']) if (any(t, KEYS[id])) return id;
+  for (const id of ['sehat', 'dhokha', 'claim', 'arzi', 'khata', 'seekho']) if (any(t, KEYS[id])) return id;
   return null;
 }
 export const isExit = (text) => { const t = norm(text); return t.split(/\s+/).length <= 4 && any(t, EXIT); };
@@ -384,6 +386,104 @@ function sehatStep(st, text, lang) {
   };
 }
 
+
+// ------------------------------------------------------------------ 6. Dhokha jaanch: nobody can fool the farmer
+// Minimum Support Prices (₹/quintal), from Government of India announcements.
+const MSP = {
+  paddy: { v: 2441, season: { hi: 'खरीफ 2026-27', en: 'Kharif 2026-27' } },
+  wheat: { v: 2585, season: { hi: 'रबी 2026-27', en: 'Rabi 2026-27' } },
+  mustard: { v: 6200, season: { hi: 'रबी 2026-27', en: 'Rabi 2026-27' } },
+  groundnut: { v: 7263, season: { hi: 'खरीफ 2025-26', en: 'Kharif 2025-26' } },
+  soybean: { v: 5328, season: { hi: 'खरीफ 2025-26', en: 'Kharif 2025-26' } },
+  cotton: { v: 7710, season: { hi: 'खरीफ 2025-26 (मीडियम रेशा)', en: 'Kharif 2025-26 (medium staple)' } },
+};
+const SCAM = [
+  { id: 'otp', score: 3, w: ['otp', 'ओटीपी', 'पिन', ' pin', 'cvv', 'password', 'पासवर्ड'], hi: 'OTP, पिन या पासवर्ड मांगा जा रहा है। बैंक और सरकार यह कभी नहीं मांगते।', en: 'They ask for an OTP, PIN or password. Banks and the government never ask for these.' },
+  { id: 'remote', score: 3, w: ['anydesk', 'teamviewer', 'quicksupport', 'screen share', 'स्क्रीन शेयर', 'ऐप डाउनलोड', 'app download'], hi: 'फ़ोन पर कोई ऐप डलवाकर आपका फ़ोन चलाना चाहते हैं।', en: 'They want you to install an app to control your phone.' },
+  { id: 'fee', score: 3, w: ['फीस', 'fees', 'fee', 'शुल्क', 'processing', 'पहले पैसे', 'pehle paise', 'advance', 'एडवांस', 'जमा करो', 'jama karo', 'रजिस्ट्रेशन चार्ज', 'registration charge'], hi: 'लोन, सब्सिडी, नौकरी या किस्त के लिए पहले पैसे मांगना धोखा है।', en: 'Asking money first for a loan, subsidy, job or installment is a fraud.' },
+  { id: 'prize', score: 3, w: ['लॉटरी', 'lottery', 'इनाम', 'inaam', 'prize', 'जीता', 'jeeta', 'jeete', 'you have won', 'kbc', 'gift', 'गिफ्ट'], hi: 'बिना टिकट लॉटरी या इनाम जीतने का संदेश हमेशा झूठा होता है।', en: 'A prize or lottery you never entered is always fake.' },
+  { id: 'link', score: 2, w: ['link', 'लिंक', 'click', 'क्लिक', 'http', 'www.', '.apk', 'apk'], hi: 'अनजान लिंक पर क्लिक करवाना या फ़ाइल डलवाना धोखे का तरीका है।', en: 'Pushing you to click an unknown link or install a file is a fraud trick.' },
+  { id: 'threat', score: 2, w: ['बंद हो जाएगा', 'band ho jayega', 'block ho', 'ब्लॉक', 'बिजली काट', 'bijli kaat', 'bijli kat', 'arrest', 'गिरफ्तार', 'पुलिस', 'police', 'cbi', 'court', 'कोर्ट'], hi: 'डराकर जल्दी कुछ करवाना (खाता बंद, बिजली कटेगी, गिरफ्तारी) धोखेबाज़ों का तरीका है।', en: 'Scaring you to act fast (account blocked, power cut, arrest) is how fraudsters work.' },
+  { id: 'kyc', score: 1, w: ['kyc', 'केवाईसी', 'आधार अपडेट', 'aadhaar update', 'खाता अपडेट', 'account update'], hi: 'KYC या खाता अपडेट के नाम पर फ़ोन/मैसेज अक्सर धोखा होता है। सीधे बैंक शाखा जाइए।', en: 'Calls or messages about KYC or account updates are often fraud. Go to the bank branch yourself.' },
+  { id: 'urgent', score: 1, w: ['तुरंत', 'turant', 'आज ही', 'aaj hi', '24 घंटे', '24 ghante', 'urgent', 'immediately', 'जल्दी करो', 'jaldi karo'], hi: 'बहुत जल्दी करने का दबाव डाला जा रहा है।', en: 'They are rushing you.' },
+];
+const RATE_RE = /(\d+(?:\.\d+)?)\s*(?:रुपये|रुपए|rupaye|rupees|rs|₹)?\s*(?:के|ke|ka|का|की|ki)?\s*(?:रेट|rate|भाव|bhav|दाम|daam|हिसाब|hisaab)|(?:रेट|rate|भाव|bhav|दाम|daam)\s*(?:से|se|of|=|:)?\s*(\d+(?:\.\d+)?)/i;
+const PER_KG_RE = /(किलो|kilo|kg)/i;
+
+function quintals(text) {
+  const q = QTY_RE.exec(text.replace(/(\d),(\d)/g, '$1$2'));
+  if (!q) return null;
+  const n = /^\d/.test(q[1]) ? Number(q[1]) : parseNumber(norm(q[1]));
+  if (!n) return null;
+  return /किलो|kilo|kg/i.test(q[2]) ? n / 100 : /टन|ton/i.test(q[2]) ? n * 10 : n;
+}
+
+function priceCheck(text, lang, db) {
+  const ext = extract(text, { villages: db.villages, lang });
+  const crop = ext.crop && MSP[ext.crop] ? ext.crop : null;
+  const nums = amounts(text.replace(/(\d),(\d)/g, '$1$2'));
+  const qty = quintals(text);
+  const rateM = RATE_RE.exec(text.replace(/(\d),(\d)/g, '$1$2'));
+  let rate = rateM ? Number(rateM[1] || rateM[2]) : null;
+  const others = nums.filter((n) => n !== rate && n !== (qty && !/किलो|kilo|kg/i.test(text) ? qty : -1));
+  // a bill: quantity, rate and what was paid
+  if (qty && rate && others.length) {
+    const paid = Math.max(...others);
+    const expected = Math.round(qty * rate);
+    const short = expected - paid;
+    const reply = short > 0
+      ? L(lang, { hi: `हिसाब गलत है। ${qty} क्विंटल × ${inr(rate)} = ${inr(expected)} बनते हैं, पर आपको ${inr(paid)} मिले। ${inr(short)} कम हैं। व्यापारी से पक्की रसीद और बाकी पैसे मांगिए।`, en: `The bill is wrong. ${qty} quintal × ${inr(rate)} = ${inr(expected)}, but you got ${inr(paid)}. You are short by ${inr(short)}. Ask the trader for a proper receipt and the rest of the money.` })
+      : L(lang, { hi: `हिसाब सही है: ${qty} क्विंटल × ${inr(rate)} = ${inr(expected)}।`, en: `The bill is right: ${qty} quintal × ${inr(rate)} = ${inr(expected)}.` });
+    return { reply, card: { type: 'bill', qty, rate, expected, paid, short: Math.max(0, short) } };
+  }
+  if (!rate && crop && others.length) rate = Math.max(...others);
+  if (rate && PER_KG_RE.test(text) && rate < 500) rate *= 100; // "20 rupaye kilo" -> ₹2,000 per quintal
+  if (crop && rate) {
+    const m = MSP[crop];
+    const diff = m.v - rate;
+    const cropName = cropLabel(lang, crop);
+    const steps = L(lang, {
+      hi: ['सरकारी खरीद केंद्र पर MSP पर बेच सकते हैं, पहले राज्य के खरीद पोर्टल या केंद्र पर नाम दर्ज कराएं।', 'कई व्यापारियों से भाव पूछिए, और e-NAM मंडी भाव भी देखिए।', 'तौल अपने सामने करवाइए और हर बिक्री की पक्की रसीद लीजिए।'],
+      en: ['You can sell at MSP at a government procurement centre; register first on the state procurement portal or at the centre.', 'Ask several traders, and check e-NAM mandi prices too.', 'Watch the weighing yourself and take a proper receipt for every sale.'],
+    });
+    const reply = diff > 0
+      ? L(lang, { hi: `सावधान: ${cropName} का सरकारी समर्थन मूल्य (MSP, ${m.season.hi}) ${inr(m.v)} प्रति क्विंटल है। व्यापारी ${inr(rate)} दे रहा है, यानी ${inr(diff)} प्रति क्विंटल कम।${qty ? ` ${qty} क्विंटल पर ${inr(diff * qty)} का नुकसान।` : ''}`, en: `Careful: the government support price (MSP, ${m.season.en}) for ${cropName} is ${inr(m.v)} per quintal. The trader offers ${inr(rate)}, which is ${inr(diff)} less per quintal.${qty ? ` On ${qty} quintal you lose ${inr(diff * qty)}.` : ''}` })
+      : L(lang, { hi: `ठीक भाव है: व्यापारी ${inr(rate)} दे रहा है, जो MSP ${inr(m.v)} (${m.season.hi}) से कम नहीं है।`, en: `A fair price: the trader offers ${inr(rate)}, not below the MSP of ${inr(m.v)} (${m.season.en}).` });
+    return { reply, card: { type: 'daam', crop, cropName, offered: rate, msp: m.v, season: L(lang, m.season), diff, qty, loss: diff > 0 && qty ? diff * qty : 0, steps: diff > 0 ? steps : steps.slice(2) } };
+  }
+  return null;
+}
+
+function scamCheck(text, lang) {
+  const t = ` ${norm(text)} `;
+  const hits = SCAM.filter((x) => any(t, x.w));
+  const score = hits.reduce((s, x) => s + x.score, 0);
+  const level = score >= 3 ? 'red' : score >= 2 ? 'amber' : 'green';
+  const title = L(lang, {
+    red: { hi: 'यह धोखा है। कुछ भी न बताएं, न पैसे भेजें।', en: 'This is a fraud. Share nothing and send no money.' },
+    amber: { hi: 'सावधान, यह धोखा हो सकता है।', en: 'Careful, this may be a fraud.' },
+    green: { hi: 'इसमें धोखे के साफ़ निशान नहीं मिले।', en: 'No clear signs of fraud found.' },
+  }[level]);
+  const reasons = hits.map((h) => L(lang, h));
+  const steps = L(lang, level === 'green'
+    ? { hi: ['फिर भी OTP, पिन या पासवर्ड कभी किसी को न बताएं।', 'शक हो तो सीधे बैंक शाखा या सरकारी दफ़्तर जाकर पूछें।'], en: ['Still, never share an OTP, PIN or password.', 'If in doubt, ask at the bank branch or government office yourself.'] }
+    : { hi: ['फ़ोन काट दें, मैसेज का जवाब न दें, लिंक न खोलें।', 'नंबर ब्लॉक करें।', 'पैसे कट गए हों तो तुरंत 1930 पर फ़ोन करें या cybercrime.gov.in पर शिकायत करें।', 'सरकारी योजना की बात हो तो सीधे बैंक या कृषि दफ़्तर से पूछें।'], en: ['Hang up, do not reply, do not open links.', 'Block the number.', 'If money was taken, call 1930 at once or report at cybercrime.gov.in.', 'For anything about a scheme, ask your bank or agriculture office directly.'] });
+  const reply = `${title} ${reasons.join(' ')} ${level !== 'green' ? L(lang, { hi: 'धोखा हो जाए तो 1930 पर फ़ोन करें।', en: 'If cheated, call 1930.' }) : ''}`.trim();
+  return { reply, card: { type: 'dhokha', level, title, reasons, steps, call: level === 'green' ? null : '1930' } };
+}
+
+function dhokhaStep(st, text, lang, db) {
+  const t = norm(text);
+  const words = t.split(/\s+/).filter(Boolean);
+  const price = priceCheck(text, lang, db);
+  if (price) return price;
+  if (words.length >= 4 && !(words.length <= 6 && any(t, ['धोखा जांच', 'dhokha jaanch', 'fraud check']))) return scamCheck(text, lang);
+  return { reply: L(lang, {
+    hi: 'धोखा जांच। तीन चीज़ें जांच सकता हूं। एक: कोई फ़ोन या मैसेज आया हो तो बोलकर बताइए या उसकी फ़ोटो दिखाइए। दो: व्यापारी का भाव बोलिए, जैसे "व्यापारी धान का 1900 दे रहा है"। तीन: बिल बोलिए, जैसे "5 क्विंटल 2400 के रेट से, 11000 दिए"।',
+    en: 'Fraud check. I can check three things. One: a call or message you got; say it or show a photo. Two: a trader\'s price, like "the trader offers 1900 for paddy". Three: a bill, like "5 quintal at 2400 rate, paid 11000".',
+  }) };
+}
+
 // ------------------------------------------------------------------ 5. Seekho (spoken lessons + quizzes)
 const LESSONS = [
   { id: 'bima', icon: '🛡️', title: { hi: 'फसल बीमा का 72 घंटे का नियम', en: "Crop insurance's 72-hour rule" },
@@ -411,6 +511,14 @@ const LESSONS = [
       { q: { hi: 'क्या eKYC ज़रूरी है?', en: 'Is eKYC mandatory?' }, opts: { hi: ['हां', 'नहीं'], en: ['Yes', 'No'] }, a: 0 },
     ] },
 ];
+LESSONS.unshift({ id: 'ginti', icon: '🔢', title: { hi: 'नंबर और पैसे पढ़ना', en: 'Reading numbers and money' },
+  teach: { hi: 'पढ़ना सीखना नंबर से शुरू करते हैं। दाम, फ़ोन नंबर और तौल सब नंबर में लिखे होते हैं। स्क्रीन पर बड़ा लिखा नंबर देखिए और बोलिए कि क्या लिखा है।', en: "Let's start reading with numbers. Prices, phone numbers and weights are all written in numbers. Look at the big number on the screen and say what it says." },
+  qs: [
+    { show: '₹2,441', q: { hi: 'यह कितने रुपये हैं?', en: 'How much money is this?' }, opts: { hi: ['दो सौ चौवालीस', 'दो हज़ार चार सौ इकतालीस', 'चौबीस हज़ार'], en: ['Two hundred forty-four', 'Two thousand four hundred forty-one', 'Twenty-four thousand'] }, vals: [244, 2441, 24000], a: 1 },
+    { show: '108', q: { hi: 'यह किस चीज़ का नंबर है?', en: 'What is this number for?' }, opts: { hi: ['एंबुलेंस', 'फसल बीमा', 'पीएम किसान'], en: ['Ambulance', 'Crop insurance', 'PM-Kisan'] }, a: 0 },
+    { show: '5 क्विंटल', q: { hi: '5 क्विंटल में कितने किलो होते हैं?', en: 'How many kilos are in 5 quintal?' }, opts: { hi: ['50 किलो', '500 किलो', '5000 किलो'], en: ['50 kilo', '500 kilo', '5000 kilo'] }, vals: [50, 500, 5000], a: 1 },
+  ] });
+
 const ORD = [
   ['पहला', 'पहली', 'pehla', 'pahla', 'pehli', 'first', 'एक', 'ek', 'one', '1'],
   ['दूसरा', 'दूसरी', 'doosra', 'dusra', 'doosri', 'second', 'दो', 'do', 'two', '2'],
@@ -442,7 +550,7 @@ function pickOption(text, opts) {
 const quizCard = (st, lang, extra = {}) => {
   const les = LESSONS.find((x) => x.id === st.lesson);
   const q = les?.qs[st.q];
-  return { type: 'seekho', lessons: LESSONS.map((x) => ({ id: x.id, icon: x.icon, title: L(lang, x.title), done: (st.done || []).includes(x.id) })), lesson: les ? { id: les.id, icon: les.icon, title: L(lang, les.title) } : null, q: q ? { n: st.q + 1, of: les.qs.length, text: L(lang, q.q), opts: L(lang, q.opts) } : null, score: st.score || 0, ...extra };
+  return { type: 'seekho', lessons: LESSONS.map((x) => ({ id: x.id, icon: x.icon, title: L(lang, x.title), done: (st.done || []).includes(x.id) })), lesson: les ? { id: les.id, icon: les.icon, title: L(lang, les.title) } : null, q: q ? { n: st.q + 1, of: les.qs.length, text: L(lang, q.q), opts: L(lang, q.opts), show: q.show || null } : null, score: st.score || 0, ...extra };
 };
 function askQ(st, lang) {
   const les = LESSONS.find((x) => x.id === st.lesson);
@@ -454,11 +562,11 @@ function seekhoStep(st, text, lang) {
   const t = norm(text);
   // choosing a lesson
   if (!st.lesson) {
-    let idx = LESSONS.findIndex((x) => (x.id === 'bima' && any(t, ['बीमा', 'bima', 'insurance'])) || (x.id === 'spray' && any(t, ['दवा', 'dawa', 'spray', 'छिड़'])) || (x.id === 'fraud' && any(t, ['धोखा', 'dhokha', 'fraud', 'otp'])) || (x.id === 'pmkisan' && any(t, ['पीएम', 'pm kisan', 'किसान सम्मान'])));
+    let idx = LESSONS.findIndex((x) => (x.id === 'bima' && any(t, ['बीमा', 'bima', 'insurance'])) || (x.id === 'spray' && any(t, ['दवा', 'dawa', 'spray', 'छिड़'])) || (x.id === 'fraud' && any(t, ['धोखा', 'dhokha', 'fraud', 'otp'])) || (x.id === 'pmkisan' && any(t, ['पीएम', 'pm kisan', 'किसान सम्मान'])) || (x.id === 'ginti' && any(t, ['नंबर', 'number', 'ginti', 'गिनती', 'पढ़ना', 'padhna', 'read'])));
     if (idx < 0 && st.asked === 'lesson') idx = pickOption(text, LESSONS.map((x) => L(lang, x.title)));
     if (idx < 0) {
       st.asked = 'lesson';
-      const list = LESSONS.map((x, i) => `${i + 1}. ${L(lang, x.title)}`).join('। ');
+      const list = LESSONS.map((x, i) => `${i + 1}. ${L(lang, x.title)}`).join(lang === 'en' ? '. ' : '। ');
       return { reply: L(lang, { hi: `क्या सीखना चाहेंगे? ${list}। नंबर या नाम बोलिए।`, en: `What would you like to learn? ${list}. Say the number or name.` }), card: quizCard(st, lang) };
     }
     st.lesson = LESSONS[idx].id;
@@ -472,7 +580,9 @@ function seekhoStep(st, text, lang) {
   const les = LESSONS.find((x) => x.id === st.lesson);
   const q = les.qs[st.q];
   const opts = L(lang, q.opts);
-  const pick = pickOption(text, opts);
+  const said = amounts(text);
+  let pick = q.vals ? q.vals.findIndex((v) => said.includes(v)) : -1;
+  if (pick < 0) pick = pickOption(text, opts);
   if (pick < 0) return { reply: L(lang, { hi: `पहला, दूसरा या तीसरा बोलिए। ${askQ(st, lang)}`, en: `Say one, two or three. ${askQ(st, lang)}` }), card: quizCard(st, lang) };
   const right = pick === q.a;
   if (right) st.score += 1;
@@ -501,6 +611,7 @@ export function startSection(session, id, lang, text, db) {
   session.sec = { ...(session.sec || {}), [id]: id === 'khata' ? { book: session.sec?.khata?.book || [] } : id === 'seekho' ? { score: session.sec?.seekho?.score || 0, done: session.sec?.seekho?.done || [] } : {} };
   if (text) return sectionStep(session, text, lang, db);
   if (id === 'seekho') return seekhoStep(session.sec.seekho, '', lang);
+  if (id === 'dhokha') return dhokhaStep(session.sec.dhokha, '', lang, db);
   if (id === 'khata' && session.sec.khata.book.length) return { reply: L(lang, INTRO.khata), card: khataCard(session.sec.khata.book, lang) };
   return { reply: L(lang, INTRO[id]) };
 }
@@ -524,6 +635,7 @@ export function sectionStep(session, text, lang, db) {
   if (id === 'khata') return khataStep(st, text, lang, db);
   if (id === 'sehat') return sehatStep(st, text, lang);
   if (id === 'seekho') return seekhoStep(st, text, lang);
+  if (id === 'dhokha') return dhokhaStep(st, text, lang, db);
   return { reply: '' };
 }
 

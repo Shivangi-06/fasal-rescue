@@ -44,7 +44,8 @@ test('Wispr mic: audio goes to the Wispr Flow API with the key, Hinglish languag
     assert.equal(r.body.engine, 'wispr-flow');
     assert.equal(sent.url, WISPR_URL);
     assert.equal(sent.headers.authorization, 'Bearer test-key');
-    assert.deepEqual(sent.body.language, ['hi', 'en']);
+    assert.equal(sent.body.language[0], 'hi');
+    assert.ok(['ta', 'en', 'bn'].every((l) => sent.body.language.includes(l)), 'Wispr may detect any app language');
     assert.equal(sent.body.audio, WAV);
     assert.ok(sent.body.context.dictionary_context.includes('Kanke'));
   } finally {
@@ -65,7 +66,8 @@ test('Wispr mic: bad audio is refused and a Wispr error is reported, not crashed
     srv.close();
   }
   assert.equal(checkAudio(WAV, 10), 'audio_too_long');
-  assert.deepEqual(languagesFor('ta'), ['ta', 'en']);
+  assert.equal(languagesFor('ta')[0], 'ta');
+  assert.equal(languagesFor('ta').length, 10);
 });
 
 test('Kisan Mitra: one dictation is split into one rescue per farmer, shared details apply to all', () => {

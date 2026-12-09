@@ -2,6 +2,7 @@
 // carry the meaning; every card can be read aloud, and letters can be shared,
 // printed, or changed by speaking into them with Wispr Flow.
 import { useEffect, useState } from 'react';
+import { translate, canTranslate, TRANSLATABLE, LANG_NAMES } from '../translate.js';
 
 const inr = (n) => `₹${Math.round(n || 0).toLocaleString('en-IN')}`;
 const T = {
@@ -12,6 +13,9 @@ const T = {
     earned: 'कमाई', spent: 'खर्च', net: 'बचत', loan: 'उधार लिया', recent: 'हाल की एंट्री', sale: 'बिक्री', expense: 'खर्च', lent: 'उधार दिया', loanE: 'उधार लिया',
     call108: '108 पर फ़ोन करें', ambulance: 'एंबुलेंस मुफ़्त है', score: 'स्कोर', badge: 'बैज मिला', question: 'सवाल', of: 'में से', learnMore: 'अगला पाठ चुनिए',
     levels: { red: 'तुरंत मदद', amber: 'आज ही ध्यान दें', green: 'घर पर देखभाल' }, acres: 'एकड़',
+    inLang: 'किस भाषा में चाहिए?', why: 'क्यों', whatNow: 'अब क्या करें', fraud: { red: 'धोखा!', amber: 'सावधान', green: 'ठीक लगता है' },
+    msp: 'सरकारी समर्थन मूल्य (MSP)', offered: 'व्यापारी का भाव', perQ: 'प्रति क्विंटल', less: 'कम', loss: 'आपका नुकसान', fair: 'ठीक भाव', billOk: 'हिसाब सही है', billShort: 'पैसे कम मिले',
+    should: 'बनते हैं', got: 'मिले', report: 'शिकायत करें',
   },
   en: {
     timeLeft: 'Time left to claim', late: '72 hours have passed. Still call today', call: 'Call', steps: 'What to do now', letter: 'Your letter',
@@ -20,6 +24,9 @@ const T = {
     earned: 'Earned', spent: 'Spent', net: 'Balance', loan: 'Borrowed', recent: 'Recent entries', sale: 'Sale', expense: 'Expense', lent: 'Lent', loanE: 'Borrowed',
     call108: 'Call 108', ambulance: 'The ambulance is free', score: 'Score', badge: 'Badge earned', question: 'Question', of: 'of', learnMore: 'Pick the next lesson',
     levels: { red: 'Get help now', amber: 'Act today', green: 'Care at home' }, acres: 'acres',
+    inLang: 'Which language?', why: 'Why', whatNow: 'What to do now', fraud: { red: 'Fraud!', amber: 'Careful', green: 'Looks OK' },
+    msp: 'Government support price (MSP)', offered: "Trader's price", perQ: 'per quintal', less: 'less', loss: 'Your loss', fair: 'Fair price', billOk: 'The bill is right', billShort: 'You were paid less',
+    should: 'Should be', got: 'You got', report: 'Report',
   },
 };
 const tr = (lang) => T[lang] || T.hi;
@@ -45,7 +52,16 @@ export function Letter({ text, lang, onSpeak, title }) {
   const t = tr(lang);
   const [body, setBody] = useState(text);
   const [copied, setCopied] = useState(false);
-  useEffect(() => setBody(text), [text]);
+  const [inLang, setInLang] = useState(lang);
+  const [working, setWorking] = useState(false);
+  useEffect(() => { setBody(text); setInLang(lang); }, [text, lang]);
+  const switchLang = async (l) => {
+    if (l === inLang) return;
+    setWorking(true);
+    const out = l === lang ? text : await translate(text, lang, l);
+    setWorking(false);
+    if (out) { setBody(out); setInLang(l); }
+  };
   const print = () => {
     const w = window.open('', '_blank', 'width=720,height=900');
     if (!w) return;
@@ -58,6 +74,15 @@ export function Letter({ text, lang, onSpeak, title }) {
   return (
     <div className="mt-5">
       <p className="mb-2 text-[15px] font-semibold text-mitti-500">{title || t.letter}</p>
+      {canTranslate() && (
+        <div className="mb-2 flex flex-wrap items-center gap-1.5" role="group" aria-label={t.inLang}>
+          <span className="mr-1 text-[14px] text-mitti-500">{t.inLang}</span>
+          {TRANSLATABLE.map((l) => (
+            <button key={l} type="button" onClick={() => switchLang(l)} aria-pressed={inLang === l} disabled={working}
+              className={`rounded-full px-3 py-1 text-[14px] font-semibold ${inLang === l ? 'bg-mitti-700 text-white' : 'bg-white ring-1 ring-paper-200'}`}>{LANG_NAMES[l]}</button>
+          ))}
+        </div>
+      )}
       <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={Math.min(16, body.split('\n').length + 2)} aria-label={title || t.letter}
         className="w-full resize-y rounded-2xl bg-paper-100 p-4 font-[inherit] text-[16px] leading-relaxed text-mitti-700 outline-none ring-1 ring-paper-200 focus:ring-2 focus:ring-lilac-600" />
       <p className="mt-1 flex items-center gap-1.5 text-[14px] text-mitti-500"><span className="h-2 w-2 rounded-full bg-lilac-600" aria-hidden />{t.editWispr}</p>
@@ -65,7 +90,7 @@ export function Letter({ text, lang, onSpeak, title }) {
         <a href={`https://wa.me/?text=${encodeURIComponent(body)}`} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-full bg-[#25D366] px-4 font-semibold text-white">💬 {t.share}</a>
         <button type="button" onClick={print} className="h-11 rounded-full bg-white px-4 font-semibold ring-1 ring-paper-200 hover:ring-hara-500">🖨️ {t.print}</button>
         <button type="button" onClick={copy} className="h-11 rounded-full bg-white px-4 font-semibold ring-1 ring-paper-200 hover:ring-hara-500">{copied ? `✓ ${t.copied}` : `📋 ${t.copy}`}</button>
-        {onSpeak && <button type="button" onClick={() => onSpeak(body)} className="h-11 rounded-full bg-white px-4 font-semibold ring-1 ring-paper-200 hover:ring-hara-500">🔊 {t.listen}</button>}
+        {onSpeak && <button type="button" onClick={() => onSpeak(body, inLang)} className="h-11 rounded-full bg-white px-4 font-semibold ring-1 ring-paper-200 hover:ring-hara-500">🔊 {t.listen}</button>}
       </div>
     </div>
   );
@@ -192,6 +217,7 @@ function SeekhoCard({ c, lang, onAnswer, onLesson }) {
         <div className="rounded-3xl bg-lilac-100 p-5">
           <p className="text-[15px] font-semibold text-mitti-600">{c.lesson.icon} {c.lesson.title} · {t.question} {c.q.n} {t.of} {c.q.of}</p>
           {c.teach && <p className="mt-2 text-[16px] leading-relaxed text-mitti-700">{c.teach}</p>}
+          {c.q.show && <p className="mt-4 rounded-3xl bg-white py-6 text-center font-display text-7xl font-bold tracking-tight text-mitti-700 sm:text-8xl">{c.q.show}</p>}
           <p className="mt-3 text-2xl font-bold leading-snug">{c.q.text}</p>
           <div className="mt-4 grid gap-2 sm:grid-cols-3">
             {c.q.opts.map((o, i) => (
@@ -218,12 +244,83 @@ function SeekhoCard({ c, lang, onAnswer, onLesson }) {
   );
 }
 
+function DhokhaCard({ c, lang }) {
+  const t = tr(lang);
+  const tone = { red: 'bg-kumkum-600 text-white', amber: 'bg-genda-100 text-mitti-700', green: 'bg-hara-100 text-mitti-700' }[c.level];
+  const icon = { red: '🚫', amber: '⚠️', green: '✅' }[c.level];
+  return (
+    <div>
+      <div className={`rounded-3xl p-5 ${tone}`}>
+        <p className="text-4xl font-bold">{icon} {t.fraud[c.level]}</p>
+        <p className="mt-1 text-xl font-semibold leading-snug">{c.title}</p>
+        {c.call && <a href="tel:1930" className="mt-4 inline-flex h-14 items-center gap-3 rounded-full bg-white px-6 text-xl font-bold text-kumkum-600 shadow-lg">📞 {t.report} 1930</a>}
+      </div>
+      {c.reasons.length > 0 && (
+        <div className="mt-5">
+          <p className="mb-2 text-[15px] font-semibold text-mitti-500">{t.why}</p>
+          <ul className="space-y-2">{c.reasons.map((r) => <li key={r} className="flex gap-2 text-[17px]"><span aria-hidden>❗</span>{r}</li>)}</ul>
+        </div>
+      )}
+      <Steps title={t.whatNow} steps={c.steps} tone={c.level === 'red' ? 'red' : 'hara'} />
+    </div>
+  );
+}
+
+function DaamCard({ c, lang }) {
+  const t = tr(lang);
+  const low = c.diff > 0;
+  const max = Math.max(c.msp, c.offered);
+  const bar = (v, cls, label) => (
+    <div>
+      <div className="flex justify-between text-[15px] font-semibold"><span>{label}</span><span className="tabular-nums">{inr(v)}</span></div>
+      <div className="mt-1 h-5 overflow-hidden rounded-full bg-paper-200"><div className={`h-full rounded-full ${cls}`} style={{ width: `${(v / max) * 100}%` }} /></div>
+    </div>
+  );
+  return (
+    <div>
+      <div className={`rounded-3xl p-5 ${low ? 'bg-kumkum-100' : 'bg-hara-100'}`}>
+        <p className="text-[15px] font-semibold">🌾 {c.cropName} · {t.perQ}</p>
+        {low ? (
+          <p className="mt-1 font-display text-5xl font-bold tracking-tight text-kumkum-600">{inr(c.diff)} {t.less}</p>
+        ) : (
+          <p className="mt-1 font-display text-4xl font-bold text-hara-700">✅ {t.fair}</p>
+        )}
+        {c.loss > 0 && <p className="mt-1 text-lg font-semibold text-kumkum-600">{t.loss}: {inr(c.loss)} ({c.qty} q)</p>}
+        <div className="mt-4 space-y-3">
+          {bar(c.msp, 'bg-hara-600', `${t.msp} · ${c.season}`)}
+          {bar(c.offered, low ? 'bg-kumkum-600' : 'bg-hara-500', t.offered)}
+        </div>
+      </div>
+      <Steps title={t.whatNow} steps={c.steps} />
+    </div>
+  );
+}
+
+function BillCard({ c, lang }) {
+  const t = tr(lang);
+  const short = c.short > 0;
+  return (
+    <div className={`rounded-3xl p-5 ${short ? 'bg-kumkum-100' : 'bg-hara-100'}`}>
+      <p className="text-3xl font-bold">{short ? `❗ ${t.billShort}` : `✅ ${t.billOk}`}</p>
+      <p className="mt-3 font-display text-3xl font-bold tabular-nums tracking-tight">{c.qty} q × {inr(c.rate)} = {inr(c.expected)}</p>
+      <div className="mt-4 grid grid-cols-2 gap-3 text-center">
+        <div className="rounded-2xl bg-white p-3"><p className="text-[14px] text-mitti-500">{t.should}</p><p className="text-2xl font-bold tabular-nums">{inr(c.expected)}</p></div>
+        <div className="rounded-2xl bg-white p-3"><p className="text-[14px] text-mitti-500">{t.got}</p><p className={`text-2xl font-bold tabular-nums ${short ? 'text-kumkum-600' : ''}`}>{inr(c.paid)}</p></div>
+      </div>
+      {short && <p className="mt-3 text-center font-display text-4xl font-bold text-kumkum-600">−{inr(c.short)}</p>}
+    </div>
+  );
+}
+
 export default function SectionCard({ card, lang, onSpeak, send }) {
   if (!card) return null;
   if (card.type === 'claim') return <ClaimCard c={card} lang={lang} onSpeak={onSpeak} />;
   if (card.type === 'arzi') return <ArziCard c={card} lang={lang} onSpeak={onSpeak} />;
   if (card.type === 'khata') return <KhataCard c={card} lang={lang} />;
   if (card.type === 'sehat') return <SehatCard c={card} lang={lang} />;
+  if (card.type === 'dhokha') return <DhokhaCard c={card} lang={lang} />;
+  if (card.type === 'daam') return <DaamCard c={card} lang={lang} />;
+  if (card.type === 'bill') return <BillCard c={card} lang={lang} />;
   if (card.type === 'seekho') return <SeekhoCard c={card} lang={lang} onAnswer={send} onLesson={send} />;
   return null;
 }

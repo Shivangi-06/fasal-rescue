@@ -5,6 +5,7 @@ import { useVoiceInput, speak, stopSpeaking, errorText } from './voice.js';
 import Header from './components/Header.jsx';
 import Composer from './components/Composer.jsx';
 import { preparePhoto } from './photo.js';
+import { translate } from './translate.js';
 import Transcript from './components/Transcript.jsx';
 import Stepper from './components/Stepper.jsx';
 import VoiceHome from './screens/VoiceHome.jsx';
@@ -43,6 +44,7 @@ export default function App() {
   const [matching, setMatching] = useState(false);
   const [handsFree, setHandsFree] = useState(false);
   const [wisprOff, setWisprOff] = useState(false); // Wispr Flow failed: use the device mic
+  const [translated, setTranslated] = useState({}); // message time -> reply in the farmer's language
   const [toast, setToast] = useState(null);
   const mutedRef = useRef(muted);
   mutedRef.current = muted;
@@ -125,6 +127,16 @@ export default function App() {
       }
     }
     setSession(next);
+    // sections answer in Hindi or English; speak them back in the farmer's own language when the browser can
+    const lastMsg = next.transcript.at(-1);
+    if (lastMsg?.role === 'assistant' && lastMsg.mode && !['hi', 'en'].includes(next.lang)) {
+      translate(reply, 'hi', next.lang).then((tr) => {
+        if (!tr) return say(reply, 'hi', next.stage);
+        setTranslated((m) => ({ ...m, [lastMsg.at]: tr }));
+        say(tr, next.lang, next.stage);
+      });
+      return;
+    }
     say(reply, next.lang, next.stage);
   }, [meta, say]);
 
@@ -164,7 +176,20 @@ export default function App() {
       setNotice({ kind: 'error', text: t.serverDown });
     }
   }, [session, busy, applyReply, t]);
-  const speakText = useCallback((text) => say(text, lang, null), [say, lang]);
+  const speakText = useCallback((text, l) => say(text, l || lang, null), [say, lang]);
+  // "Is this a fraud?" from a photo that was read out
+  const checkFraud = useCallback(async (text) => {
+    if (!session) return;
+    try {
+      await sectionApi.open(session.id, 'dhokha');
+      const prev = session;
+      const { reply, session: next } = await api.send(session.id, text.slice(0, 900));
+      applyReply(prev, reply, next);
+      requestAnimationFrame(() => document.getElementById('answer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    } catch {
+      setNotice({ kind: 'error', text: t.serverDown });
+    }
+  }, [session, applyReply, t]);
   const onPhotoFile = useCallback(async (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -308,7 +333,7 @@ export default function App() {
               <button className="ml-auto shrink-0 rounded-full bg-paper-100 px-3 py-1.5 text-sm hover:bg-hara-100" onClick={() => say(lastAssistant.text, lang, null)} aria-label="Replay">🔊</button>
             </div>
           )}
-          {screen === 'home' && <VoiceHome {...common} voice={voice} onMic={toggleMic} onPhoto={pickPhoto} languages={meta?.languages || []} onLang={switchLang} onSection={openSection} onSpeak={speakText} />}
+          {screen === 'home' && <VoiceHome {...common} voice={voice} onMic={toggleMic} onPhoto={pickPhoto} languages={meta?.languages || []} onLang={switchLang} onSection={openSection} onSpeak={speakText} onCheckFraud={checkFraud} translated={translated} />}
           {screen === 'assess' && <Assessment {...common} onMic={toggleMic} onLocation={shareLocation} />}
           {screen === 'matching' && <Matching {...common} />}
           {screen === 'plan' && <RescuePlan {...common} />}

@@ -15,10 +15,11 @@ export function wisprConfig(env = process.env) {
 
 export const wisprStatus = (cfg) => (cfg ? { enabled: true, provider: 'wispr-flow' } : { enabled: false, provider: null, message: 'WISPR_API_KEY not set' });
 
-// App language -> languages Wispr may choose from. Hindi speakers mix in English
-// (Hinglish), so Hindi allows both; one code would force a single language.
-const LANGS = { hi: ['hi', 'en'], en: ['en', 'hi'], mr: ['mr', 'hi'] };
-export const languagesFor = (lang) => LANGS[lang] || (lang ? [lang, 'en'] : ['hi', 'en']);
+// Every language the app speaks. Wispr Flow detects which one the farmer used
+// (and Hinglish mixing), so a Tamil farmer on a Hindi screen is still understood;
+// the farmer's current language goes first as the hint.
+export const APP_LANGS = ['hi', 'en', 'bn', 'mr', 'ta', 'te', 'kn', 'gu', 'pa', 'or'];
+export const languagesFor = (lang) => (APP_LANGS.includes(lang) ? [lang, ...APP_LANGS.filter((l) => l !== lang)] : APP_LANGS);
 
 /** Uncommon words Wispr should expect: village and provider names, farm words. */
 export function dictionaryFor(db) {

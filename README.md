@@ -40,7 +40,7 @@ cd ../server && npm install && npm start     # http://localhost:3000
 ```bash
 cd server && npm install && npm test
 ```
-70 automated tests cover:
+72 automated tests cover:
 - a full emergency request in each of the 10 languages
 - automatic language detection, including Hindi vs Marathi
 - spoken corrections and negations in regional languages
@@ -52,6 +52,7 @@ cd server && npm install && npm test
 - the crop guide, symptom guidance and photo check (offline, and with Gemini and Claude against a simulated network)
 - the built-in Wispr Flow mic against a simulated Wispr Flow API (key, audio format, Hinglish, errors)
 - the Kisan Mitra desk: splitting one dictation into farmers, shared details, follow-up answers and booking
+- fraud and price checks (scam signs, MSP, short bills), the reading lesson, Wispr Flow language detection
 - the farmer's sections: insurance claim (72-hour clock), applications, account book with spoken amounts, health triage with 108 first, voice quizzes, and that rescue requests and quick questions still work
 - the HTTP API
 
@@ -134,7 +135,9 @@ Scheme facts were checked against official sources in Nov 2026; amounts and limi
 
 ## One voice for the farmer's whole season
 
-Most farmers we build for cannot read forms. So the home screen is one big mic plus eight picture tiles (each says its name), and everything below works by speaking. Hindi and English are complete; other languages fall back to Hindi for these sections.
+Most farmers we build for cannot read forms. So the home screen is one big mic plus ten picture tiles (each says its name), and everything below works by speaking.
+
+**Any language in, the same language back.** Wispr Flow is given every app language and detects which one the farmer spoke (including Hinglish). Harvest rescue answers natively in all 10 languages. The other sections are written in Hindi and English, and in Chrome on a computer the reply is translated on the device (free, no key) and spoken in Bengali, Marathi, Tamil, Telugu or Kannada; every letter has a language switch. Elsewhere they answer in Hindi.
 
 | Tile | Hackathon track | What the farmer says | What they get |
 | --- | --- | --- | --- |
@@ -143,7 +146,9 @@ Most farmers we build for cannot read forms. So the home screen is one big mic p
 | 📝 अर्ज़ी लिखवाओ | Civic services | "PM Kisan ki kist do baar se nahi aayi" | **Awaaz se Arzi**: a formal application to the right office (PM-Kisan, electricity, ration, land records, irrigation), the helpline, and WhatsApp / print / copy |
 | 📒 हिसाब किताब | Small business | "Do quintal dhaan chaar hazaar do sau mein becha" | A spoken account book: sales, costs, balance, loans, "galat hai" to undo |
 | ❤️ सेहत | Healthcare | "Dawa chhidakte samay chakkar aa raha hai" | Urgency in colour, **108** first for emergencies (snake bite, pesticide poisoning, chest pain), safe first aid; never a diagnosis |
-| 🎓 सीखो | Education | "Doosra" / "Haan" | Spoken lessons with voice quizzes and badges: crop insurance, safe spraying, phone fraud (1930), PM-Kisan |
+| 🎓 सीखो | Education | "Pehla" / "2441" / "Haan" | From zero: **reading numbers and money** with big prompts, then crop insurance, safe spraying, phone fraud (1930), PM-Kisan; voice quizzes and badges |
+| 🔒 धोखा जांच | Civic / small business | "Vyapari dhaan ka 1900 de raha hai" · "Bank wala OTP maang raha hai" · "5 quintal 2400 ke rate se, 11000 diye" | **Nobody can fool them**: price vs the government MSP (paddy ₹2,441, wheat ₹2,585 per quintal) with the loss in rupees; scam signs in a call/SMS (OTP, links, fees, lottery, threats) with 1930; the trader's bill checked for short payment |
+| 📖 पढ़ो-लिखो | Education / civic | a photo of any paper · speak a message | **Read it to me**: any notice, bill or SMS read aloud (offline Hindi/English reader in the app; more languages download), translated to the farmer's language, one tap to check it for fraud. **Write it for me**: speak in your language, get it written in another (Hindi, English, Bengali, Marathi, Tamil, Telugu, Kannada) for WhatsApp |
 | 📷 फोटो | | a photo of a crop or a notice | What it shows and what to do (with an AI key) |
 | 💬 कुछ भी पूछो | | any question | Weather, mandi prices, schemes, crop advice |
 

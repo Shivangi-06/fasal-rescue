@@ -89,7 +89,7 @@ test('health: emergencies say 108 first, with safe first aid', async () => {
 test('learning: a spoken lesson, answers by voice, a badge at the end', async () => {
   const s = createSession('hi');
   openSection(s, 'seekho', db);
-  let r = await talk(s, 'दूसरा');
+  let r = await talk(s, 'तीसरा');
   assert.equal(r.card.lesson.id, 'spray');
   r = await talk(s, 'हवा के साथ');
   assert.match(r.reply, /सही/);
@@ -106,6 +106,38 @@ test('questions still get quick answers, and rescue requests still book help', a
   const s = createSession('hi');
   await talk(s, 'कल बारिश है, तीन एकड़ धान तैयार है, हार्वेस्टर चाहिए');
   assert.equal(s.stage, 'collecting');
+});
+
+test('fraud check: scam messages, prices below MSP, and short bills', async () => {
+  let r = await talk(createSession('hi'), 'एक मैसेज आया है कि आपकी पीएम किसान की किस्त रुकी है, इस लिंक पर क्लिक करके KYC अपडेट करें, नहीं तो खाता बंद हो जाएगा');
+  assert.equal(r.card.type, 'dhokha');
+  assert.equal(r.card.level, 'red');
+  assert.equal(r.card.call, '1930');
+  r = await talk(createSession('hi'), 'कोई बैंक वाला बोल रहा है OTP बताओ');
+  assert.equal(r.card.level, 'red');
+  r = await talk(createSession('hi'), 'व्यापारी धान का 1900 दे रहा है, मेरे पास 20 क्विंटल है');
+  assert.equal(r.card.type, 'daam');
+  assert.equal(r.card.msp, 2441);
+  assert.equal(r.card.diff, 541);
+  assert.equal(r.card.loss, 10820);
+  r = await talk(createSession('hi'), 'vyapari gehun ka 2600 bhav de raha hai');
+  assert.equal(r.card.diff, -15, 'at or above MSP is a fair price');
+  const s = createSession('hi');
+  openSection(s, 'dhokha', db);
+  r = await talk(s, '5 क्विंटल 2400 के रेट से बेचा, व्यापारी ने 11000 दिए');
+  assert.equal(r.card.type, 'bill');
+  assert.equal(r.card.expected, 12000);
+  assert.equal(r.card.short, 1000);
+});
+
+test('learning to read: numbers and money with big prompts, answered by voice', async () => {
+  const s = createSession('hi');
+  openSection(s, 'seekho', db);
+  let r = await talk(s, 'पहला');
+  assert.equal(r.card.lesson.id, 'ginti');
+  assert.equal(r.card.q.show, '₹2,441');
+  r = await talk(s, '2441');
+  assert.match(r.reply, /सही/);
 });
 
 test('HTTP: picture tiles open sections; Kisan Mitra dictates an application', async () => {

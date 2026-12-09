@@ -4,3 +4,4 @@ server/runtime/
 .env
 .DS_Store
 *.log
+client/public/tess/

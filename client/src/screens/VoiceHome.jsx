@@ -5,6 +5,7 @@ import Crops from '../components/Crops.jsx';
 import HeroScene from '../components/HeroScene.jsx';
 import WisprFlow from '../components/WisprFlow.jsx';
 import SectionCard from '../components/SectionCards.jsx';
+import PadhoLikho from '../components/PadhoLikho.jsx';
 
 // The farmer's one-stop desk: big pictures for people who don't read. Each speaks
 // its name when tapped, then the farmer just talks.
@@ -13,24 +14,27 @@ const SEVA = [
   { id: 'claim', icon: '🛡️', bg: 'bg-kumkum-100', hi: ['बीमा क्लेम', 'फसल खराब हुई?'], en: ['Insurance claim', 'Crop damaged?'] },
   { id: 'arzi', icon: '📝', bg: 'bg-sky-100', hi: ['अर्ज़ी लिखवाओ', 'बोलो, अर्ज़ी तैयार'], en: ['Write my application', 'Speak, get a letter'] },
   { id: 'khata', icon: '📒', bg: 'bg-genda-100', hi: ['हिसाब किताब', 'बिक्री और खर्च'], en: ['Account book', 'Sales and costs'] },
+  { id: 'dhokha', icon: '🔒', bg: 'bg-kumkum-100', hi: ['धोखा जांच', 'कॉल, मैसेज, भाव, बिल'], en: ['Fraud check', 'Calls, messages, prices, bills'] },
   { id: 'sehat', icon: '❤️', bg: 'bg-blush-100', hi: ['सेहत', 'बीमारी, चोट, 108'], en: ['Health', 'Illness, injury, 108'] },
   { id: 'seekho', icon: '🎓', bg: 'bg-lilac-100', hi: ['सीखो', 'सुनो और जीतो'], en: ['Learn', 'Listen and win'] },
+  { id: 'padho', icon: '📖', bg: 'bg-sky-100', hi: ['पढ़ो-लिखो', 'पढ़कर सुनाओ, लिखकर दो'], en: ['Read & write', 'Read it to me, write it for me'] },
   { id: 'photo', icon: '📷', bg: 'bg-white', hi: ['फोटो दिखाओ', 'फसल या नोटिस'], en: ['Show a photo', 'Crop or notice'] },
   { id: 'ask', icon: '💬', bg: 'bg-white', hi: ['कुछ भी पूछो', 'मौसम, भाव, सलाह'], en: ['Ask anything', 'Weather, prices, advice'] },
 ];
 const sevaText = (s, lang) => (lang === 'en' ? s.en : s.hi);
 
-function SevaTiles({ lang, mode, busy, onSection, onPhoto, onMic, onSpeak }) {
+function SevaTiles({ lang, mode, busy, onSection, onPhoto, onMic, onSpeak, onPadho }) {
   return (
     <section className="mt-10 w-full" aria-label={lang === 'en' ? 'What do you need?' : 'आपको क्या चाहिए?'}>
       <p className="mb-3 text-center text-xl font-semibold text-mitti-700">{lang === 'en' ? 'Or tap a picture' : 'या तस्वीर दबाइए'}</p>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {SEVA.map((x) => {
           const [name, sub] = sevaText(x, lang);
           const active = mode === x.id;
           const go = () => {
             if (x.id === 'photo') { onSpeak(name); return onPhoto(); }
             if (x.id === 'ask') { onSpeak(name); return onMic(); }
+            if (x.id === 'padho') { onSpeak(name); return onPadho(); }
             onSection(x.id);
           };
           return (
@@ -106,7 +110,8 @@ function TrySaying({ lang }) {
   );
 }
 
-export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhoto, send, busy, languages, onLang, onSection, onSpeak }) {
+export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhoto, send, busy, languages, onLang, onSection, onSpeak, onCheckFraud, translated = {} }) {
+  const [padho, setPadho] = useState(false);
   const last = [...session.transcript].reverse().find((m) => m.role === 'assistant');
   const answered = session.transcript.length > 1 && last !== session.transcript[0];
   const lastUser = [...session.transcript].reverse().find((m) => m.role === 'user');
@@ -169,7 +174,8 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
         <p className="mt-1 max-w-md text-mitti-500" aria-live="polite">{voice.listening && voice.interim ? `“${voice.interim}”` : t.micHint}</p>
         {!voice.listening && !voice.busy && <TrySaying lang={lang} />}
 
-        <SevaTiles lang={lang} mode={session.mode} busy={busy} onSection={onSection} onPhoto={onPhoto} onMic={onMic} onSpeak={onSpeak} />
+        <SevaTiles lang={lang} mode={padho ? 'padho' : session.mode} busy={busy} onSection={(id) => { setPadho(false); onSection(id); }} onPhoto={onPhoto} onMic={onMic} onSpeak={onSpeak}
+          onPadho={() => { setPadho(true); requestAnimationFrame(() => document.getElementById('answer')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} />
         <div className="mt-8">
           <FarmerSays lang={lang} />
         </div>
@@ -180,8 +186,10 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
         )}
       </section>
 
+      {padho && <PadhoLikho lang={lang} meta={meta} onSpeak={onSpeak} onClose={() => setPadho(false)} onCheckFraud={(text) => { setPadho(false); onCheckFraud(text); }} />}
+
       {/* latest reply */}
-      {last && (
+      {last && !padho && (
         <div id="answer" key={last.at} className={`rise mx-auto mt-10 scroll-mt-4 rounded-[28px] bg-white p-6 shadow-sm ring-1 ring-paper-200 ${last.card ? 'max-w-3xl' : 'max-w-2xl'}`}>
           {last.mode && (() => {
             const sec = SEVA.find((x) => x.id === last.mode);
@@ -200,8 +208,11 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
             </div>
           )}
           <div className="flex items-start gap-3">
-            <p className="flex-1 text-[18px] leading-relaxed text-mitti-700">{last.text}</p>
-            <button type="button" className="shrink-0 rounded-full bg-paper-100 px-3 py-1.5 text-sm hover:bg-hara-100" onClick={() => onSpeak(last.text)} aria-label={lang === 'en' ? 'Listen again' : 'फिर से सुनें'}>🔊</button>
+            <div className="flex-1">
+              <p className="text-[18px] leading-relaxed text-mitti-700">{translated[last.at] || last.text}</p>
+              {translated[last.at] && <p className="mt-2 text-[14px] text-mitti-500">{last.text}</p>}
+            </div>
+            <button type="button" className="shrink-0 rounded-full bg-paper-100 px-3 py-1.5 text-sm hover:bg-hara-100" onClick={() => onSpeak(translated[last.at] || last.text, translated[last.at] ? lang : undefined)} aria-label={lang === 'en' ? 'Listen again' : 'फिर से सुनें'}>🔊</button>
           </div>
           {last.card && <div className="mt-5"><SectionCard card={last.card} lang={lang === 'en' ? 'en' : 'hi'} onSpeak={onSpeak} send={send} /></div>}
           {last.mode && (
