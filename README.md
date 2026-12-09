@@ -190,6 +190,24 @@ Fasal Rescue treats **Wispr Flow as its voice layer**. Turn on the **Wispr Flow 
 
 No API key is needed. See [docs/BUILT_WITH_WISPR.md](docs/BUILT_WITH_WISPR.md) for an honest log of how each part was built.
 
+## Every Wispr Flow feature, put to work
+
+The **Wispr Flow kit** (from the Wispr Flow mode card, and 🟣 on the Kisan Mitra desk) sets Wispr Flow up for farm life and shows where each feature helps:
+
+| Wispr Flow feature | Where Fasal Rescue uses it |
+| --- | --- |
+| Dictation in any app (desktop key, Android bubble, iPhone keyboard) | Wispr Flow mode: the farmer's mic; also the partner app's answer box ("हां, आ रहा हूं" sends itself) and every text box |
+| 100+ languages, automatic detection, Hinglish | The farmer speaks any language; the app answers in the same one |
+| Cleanup of fillers and self-corrections | "no no, three and a half acres" reaches the app as the right land and amount |
+| Personal dictionary (shareable with a team) | One-tap copy of village, provider, crop and scheme words (Ormanjhi, khatauni, PMFBY…); an FPO team can share one dictionary |
+| Snippets | Ready snippets: "kisan parichay" fills name/village/khasra/bank blanks of every letter; "fasal madad" the whole rain-night request; helplines; Kisan Mitra signature |
+| Styles | Formal for applications, casual for WhatsApp messages |
+| Command Mode | "🪄 Command Mode" on every letter selects it: "make this more polite", "translate into Tamil", "make it shorter" |
+| Whisper Mode | Check a trader's price while he stands there; health questions at night or in hospital |
+| Hands-free lock | A Kisan Mitra dictating ten farmers' needs in one go |
+| Notetaker | Paste an FPO or gram sabha meeting recap into the Kisan Mitra desk; each farmer gets a booking |
+| Wispr Flow API | The app's own mic, once a key is approved (see below) |
+
 ## Built-in Wispr Flow mic
 
 The app's mic can run on **Wispr Flow's speech-to-text**, not just the browser's. Tap the mic, speak, pause: the app records 16 kHz mono WAV (the format the [Wispr Flow API](https://api-docs.wisprflow.ai) asks for), stops by itself after a short silence, and sends it to our server, which calls Wispr Flow with the API key. The key **never reaches the phone**. Each call tells Wispr the speaker may mix Hindi and English (Hinglish), and passes the pilot village and provider names as a dictionary so names like *Ormanjhi* come out right.

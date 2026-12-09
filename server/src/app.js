@@ -81,6 +81,8 @@ export function createApp({ storeFile = null, staticDir = null, svc = null } = {
     simulated: true,
   };
   app.get('/api/meta', (_req, res) => res.json(meta));
+  // words to add to the Wispr Flow dictionary: villages, providers, crops, schemes
+  app.get('/api/wispr/dictionary', (_req, res) => res.json({ words: dictionary }));
 
   app.get('/api/providers', (_req, res) => res.json(db.providers));
 

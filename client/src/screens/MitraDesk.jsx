@@ -7,6 +7,7 @@ import { useVoiceInput, errorText } from '../voice.js';
 import { LevelBar } from '../components/Composer.jsx';
 import Mark from '../components/Mark.jsx';
 import { ArziCard } from '../components/SectionCards.jsx';
+import WisprKit from '../components/WisprKit.jsx';
 
 const S = {
   hi: {
@@ -115,6 +116,7 @@ export default function MitraDesk({ onSwitchRole }) {
   const [target, setTarget] = useState('main'); // where dictated text goes: the main box or a farmer's card
   const [answers, setAnswers] = useState({});
   const [tab, setTab] = useState('book'); // book | arzi
+  const [kit, setKit] = useState(false);
   const [arzi, setArzi] = useState(null);
   const t = S[lang];
   const tt = TABS[lang];
@@ -219,10 +221,12 @@ export default function MitraDesk({ onSwitchRole }) {
             <button key={l} type="button" onClick={() => setLang(l)} aria-pressed={lang === l} className={`rounded-full px-3 py-1 ${lang === l ? 'bg-hara-600 text-white' : 'text-mitti-600'}`}>{l === 'hi' ? 'हिंदी' : 'English'}</button>
           ))}
         </div>
+        <button type="button" onClick={() => setKit((k) => !k)} aria-pressed={kit} className="rounded-full bg-lilac-600 px-3 py-1.5 text-sm font-semibold text-white">🟣 {lang === 'en' ? 'Wispr kit' : 'Wispr किट'}</button>
         {onSwitchRole && <button type="button" onClick={onSwitchRole} className="rounded-full bg-white px-3 py-1.5 text-sm font-semibold ring-1 ring-paper-200 hover:ring-hara-500">👤 {lang === 'en' ? 'Switch' : 'बदलें'}</button>}
       </header>
 
       <main className="mx-auto max-w-5xl px-4">
+        {kit && <div className="-mt-6 mb-6"><WisprKit lang={lang} apiOn={wisprOn} onClose={() => setKit(false)} /></div>}
         <section className="rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-paper-200 sm:p-7">
           <div className="mb-5 inline-flex rounded-full bg-paper-100 p-1 text-[16px] font-semibold" role="tablist">
             {['book', 'arzi'].map((k) => (
@@ -275,6 +279,11 @@ export default function MitraDesk({ onSwitchRole }) {
               />
               <p className="mt-1 min-h-6 text-sm text-mitti-500" aria-live="polite">
                 {mainBusy ? t.writing : mainListening ? (wisprOn ? t.listening : t.listeningDevice) : t.viaApp}
+              </p>
+              <p className="text-[14px] text-mitti-500">
+                {lang === 'en'
+                  ? '🔒 Many farmers? Turn on Wispr Flow hands-free lock. 📝 Or paste the recap of an FPO meeting from Wispr Flow Notetaker.'
+                  : '🔒 कई किसानों की लंबी बात? Wispr Flow का hands-free lock चालू कीजिए। 📝 या FPO बैठक का Wispr Flow Notetaker वाला सार यहां पेस्ट कीजिए।'}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" onClick={make} disabled={!text.trim() || working} className="h-12 rounded-full bg-mitti-700 px-6 text-base font-semibold text-white hover:bg-black disabled:opacity-30">

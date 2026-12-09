@@ -1,7 +1,7 @@
 // Visual answers for the farmer's other needs. Big numbers, colours and pictures
 // carry the meaning; every card can be read aloud, and letters can be shared,
 // printed, or changed by speaking into them with Wispr Flow.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { translate, canTranslate, TRANSLATABLE, LANG_NAMES } from '../translate.js';
 
 const inr = (n) => `₹${Math.round(n || 0).toLocaleString('en-IN')}`;
@@ -16,6 +16,8 @@ const T = {
     inLang: 'किस भाषा में चाहिए?', why: 'क्यों', whatNow: 'अब क्या करें', fraud: { red: 'धोखा!', amber: 'सावधान', green: 'ठीक लगता है' },
     msp: 'सरकारी समर्थन मूल्य (MSP)', offered: 'व्यापारी का भाव', perQ: 'प्रति क्विंटल', less: 'कम', loss: 'आपका नुकसान', fair: 'ठीक भाव', billOk: 'हिसाब सही है', billShort: 'पैसे कम मिले',
     should: 'बनते हैं', got: 'मिले', report: 'शिकायत करें',
+    cmd: '🪄 Command Mode से बदलें', cmdHint: 'अर्ज़ी चुन ली गई है। Wispr Flow की Command Mode कुंजी दबाकर बोलिए:', cmdEx: ['इसे और विनम्र बनाओ', 'Translate this into English', 'इसे छोटा करो'],
+    whisperTrader: '🤫 व्यापारी पास में है? Wispr Flow में धीरे फुसफुसाकर बोलिए (Whisper Mode), वह सुन नहीं पाएगा।', whisperHealth: '🤫 रात है या अस्पताल में हैं? Wispr Flow में धीरे फुसफुसाकर बोलिए (Whisper Mode)।',
   },
   en: {
     timeLeft: 'Time left to claim', late: '72 hours have passed. Still call today', call: 'Call', steps: 'What to do now', letter: 'Your letter',
@@ -27,6 +29,8 @@ const T = {
     inLang: 'Which language?', why: 'Why', whatNow: 'What to do now', fraud: { red: 'Fraud!', amber: 'Careful', green: 'Looks OK' },
     msp: 'Government support price (MSP)', offered: "Trader's price", perQ: 'per quintal', less: 'less', loss: 'Your loss', fair: 'Fair price', billOk: 'The bill is right', billShort: 'You were paid less',
     should: 'Should be', got: 'You got', report: 'Report',
+    cmd: '🪄 Change with Command Mode', cmdHint: 'The letter is selected. Hold the Wispr Flow Command Mode key and say:', cmdEx: ['Make this more polite', 'Translate this into Hindi', 'Make it shorter'],
+    whisperTrader: "🤫 Trader standing nearby? Whisper into Wispr Flow (Whisper Mode) so he can't hear.", whisperHealth: '🤫 Night time or at a hospital? Whisper into Wispr Flow (Whisper Mode).',
   },
 };
 const tr = (lang) => T[lang] || T.hi;
@@ -53,6 +57,9 @@ export function Letter({ text, lang, onSpeak, title }) {
   const [body, setBody] = useState(text);
   const [copied, setCopied] = useState(false);
   const [inLang, setInLang] = useState(lang);
+  const [cmd, setCmd] = useState(false);
+  const box = useRef(null);
+  const selectForCommand = () => { const el = box.current; if (!el) return; el.focus(); el.select(); setCmd(true); };
   const [working, setWorking] = useState(false);
   useEffect(() => { setBody(text); setInLang(lang); }, [text, lang]);
   const switchLang = async (l) => {
@@ -83,10 +90,17 @@ export function Letter({ text, lang, onSpeak, title }) {
           ))}
         </div>
       )}
-      <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={Math.min(16, body.split('\n').length + 2)} aria-label={title || t.letter}
+      <textarea ref={box} value={body} onChange={(e) => setBody(e.target.value)} onBlur={() => setTimeout(() => setCmd(false), 300)} rows={Math.min(16, body.split('\n').length + 2)} aria-label={title || t.letter}
         className="w-full resize-y rounded-2xl bg-paper-100 p-4 font-[inherit] text-[16px] leading-relaxed text-mitti-700 outline-none ring-1 ring-paper-200 focus:ring-2 focus:ring-lilac-600" />
       <p className="mt-1 flex items-center gap-1.5 text-[14px] text-mitti-500"><span className="h-2 w-2 rounded-full bg-lilac-600" aria-hidden />{t.editWispr}</p>
+      {cmd && (
+        <div className="mt-2 rounded-2xl bg-lilac-600 p-3 text-white" aria-live="polite">
+          <p className="text-[14px] font-semibold">{t.cmdHint}</p>
+          <div className="mt-2 flex flex-wrap gap-2">{t.cmdEx.map((x) => <span key={x} className="rounded-full bg-white/20 px-3 py-1 text-[14px]">“{x}”</span>)}</div>
+        </div>
+      )}
       <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={selectForCommand} className="h-11 rounded-full bg-lilac-600 px-4 font-semibold text-white">{t.cmd}</button>
         <a href={`https://wa.me/?text=${encodeURIComponent(body)}`} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-full bg-[#25D366] px-4 font-semibold text-white">💬 {t.share}</a>
         <button type="button" onClick={print} className="h-11 rounded-full bg-white px-4 font-semibold ring-1 ring-paper-200 hover:ring-hara-500">🖨️ {t.print}</button>
         <button type="button" onClick={copy} className="h-11 rounded-full bg-white px-4 font-semibold ring-1 ring-paper-200 hover:ring-hara-500">{copied ? `✓ ${t.copied}` : `📋 ${t.copy}`}</button>
@@ -198,6 +212,7 @@ function SehatCard({ c, lang }) {
       </div>
       <Steps title={t.steps} steps={c.steps} tone={c.level === 'red' ? 'red' : 'hara'} />
       <p className="mt-4 rounded-2xl bg-paper-100 px-4 py-3 text-[14px] text-mitti-600">ℹ️ {c.note}</p>
+      <p className="mt-2 rounded-2xl bg-lilac-100 px-4 py-3 text-[15px]">{t.whisperHealth}</p>
     </div>
   );
 }
@@ -262,6 +277,7 @@ function DhokhaCard({ c, lang }) {
         </div>
       )}
       <Steps title={t.whatNow} steps={c.steps} tone={c.level === 'red' ? 'red' : 'hara'} />
+      <p className="mt-4 rounded-2xl bg-lilac-100 px-4 py-3 text-[15px]">{t.whisperTrader}</p>
     </div>
   );
 }
@@ -292,6 +308,7 @@ function DaamCard({ c, lang }) {
         </div>
       </div>
       <Steps title={t.whatNow} steps={c.steps} />
+      <p className="mt-4 rounded-2xl bg-lilac-100 px-4 py-3 text-[15px]">{t.whisperTrader}</p>
     </div>
   );
 }

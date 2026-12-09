@@ -76,6 +76,23 @@ function SignIn({ onPick, onSwitchRole }) {
   );
 }
 
+// Answer through Wispr Flow (the Android bubble or keyboard types here): sent by itself
+function WisprAnswer({ onSend, disabled }) {
+  const [v, setV] = useState('');
+  const timer = useRef(null);
+  const go = (text) => { clearTimeout(timer.current); if (text.trim()) { onSend(text.trim()); setV(''); } };
+  return (
+    <div className="mt-3 flex items-center gap-2 rounded-2xl bg-lilac-100 p-2">
+      <span className="pl-2 text-lg" aria-hidden>🟣</span>
+      <input value={v} disabled={disabled} aria-label="Wispr Flow से जवाब"
+        onChange={(e) => { const next = e.target.value; const burst = next.length - v.length >= 4; setV(next); clearTimeout(timer.current); if (burst) timer.current = setTimeout(() => go(next), 1200); }}
+        onKeyDown={(e) => e.key === 'Enter' && go(v)}
+        placeholder="Wispr Flow से बोलिए: “हां, आ रहा हूं”"
+        className="h-11 min-w-0 flex-1 rounded-xl bg-white px-3 text-[16px] outline-none ring-1 ring-paper-200 focus:ring-lilac-600" />
+    </div>
+  );
+}
+
 function JobCard({ job, onAnswer, busy, listening, heard }) {
   const offered = job.status === 'offered';
   const tone = offered ? 'bg-white ring-2 ring-genda-500 shadow-xl' : job.status === 'accepted' ? 'bg-hara-100 ring-1 ring-hara-100' : 'bg-paper-200/60 ring-1 ring-paper-200';
@@ -104,6 +121,7 @@ function JobCard({ job, onAnswer, busy, listening, heard }) {
             <button type="button" disabled={busy} onClick={() => onAnswer(job, { action: 'accept' })} className="h-16 flex-[2] rounded-2xl bg-hara-600 text-xl font-bold text-white shadow-lg transition active:scale-95 disabled:opacity-50">✓ हां, आ रहा हूं</button>
             <button type="button" disabled={busy} onClick={() => onAnswer(job, { action: 'decline' })} className="h-16 flex-1 rounded-2xl border-2 border-mitti-500 bg-white text-xl font-bold text-mitti-700 transition active:scale-95 disabled:opacity-50">✕ नहीं</button>
           </div>
+          <WisprAnswer onSend={(text) => onAnswer(job, { text })} disabled={busy} />
           <p className={`mt-3 min-h-[1.5em] text-center text-[16px] ${listening ? 'font-semibold text-kumkum-600' : 'text-mitti-500'}`} aria-live="polite">
             {listening ? `🎙️ सुन रहे हैं… ${heard || 'हां या नहीं बोलिए'}` : heard ? `“${heard}”` : 'बोलकर भी जवाब दे सकते हैं: “हां, आ रहा हूं” या “नहीं”'}
           </p>

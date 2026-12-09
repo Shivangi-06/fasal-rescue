@@ -6,6 +6,7 @@ import HeroScene from '../components/HeroScene.jsx';
 import WisprFlow from '../components/WisprFlow.jsx';
 import SectionCard from '../components/SectionCards.jsx';
 import PadhoLikho from '../components/PadhoLikho.jsx';
+import WisprKit from '../components/WisprKit.jsx';
 import { wisprKey } from '../wisprMode.js';
 
 // The farmer's one-stop desk: big pictures for people who don't read. Each speaks
@@ -111,7 +112,7 @@ function TrySaying({ lang }) {
   );
 }
 
-function WisprModeCard({ lang, wispr }) {
+function WisprModeCard({ lang, wispr, onKit }) {
   const en = lang === 'en';
   return (
     <div className={`mt-6 w-full max-w-xl rounded-[24px] p-4 text-left ring-1 transition ${wispr.on ? 'bg-lilac-600 text-white ring-lilac-600' : 'bg-white ring-paper-200'}`}>
@@ -128,6 +129,9 @@ function WisprModeCard({ lang, wispr }) {
           <span className={`absolute top-1 h-6 w-6 rounded-full transition-all ${wispr.on ? 'left-7 bg-lilac-600' : 'left-1 bg-white shadow'}`} />
         </button>
       </div>
+      <button type="button" onClick={onKit} className={`mt-3 w-full rounded-full px-4 py-2 text-[15px] font-semibold ${wispr.on ? 'bg-white text-lilac-600' : 'bg-lilac-100 text-mitti-700'}`}>
+        {en ? 'Open the Wispr Flow kit: dictionary, snippets, Command Mode, Whisper Mode…' : 'Wispr Flow किट खोलें: डिक्शनरी, स्निपेट, Command Mode, Whisper Mode…'}
+      </button>
       {wispr.on && wispr.count > 0 && (
         <p className="mt-2 text-[14px] text-white/85">{en ? `Requests spoken through Wispr Flow on this device: ${wispr.count}` : `इस डिवाइस पर Wispr Flow से बोले गए अनुरोध: ${wispr.count}`}</p>
       )}
@@ -137,6 +141,8 @@ function WisprModeCard({ lang, wispr }) {
 
 export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhoto, send, busy, languages, onLang, onSection, onSpeak, onCheckFraud, translated = {}, wispr }) {
   const [padho, setPadho] = useState(false);
+  const [kit, setKit] = useState(false);
+  const scrollToPanel = () => requestAnimationFrame(() => document.getElementById('answer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   const last = [...session.transcript].reverse().find((m) => m.role === 'assistant');
   const answered = session.transcript.length > 1 && last !== session.transcript[0];
   const lastUser = [...session.transcript].reverse().find((m) => m.role === 'user');
@@ -199,9 +205,9 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
         <p className="mt-1 max-w-md text-mitti-500" aria-live="polite">{voice.listening && voice.interim ? `“${voice.interim}”` : t.micHint}</p>
         {!voice.listening && !voice.busy && <TrySaying lang={lang} />}
 
-        {wispr && <WisprModeCard lang={lang} wispr={wispr} />}
-        <SevaTiles lang={lang} mode={padho ? 'padho' : session.mode} busy={busy} onSection={(id) => { setPadho(false); onSection(id); }} onPhoto={onPhoto} onMic={onMic} onSpeak={onSpeak}
-          onPadho={() => { setPadho(true); requestAnimationFrame(() => document.getElementById('answer')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} />
+        {wispr && <WisprModeCard lang={lang} wispr={wispr} onKit={() => { setPadho(false); setKit(true); scrollToPanel(); }} />}
+        <SevaTiles lang={lang} mode={padho ? 'padho' : session.mode} busy={busy} onSection={(id) => { setPadho(false); setKit(false); onSection(id); }} onPhoto={onPhoto} onMic={onMic} onSpeak={onSpeak}
+          onPadho={() => { setKit(false); setPadho(true); scrollToPanel(); }} />
         <div className="mt-8">
           <FarmerSays lang={lang} />
         </div>
@@ -212,10 +218,11 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
         )}
       </section>
 
-      {padho && <PadhoLikho lang={lang} meta={meta} onSpeak={onSpeak} onClose={() => setPadho(false)} onCheckFraud={(text) => { setPadho(false); onCheckFraud(text); }} />}
+      {kit && <WisprKit lang={lang} apiOn={!!meta?.wispr?.enabled} onClose={() => setKit(false)} />}
+      {padho && !kit && <PadhoLikho lang={lang} meta={meta} onSpeak={onSpeak} onClose={() => setPadho(false)} onCheckFraud={(text) => { setPadho(false); onCheckFraud(text); }} />}
 
       {/* latest reply */}
-      {last && !padho && (
+      {last && !padho && !kit && (
         <div id="answer" key={last.at} className={`rise mx-auto mt-10 scroll-mt-4 rounded-[28px] bg-white p-6 shadow-sm ring-1 ring-paper-200 ${last.card ? 'max-w-3xl' : 'max-w-2xl'}`}>
           {last.mode && (() => {
             const sec = SEVA.find((x) => x.id === last.mode);

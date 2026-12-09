@@ -9,6 +9,8 @@ India Runs on Voice asks for tools *built hands-free with Wispr Flow*. This log 
 - **Every letter** (insurance claim, application) is an editable box the helper corrects by speaking with Wispr Flow.
 - **Built-in Wispr Flow mic** (optional): records 16 kHz WAV and transcribes with the Wispr Flow API when `WISPR_API_KEY` is set (API access is by approval from Wispr).
 
+- **Wispr Flow kit**: dictionary words, snippets, styles, Command Mode, Whisper Mode, hands-free lock and Notetaker, each tied to a farm task (see README, "Every Wispr Flow feature, put to work").
+
 ## How it was built
 
 | When | Built by | What |
