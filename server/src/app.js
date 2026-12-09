@@ -134,7 +134,13 @@ export function createApp({ storeFile = null, staticDir = null, svc = null } = {
       const text = req.body?.text;
       if (typeof text !== 'string') return res.status(400).json({ error: 'text_required' });
       if (text.length > 1000) return res.status(413).json({ error: 'text_too_long' });
+      const before = s.transcript.length;
       const { reply, kind } = await respond(s, text, db, services);
+      // spoken through Wispr Flow (Wispr Flow mode): mark the farmer's message
+      if (req.body?.via === 'wispr') {
+        const mine = s.transcript.slice(before).find((m) => m.role === 'user');
+        if (mine) mine.via = 'wispr';
+      }
       live.sync(s);
       store.save(s);
       res.json({ reply, kind: kind ?? 'rescue', session: view(s) });

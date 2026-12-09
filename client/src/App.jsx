@@ -6,6 +6,7 @@ import Header from './components/Header.jsx';
 import Composer from './components/Composer.jsx';
 import { preparePhoto } from './photo.js';
 import { translate } from './translate.js';
+import { useWisprMode, focusSpeakingBar } from './wisprMode.js';
 import Transcript from './components/Transcript.jsx';
 import Stepper from './components/Stepper.jsx';
 import VoiceHome from './screens/VoiceHome.jsx';
@@ -45,6 +46,7 @@ export default function App() {
   const [handsFree, setHandsFree] = useState(false);
   const [wisprOff, setWisprOff] = useState(false); // Wispr Flow failed: use the device mic
   const [translated, setTranslated] = useState({}); // message time -> reply in the farmer's language
+  const wispr = useWisprMode(); // Wispr Flow as the app's voice layer
   const [toast, setToast] = useState(null);
   const mutedRef = useRef(muted);
   mutedRef.current = muted;
@@ -202,15 +204,18 @@ export default function App() {
     }
   }, [t]);
 
-  const send = useCallback(async (text) => {
+  const send = useCallback(async (text, how) => {
     if (photo) return sendPhoto(text?.trim() || '');
     if (!session || !text?.trim() || busy) return;
+    // a phrase that landed all at once while Wispr Flow mode is on was spoken through Wispr Flow
+    const via = how === 'burst' && wispr.on ? 'wispr' : undefined;
+    if (via) wispr.bump();
     setBusy(true);
     setNotice(null);
     const prev = session;
-    setSession((s) => ({ ...s, transcript: [...s.transcript, { role: 'user', text, at: Date.now(), pending: true }] }));
+    setSession((s) => ({ ...s, transcript: [...s.transcript, { role: 'user', text, at: Date.now(), pending: true, via }] }));
     try {
-      const { reply, session: next } = await api.send(session.id, text);
+      const { reply, session: next } = await api.send(session.id, text, via);
       applyReply(prev, reply, next);
     } catch {
       setSession((s) => ({ ...s, transcript: s.transcript.filter((m) => !m.pending) }));
@@ -218,7 +223,7 @@ export default function App() {
     } finally {
       setBusy(false);
     }
-  }, [session, busy, applyReply, t, photo, sendPhoto]);
+  }, [session, busy, applyReply, t, photo, sendPhoto, wispr]);
 
   const onVoiceError = useCallback((code) => {
     setHandsFree(false);
@@ -236,6 +241,12 @@ export default function App() {
 
   const toggleMic = useCallback(() => {
     setNotice(null);
+    // Wispr Flow mode: the mic is Wispr Flow; put the cursor where it types
+    if (wispr.on && !voice.listening) {
+      stopSpeaking();
+      focusSpeakingBar(); // the chip above the speaking bar shows the Wispr Flow key
+      return;
+    }
     if (voice.busy) return; // Wispr Flow is still writing
     if (voice.listening) {
       voice.stop();
@@ -244,7 +255,7 @@ export default function App() {
       setHandsFree(true); // first tap turns on hands-free conversation mode
       voice.start();
     }
-  }, [voice]);
+  }, [voice, wispr]);
 
   const switchLang = async (l) => {
     if (!session || l === lang) return;
@@ -333,7 +344,7 @@ export default function App() {
               <button className="ml-auto shrink-0 rounded-full bg-paper-100 px-3 py-1.5 text-sm hover:bg-hara-100" onClick={() => say(lastAssistant.text, lang, null)} aria-label="Replay">🔊</button>
             </div>
           )}
-          {screen === 'home' && <VoiceHome {...common} voice={voice} onMic={toggleMic} onPhoto={pickPhoto} languages={meta?.languages || []} onLang={switchLang} onSection={openSection} onSpeak={speakText} onCheckFraud={checkFraud} translated={translated} />}
+          {screen === 'home' && <VoiceHome {...common} voice={voice} onMic={toggleMic} onPhoto={pickPhoto} languages={meta?.languages || []} onLang={switchLang} onSection={openSection} onSpeak={speakText} onCheckFraud={checkFraud} translated={translated} wispr={wispr} />}
           {screen === 'assess' && <Assessment {...common} onMic={toggleMic} onLocation={shareLocation} />}
           {screen === 'matching' && <Matching {...common} />}
           {screen === 'plan' && <RescuePlan {...common} />}
@@ -347,6 +358,8 @@ export default function App() {
       </main>
 
       <Composer
+        wisprOn={wispr.on}
+        lang={lang}
         t={t}
         voice={voice}
         onMic={toggleMic}

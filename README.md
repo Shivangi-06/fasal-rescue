@@ -167,6 +167,17 @@ A scrolling showcase for judges and anyone the link is shared with, kept separat
 
 It respects "reduce motion" settings (everything is shown still).
 
+## Wispr Flow mode: built on top of Wispr Flow
+
+Fasal Rescue treats **Wispr Flow as its voice layer**. Turn on the **Wispr Flow mode** switch on the home screen (it is remembered on the device). Then:
+
+- the big mic turns purple and hands over to Wispr Flow: it puts the cursor in the speaking bar and shows the right key for the device (Windows: hold Ctrl + Win, Mac: hold fn, Android: the Wispr Flow bubble, iPhone: the Wispr Flow keyboard)
+- the user speaks; Wispr Flow types the clean phrase in one go; the app sends it by itself after a short pause
+- the message is marked **🟣 Wispr Flow** (a typed message is not), and the home screen counts requests spoken through Wispr Flow on that device
+- Wispr Flow is the input; Fasal Rescue reads back what it understood (crop, land, deadline, amounts) before it books, files or writes anything
+
+No API key is needed. See [docs/BUILT_WITH_WISPR.md](docs/BUILT_WITH_WISPR.md) for an honest log of how each part was built.
+
 ## Built-in Wispr Flow mic
 
 The app's mic can run on **Wispr Flow's speech-to-text**, not just the browser's. Tap the mic, speak, pause: the app records 16 kHz mono WAV (the format the [Wispr Flow API](https://api-docs.wisprflow.ai) asks for), stops by itself after a short silence, and sends it to our server, which calls Wispr Flow with the API key. The key **never reaches the phone**. Each call tells Wispr the speaker may mix Hindi and English (Hinglish), and passes the pilot village and provider names as a dictionary so names like *Ormanjhi* come out right.

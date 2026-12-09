@@ -6,6 +6,7 @@ import HeroScene from '../components/HeroScene.jsx';
 import WisprFlow from '../components/WisprFlow.jsx';
 import SectionCard from '../components/SectionCards.jsx';
 import PadhoLikho from '../components/PadhoLikho.jsx';
+import { wisprKey } from '../wisprMode.js';
 
 // The farmer's one-stop desk: big pictures for people who don't read. Each speaks
 // its name when tapped, then the farmer just talks.
@@ -110,7 +111,31 @@ function TrySaying({ lang }) {
   );
 }
 
-export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhoto, send, busy, languages, onLang, onSection, onSpeak, onCheckFraud, translated = {} }) {
+function WisprModeCard({ lang, wispr }) {
+  const en = lang === 'en';
+  return (
+    <div className={`mt-6 w-full max-w-xl rounded-[24px] p-4 text-left ring-1 transition ${wispr.on ? 'bg-lilac-600 text-white ring-lilac-600' : 'bg-white ring-paper-200'}`}>
+      <div className="flex items-center gap-3">
+        <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-xl ${wispr.on ? 'bg-white/20' : 'bg-lilac-100'}`} aria-hidden>🟣</span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[17px] font-bold leading-tight">{en ? 'Wispr Flow mode' : 'Wispr Flow मोड'}</p>
+          <p className={`text-[14px] leading-snug ${wispr.on ? 'text-white/85' : 'text-mitti-500'}`}>
+            {wispr.on ? `${wisprKey(lang)}. ${en ? 'It sends by itself.' : 'अपने-आप चला जाएगा।'}` : en ? 'Have Wispr Flow on this phone or laptop? Make it the mic for everything.' : 'इस फोन या लैपटॉप पर Wispr Flow है? हर काम का माइक उसे बनाइए।'}
+          </p>
+        </div>
+        <button type="button" role="switch" aria-checked={wispr.on} onClick={() => wispr.set(!wispr.on)} aria-label={en ? 'Wispr Flow mode' : 'Wispr Flow मोड'}
+          className={`relative h-8 w-14 shrink-0 rounded-full transition ${wispr.on ? 'bg-white' : 'bg-paper-200'}`}>
+          <span className={`absolute top-1 h-6 w-6 rounded-full transition-all ${wispr.on ? 'left-7 bg-lilac-600' : 'left-1 bg-white shadow'}`} />
+        </button>
+      </div>
+      {wispr.on && wispr.count > 0 && (
+        <p className="mt-2 text-[14px] text-white/85">{en ? `Requests spoken through Wispr Flow on this device: ${wispr.count}` : `इस डिवाइस पर Wispr Flow से बोले गए अनुरोध: ${wispr.count}`}</p>
+      )}
+    </div>
+  );
+}
+
+export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhoto, send, busy, languages, onLang, onSection, onSpeak, onCheckFraud, translated = {}, wispr }) {
   const [padho, setPadho] = useState(false);
   const last = [...session.transcript].reverse().find((m) => m.role === 'assistant');
   const answered = session.transcript.length > 1 && last !== session.transcript[0];
@@ -151,7 +176,7 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
             aria-label={t.micCta}
             aria-pressed={voice.listening}
             className={`relative grid h-28 w-28 place-items-center rounded-full text-white shadow-xl transition duration-300 hover:scale-105 active:scale-95 disabled:opacity-50 sm:h-32 sm:w-32 ${
-              voice.listening ? 'bg-genda-500 shadow-genda-500/30' : 'bg-hara-600 shadow-hara-900/20'
+              voice.listening ? 'bg-genda-500 shadow-genda-500/30' : wispr?.on ? 'bg-lilac-600 shadow-lilac-600/30' : 'bg-hara-600 shadow-hara-900/20'
             }`}
           >
             {voice.listening && (
@@ -170,10 +195,11 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
           </button>
         </div>
 
-        <p className="text-2xl font-semibold text-mitti-700">{voice.busy ? t.wisprWriting : voice.listening ? (voice.engine === 'wispr' ? t.wisprListening : t.micListening) : t.micCta}</p>
+        <p className="text-2xl font-semibold text-mitti-700">{voice.busy ? t.wisprWriting : voice.listening ? (voice.engine === 'wispr' ? t.wisprListening : t.micListening) : wispr?.on ? (lang === 'en' ? 'Speak with Wispr Flow' : 'Wispr Flow से बोलिए') : t.micCta}</p>
         <p className="mt-1 max-w-md text-mitti-500" aria-live="polite">{voice.listening && voice.interim ? `“${voice.interim}”` : t.micHint}</p>
         {!voice.listening && !voice.busy && <TrySaying lang={lang} />}
 
+        {wispr && <WisprModeCard lang={lang} wispr={wispr} />}
         <SevaTiles lang={lang} mode={padho ? 'padho' : session.mode} busy={busy} onSection={(id) => { setPadho(false); onSection(id); }} onPhoto={onPhoto} onMic={onMic} onSpeak={onSpeak}
           onPadho={() => { setPadho(true); requestAnimationFrame(() => document.getElementById('answer')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} />
         <div className="mt-8">
@@ -205,6 +231,7 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
             <div className="mb-3 flex items-center gap-3">
               {lastUser.photo && <img src={lastUser.photo} alt="" className="h-16 w-16 rounded-2xl object-cover" />}
               {lastUser.text !== '📷' && <p className="text-[15px] font-medium text-mitti-500">“{lastUser.text}”</p>}
+              {lastUser.via === 'wispr' && <span className="shrink-0 rounded-full bg-lilac-600 px-2.5 py-0.5 text-[12px] font-bold text-white">🟣 Wispr Flow</span>}
             </div>
           )}
           <div className="flex items-start gap-3">

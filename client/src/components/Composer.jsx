@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { wisprKey } from '../wisprMode.js';
 
 const AUTO_SEND_MS = 1400;
 
@@ -7,7 +8,7 @@ const AUTO_SEND_MS = 1400;
  * dictate into the text field with Wispr Flow. When a whole phrase lands at once
  * (dictation or paste rather than typing) it is sent after a short pause.
  */
-export default function Composer({ t, voice, onMic, onSend, busy, notice, onDismiss, handsFree, onHandsFree, photo, onPickPhoto, onClearPhoto }) {
+export default function Composer({ t, voice, onMic, onSend, busy, notice, onDismiss, handsFree, onHandsFree, photo, onPickPhoto, onClearPhoto, wisprOn = false, lang = 'hi' }) {
   const [text, setText] = useState('');
   const [autoSending, setAutoSending] = useState(false);
   const timer = useRef(null);
@@ -19,11 +20,11 @@ export default function Composer({ t, voice, onMic, onSend, busy, notice, onDism
   };
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const doSend = (value) => {
+  const doSend = (value, how) => {
     clearTimer();
     const v = value.trim();
     if (!v && !photo) return;
-    onSend(v);
+    onSend(v, how);
     setText('');
   };
 
@@ -34,7 +35,7 @@ export default function Composer({ t, voice, onMic, onSend, busy, notice, onDism
     clearTimer();
     if (jump >= 6 && next.trim().length >= 3) {
       setAutoSending(true);
-      timer.current = setTimeout(() => doSend(next), AUTO_SEND_MS);
+      timer.current = setTimeout(() => doSend(next, 'burst'), AUTO_SEND_MS);
     }
   };
 
@@ -57,14 +58,19 @@ export default function Composer({ t, voice, onMic, onSend, busy, notice, onDism
             <button type="button" onClick={onClearPhoto} className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-mitti-500 hover:bg-paper-100" aria-label={t.removePhoto}>✕</button>
           </div>
         )}
-        {voice.engine === 'wispr' && (
+        {wisprOn && (
+          <p className="mb-1.5 ml-3 inline-flex items-center gap-2 rounded-full bg-lilac-600 px-3 py-1 text-[13px] font-semibold text-white shadow-md">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-white" aria-hidden />Wispr Flow · {wisprKey(lang)}
+          </p>
+        )}
+        {!wisprOn && voice.engine === 'wispr' && (
           <p className="mb-1.5 ml-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-semibold text-mitti-600 shadow-sm ring-1 ring-paper-200">
             <span className="h-2 w-2 rounded-full bg-lilac-600" aria-hidden />{t.wisprBadge}
           </p>
         )}
         <form
           onSubmit={(e) => { e.preventDefault(); doSend(text); }}
-          className={`flex items-center gap-2 rounded-full bg-white p-2 shadow-xl shadow-mitti-700/10 ring-1 transition ${voice.listening ? 'ring-genda-500' : 'ring-paper-200'}`}
+          className={`flex items-center gap-2 rounded-full bg-white p-2 shadow-xl shadow-mitti-700/10 transition ${wisprOn ? 'ring-2 ring-lilac-600 focus-within:ring-4' : voice.listening ? 'ring-1 ring-genda-500' : 'ring-1 ring-paper-200'}`}
         >
           <button
             type="button"
@@ -72,10 +78,10 @@ export default function Composer({ t, voice, onMic, onSend, busy, notice, onDism
             disabled={voice.busy}
             aria-label={t.micCta}
             aria-pressed={voice.listening}
-            title={voice.engine === 'wispr' ? t.wisprBadge : undefined}
-            className={`relative grid h-12 w-12 shrink-0 place-items-center rounded-full transition active:scale-95 disabled:opacity-60 ${voice.listening ? 'bg-genda-500 text-white' : 'bg-hara-600 text-white hover:bg-hara-700'}`}
+            title={wisprOn || voice.engine === 'wispr' ? t.wisprBadge : undefined}
+            className={`relative grid h-12 w-12 shrink-0 place-items-center rounded-full transition active:scale-95 disabled:opacity-60 ${voice.listening ? 'bg-genda-500 text-white' : wisprOn ? 'bg-lilac-600 text-white' : 'bg-hara-600 text-white hover:bg-hara-700'}`}
           >
-            {voice.engine === 'wispr' && <WisprDot />}
+            {!wisprOn && voice.engine === 'wispr' && <WisprDot />}
             {voice.busy ? (
               <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden />
             ) : voice.listening ? (
@@ -92,13 +98,13 @@ export default function Composer({ t, voice, onMic, onSend, busy, notice, onDism
             </p>
           ) : (
             <div className="relative min-w-0 flex-1">
-              <label className="sr-only" htmlFor="say">{t.typePlaceholder}</label>
+              <label className="sr-only" htmlFor="composer-input">{t.typePlaceholder}</label>
               <input
-                id="say"
+                id="composer-input"
                 value={text}
                 onChange={onChange}
                 onKeyDown={() => autoSending && clearTimer()}
-                placeholder={t.typePlaceholder}
+                placeholder={wisprOn ? (lang === 'en' ? 'Speak with Wispr Flow, it sends by itself…' : 'Wispr Flow से बोलिए, अपने-आप चला जाएगा…') : t.typePlaceholder}
                 autoComplete="off"
                 maxLength={500}
                 className="h-12 w-full bg-transparent px-2 text-lg text-mitti-700 outline-none placeholder:text-mitti-500"
