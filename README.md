@@ -193,7 +193,7 @@ A lesson path in three units (learn to read, safe on the farm, money and rights)
 
 ## Every Wispr Flow language (97, not just 10)
 
-Fasal Rescue takes every language on Wispr Flow's list (`server/src/lang/wispr-langs.js`): Malayalam, Urdu, Assamese, Sindhi and Sanskrit, and also Arabic, Swahili, French, Nepali-speaking… anyone Wispr Flow hears.
+Fasal Rescue takes every language on Wispr Flow's list (`server/src/lang/wispr-langs.js`): Malayalam, Urdu, Assamese, Sindhi and Sanskrit, and also Arabic, Swahili, French, Japanese and every other language Wispr Flow hears.
 - **The 10 app languages** (Hindi, Hinglish, English, Bengali, Marathi, Tamil, Telugu, Kannada, Gujarati, Punjabi) are understood directly. Odia is also an app language, but it isn't on Wispr's list, so it uses the phone's speech recognition.
 - **Every other language**: pick it under "🌐 86+ और भाषाएं" (or in the header), or just write in Malayalam, Urdu or Assamese script. Wispr Flow hears it, the AI translates it into the app's base language, the app does its full job (harvest rescue, schemes, fraud check, every section), and the reply is translated back and read aloud in that language. Screens stay in a base language (Hindi for Urdu, Sindhi and Sanskrit; Bengali for Assamese; English otherwise). This needs the AI key; without it the farmer is pointed to the Kisan Call Centre, which answers in 22 languages.
 - **The English/Hindi course works from any of them**: the AI translates the 54 words and the course screens once per language, and the server caches them. Without a key it falls back to English meanings with pictures.
