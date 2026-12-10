@@ -13,6 +13,9 @@ const SPEECH_RMS = 0.02;
 
 const AudioCtx = typeof window !== 'undefined' ? window.AudioContext || window.webkitAudioContext : null;
 // microphones need https (or localhost); on a plain-http LAN address this is false
+// Wispr Flow's South Asian languages (docs.wisprflow.ai); Odia is not among them,
+// so an Odia farmer gets the phone's own speech recognition instead.
+export const WISPR_SPEAKS = new Set(['hi', 'en', 'bn', 'mr', 'ta', 'te', 'kn', 'gu', 'pa', 'ml', 'ur', 'as', 'sd', 'sa']);
 export const wisprMicSupported = !!(AudioCtx && typeof navigator !== 'undefined' && navigator.mediaDevices?.getUserMedia);
 
 function downsample(chunks, inRate) {

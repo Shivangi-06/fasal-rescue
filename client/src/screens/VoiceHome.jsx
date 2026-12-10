@@ -18,11 +18,13 @@ const TRY = [
   { icon: '⚖️', hi: 'सही भाव मिल रहा?', en: 'Am I getting a fair price?', text: 'व्यापारी गेहूं 2000 रुपये क्विंटल में ले रहा है' },
   { icon: '📝', hi: 'किस्त नहीं आई', en: 'Instalment did not come', text: 'पीएम किसान की किस्त नहीं आई, मेरा नाम रमेश महतो है, गांव कांके' },
   { icon: '📒', hi: 'बिक्री लिखो', en: 'Note a sale', text: 'दो क्विंटल धान 4200 में बेचा, खाद 1200 का लिया' },
+  { icon: '🏛️', hi: 'मुझे कौन सी योजना मिलेगी?', en: 'Which schemes can I get?', text: 'कोई सरकारी योजना है मेरे लिए? दो एकड़ ज़मीन है, गेहूं उगाता हूं, एक भैंस है, उम्र 45, बिहार' },
   { icon: '❤️', hi: 'सांप ने काटा', en: 'Snake bite', text: 'खेत में सांप ने काट लिया' },
 ];
 
 const SEVA = [
   { id: 'rescue', icon: '🌾', bg: 'bg-hara-100', hi: ['फसल बचाओ', 'हार्वेस्टर, मज़दूर'], en: ['Save my harvest', 'Harvester, labour'] },
+  { id: 'yojana', icon: '🏛️', bg: 'bg-genda-100', hi: ['योजना मित्र', 'सरकार से क्या मिलेगा?'], en: ['Scheme finder', 'What can I get?'] },
   { id: 'claim', icon: '🛡️', bg: 'bg-kumkum-100', hi: ['बीमा क्लेम', 'फसल खराब हुई?'], en: ['Insurance claim', 'Crop damaged?'] },
   { id: 'arzi', icon: '📝', bg: 'bg-sky-100', hi: ['अर्ज़ी लिखवाओ', 'बोलो, अर्ज़ी तैयार'], en: ['Write my application', 'Speak, get a letter'] },
   { id: 'khata', icon: '📒', bg: 'bg-genda-100', hi: ['हिसाब किताब', 'बिक्री और खर्च'], en: ['Account book', 'Sales and costs'] },

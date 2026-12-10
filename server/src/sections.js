@@ -12,8 +12,9 @@
 // Hindi and English are written out; other languages fall back to Hindi.
 import { extract, tokenize, parseNumber } from './nlu.js';
 import { label } from './lang/index.js';
+import { isYojanaRequest, yojanaStep, YOJANA_INTRO } from './yojana.js';
 
-export const SECTION_IDS = ['claim', 'arzi', 'khata', 'sehat', 'seekho', 'dhokha'];
+export const SECTION_IDS = ['claim', 'arzi', 'khata', 'sehat', 'seekho', 'dhokha', 'yojana'];
 const L = (lang, o) => (o[lang] ?? o.hi);
 const norm = (s) => String(s ?? '').toLowerCase().normalize('NFC').replace(/़/g, '').replace(/ँ/g, 'ं');
 const any = (text, words) => words.some((w) => text.includes(norm(w)));
@@ -30,6 +31,7 @@ export const SECTION_INFO = {
   sehat: { icon: '❤️', name: { hi: 'सेहत', en: 'Health' } },
   seekho: { icon: '🎓', name: { hi: 'सीखो', en: 'Learn' } },
   dhokha: { icon: '🔒', name: { hi: 'धोखा जांच', en: 'Fraud check' } },
+  yojana: { icon: '🏛️', name: { hi: 'योजना मित्र', en: 'Scheme finder' } },
 };
 
 // ------------------------------------------------------------------ detection
@@ -41,13 +43,17 @@ const KEYS = {
   dhokha: ['धोखा', 'dhokha', 'fraud', 'scam', 'ठगी', 'thagi', 'फर्जी', 'farzi', 'fake', 'otp', 'ओटीपी', 'लॉटरी', 'lottery', 'इनाम', 'inaam', 'व्यापारी', 'vyapari', 'trader', 'आढ़ती', 'aadhti', 'msp', 'एमएसपी', 'समर्थन मूल्य', 'सही दाम', 'sahi daam', 'sahi bhav', 'कम दाम', 'kam daam', 'anydesk', 'link bheja', 'लिंक भेजा', 'kyc'],
   seekho: ['सीखना', 'सीखो', 'seekhna', 'seekho', 'sikhao', 'सिखाओ', 'learn', 'quiz', 'क्विज', 'पढ़ाई', 'padhai', 'सवाल पूछो', 'sawal pucho', 'teach me'],
 };
+const DAMAGE = KEYS.claim.filter((w) => !['बीमा', 'beema', 'bima', 'insurance', 'क्लेम', 'claim'].includes(w));
 const EXIT = ['वापस', 'wapas', 'home', 'होम', 'मेन्यू', 'menu', 'बंद करो', 'band karo', 'exit', 'stop'];
 
 /** Which section does this message ask for? (null when none) */
 export function detectSection(text) {
   const t = norm(text);
   // order matters: a symptom wins over "dawa" etc., a damaged crop over "fasal"
-  for (const id of ['sehat', 'dhokha', 'claim', 'arzi', 'khata', 'seekho']) if (any(t, KEYS[id])) return id;
+  for (const id of ['sehat', 'dhokha']) if (any(t, KEYS[id])) return id;
+  // "is there a scheme / subsidy / pension for me?" (a complaint like "kist nahi aayi" stays an application)
+  if (isYojanaRequest(text) && !any(t, DAMAGE)) return 'yojana';
+  for (const id of ['claim', 'arzi', 'khata', 'seekho']) if (any(t, KEYS[id])) return id;
   return null;
 }
 export const isExit = (text) => { const t = norm(text); return t.split(/\s+/).length <= 4 && any(t, EXIT); };
@@ -519,6 +525,35 @@ LESSONS.unshift({ id: 'ginti', icon: '🔢', title: { hi: 'नंबर और �
     { show: '5 क्विंटल', q: { hi: '5 क्विंटल में कितने किलो होते हैं?', en: 'How many kilos are in 5 quintal?' }, opts: { hi: ['50 किलो', '500 किलो', '5000 किलो'], en: ['50 kilo', '500 kilo', '5000 kilo'] }, vals: [50, 500, 5000], a: 1 },
   ] });
 
+// a word to read, matched to its picture: the first step from numbers to letters
+LESSONS.splice(1, 0, { id: 'akshar', icon: '🔤', title: { hi: 'शब्द पढ़ना', en: 'Reading words' },
+  teach: { hi: 'अब शब्द पढ़ते हैं। बड़ा लिखा शब्द देखिए, और उसकी तस्वीर दबाइए या उसका नाम बोलिए।', en: 'Now we read words. Look at the big word, then tap its picture or say its name.' },
+  read: false,
+  qs: [
+    { show: { hi: 'गेहूं', en: 'WHEAT' }, q: { hi: 'यह शब्द किसका है?', en: 'Which picture is this word?' }, pics: ['🌾', '🥔', '🐄'], opts: { hi: ['गेहूं', 'आलू', 'गाय'], en: ['Wheat', 'Potato', 'Cow'] }, a: 0 },
+    { show: { hi: 'पानी', en: 'WATER' }, q: { hi: 'यह शब्द किसका है?', en: 'Which picture is this word?' }, pics: ['🔥', '💧', '🌳'], opts: { hi: ['आग', 'पानी', 'पेड़'], en: ['Fire', 'Water', 'Tree'] }, a: 1 },
+    { show: { hi: 'ट्रैक्टर', en: 'TRACTOR' }, q: { hi: 'यह शब्द किसका है?', en: 'Which picture is this word?' }, pics: ['🏠', '🐂', '🚜'], opts: { hi: ['घर', 'बैल', 'ट्रैक्टर'], en: ['House', 'Ox', 'Tractor'] }, a: 2 },
+  ] });
+// amounts checked on official sites (see yojana.js)
+LESSONS.push({ id: 'yojana', icon: '🏛️', title: { hi: 'अपने हक़ जानो', en: 'Know what is yours' },
+  teach: { hi: 'सोलर पंप पर पीएम-कुसुम में केंद्र और राज्य मिलाकर 60% तक सब्सिडी मिलती है। 18 से 40 साल के छोटे किसान पीएम किसान मानधन से जुड़कर 60 साल के बाद हर महीने 3,000 रुपये पेंशन पा सकते हैं। और मिट्टी की जांच मुफ़्त होती है।', en: 'Under PM-KUSUM, the centre and state together give up to 60% subsidy on a solar pump. Small farmers aged 18 to 40 can join PM Kisan Maandhan and get ₹3,000 a month after 60. And the soil test is free.' },
+  qs: [
+    { q: { hi: 'सोलर पंप पर कितनी सब्सिडी मिल सकती है?', en: 'How much subsidy can you get on a solar pump?' }, opts: { hi: ['10 प्रतिशत', '60 प्रतिशत तक', 'पूरा मुफ़्त'], en: ['10 percent', 'Up to 60 percent', 'Fully free'] }, vals: [10, 60, 100], a: 1 },
+    { q: { hi: 'मानधन में 60 के बाद हर महीने कितनी पेंशन?', en: 'How much pension a month after 60 under Maandhan?' }, opts: { hi: ['300 रुपये', '3,000 रुपये', '30,000 रुपये'], en: ['₹300', '₹3,000', '₹30,000'] }, vals: [300, 3000, 30000], a: 1 },
+    { q: { hi: 'मिट्टी की जांच के कितने पैसे लगते हैं?', en: 'What does a soil test cost?' }, opts: { hi: ['मुफ़्त', '500 रुपये', '5,000 रुपये'], en: ['Free', '₹500', '₹5,000'] }, vals: [0, 500, 5000], a: 0 },
+  ] });
+// the path, Duolingo style: spray safety before insurance, money matters last
+const ORDER = ['ginti', 'akshar', 'spray', 'bima', 'fraud', 'pmkisan', 'yojana'];
+LESSONS.sort((x, y) => ORDER.indexOf(x.id) - ORDER.indexOf(y.id));
+const UNITS = [
+  { title: { hi: 'पढ़ना सीखो', en: 'Learn to read' }, ids: ['ginti', 'akshar'] },
+  { title: { hi: 'खेत में सुरक्षा', en: 'Safe on the farm' }, ids: ['spray', 'bima'] },
+  { title: { hi: 'पैसा और हक़', en: 'Money and rights' }, ids: ['fraud', 'pmkisan', 'yojana'] },
+];
+const HEARTS = 3;
+const XP_RIGHT = 10;
+const showOf = (q, lang) => (q.show && typeof q.show === 'object' ? L(lang, q.show) : q.show || null);
+
 const ORD = [
   ['पहला', 'पहली', 'pehla', 'pahla', 'pehli', 'first', 'एक', 'ek', 'one', '1'],
   ['दूसरा', 'दूसरी', 'doosra', 'dusra', 'doosri', 'second', 'दो', 'do', 'two', '2'],
@@ -550,19 +585,39 @@ function pickOption(text, opts) {
 const quizCard = (st, lang, extra = {}) => {
   const les = LESSONS.find((x) => x.id === st.lesson);
   const q = les?.qs[st.q];
-  return { type: 'seekho', lessons: LESSONS.map((x) => ({ id: x.id, icon: x.icon, title: L(lang, x.title), done: (st.done || []).includes(x.id) })), lesson: les ? { id: les.id, icon: les.icon, title: L(lang, les.title) } : null, q: q ? { n: st.q + 1, of: les.qs.length, text: L(lang, q.q), opts: L(lang, q.opts), show: q.show || null } : null, score: st.score || 0, ...extra };
+  const done = st.done || [];
+  const next = LESSONS.find((x) => !done.includes(x.id))?.id || null;
+  return {
+    type: 'seekho',
+    lessons: LESSONS.map((x) => ({ id: x.id, icon: x.icon, title: L(lang, x.title), done: done.includes(x.id), n: x.qs.length })),
+    units: UNITS.map((u) => ({ title: L(lang, u.title), ids: u.ids })),
+    next,
+    lesson: les ? { id: les.id, icon: les.icon, title: L(lang, les.title) } : null,
+    q: q ? { n: st.q + 1, of: les.qs.length, text: L(lang, q.q), opts: L(lang, q.opts), pics: q.pics || null, show: showOf(q, lang) } : null,
+    score: st.score || 0,
+    xp: st.xp || 0,
+    hearts: st.hearts ?? HEARTS,
+    combo: st.combo || 0,
+    stamp: Date.now(),
+    ...extra,
+  };
 };
 function askQ(st, lang) {
   const les = LESSONS.find((x) => x.id === st.lesson);
   const q = les.qs[st.q];
   const opts = L(lang, q.opts);
+  // a reading lesson does not read the answers aloud: the farmer reads the word himself
+  if (les.read === false) return `${L(lang, q.q)} ${L(lang, { hi: 'तस्वीर दबाइए या नाम बोलिए।', en: 'Tap the picture or say its name.' })}`;
   return `${L(lang, q.q)} ${opts.map((o, i) => `${L(lang, { hi: ['पहला', 'दूसरा', 'तीसरा'][i], en: ['One', 'Two', 'Three'][i] })}: ${o}.`).join(' ')}`;
 }
 function seekhoStep(st, text, lang) {
   const t = norm(text);
   // choosing a lesson
   if (!st.lesson) {
-    let idx = LESSONS.findIndex((x) => (x.id === 'bima' && any(t, ['बीमा', 'bima', 'insurance'])) || (x.id === 'spray' && any(t, ['दवा', 'dawa', 'spray', 'छिड़'])) || (x.id === 'fraud' && any(t, ['धोखा', 'dhokha', 'fraud', 'otp'])) || (x.id === 'pmkisan' && any(t, ['पीएम', 'pm kisan', 'किसान सम्मान'])) || (x.id === 'ginti' && any(t, ['नंबर', 'number', 'ginti', 'गिनती', 'पढ़ना', 'padhna', 'read'])));
+    let idx = any(t, ['शब्द', 'shabd', 'akshar', 'अक्षर', 'words']) ? LESSONS.findIndex((x) => x.id === 'akshar') : -1;
+    if (idx < 0) idx = LESSONS.findIndex((x) => (x.id === 'bima' && any(t, ['बीमा', 'bima', 'insurance'])) || (x.id === 'spray' && any(t, ['दवा', 'dawa', 'spray', 'छिड़'])) || (x.id === 'fraud' && any(t, ['धोखा', 'dhokha', 'fraud', 'otp'])) || (x.id === 'pmkisan' && any(t, ['पीएम', 'pm kisan', 'किसान सम्मान'])) || (x.id === 'ginti' && any(t, ['नंबर', 'number', 'ginti', 'गिनती', 'पढ़ना', 'padhna', 'read'])));
+    if (idx < 0 && any(t, ['हक', 'haq', 'hak ', 'what is yours'])) idx = LESSONS.findIndex((x) => x.id === 'yojana');
+    if (idx < 0 && any(t, ['आगे', 'aage', 'next', 'अगला', 'agla', 'शुरू', 'shuru', 'start'])) idx = Math.max(0, LESSONS.findIndex((x) => !(st.done || []).includes(x.id)));
     if (idx < 0 && st.asked === 'lesson') idx = pickOption(text, LESSONS.map((x) => L(lang, x.title)));
     if (idx < 0) {
       st.asked = 'lesson';
@@ -572,6 +627,9 @@ function seekhoStep(st, text, lang) {
     st.lesson = LESSONS[idx].id;
     st.q = 0;
     st.score = st.score || 0;
+    st.hearts = HEARTS;
+    st.combo = 0;
+    st.right = 0;
     st.asked = 'answer';
     const les = LESSONS[idx];
     return { reply: `${L(lang, les.teach)} ${L(lang, { hi: 'अब एक सवाल।', en: 'Now a question.' })} ${askQ(st, lang)}`, card: quizCard(st, lang, { teach: L(lang, les.teach) }) };
@@ -585,15 +643,42 @@ function seekhoStep(st, text, lang) {
   if (pick < 0) pick = pickOption(text, opts);
   if (pick < 0) return { reply: L(lang, { hi: `पहला, दूसरा या तीसरा बोलिए। ${askQ(st, lang)}`, en: `Say one, two or three. ${askQ(st, lang)}` }), card: quizCard(st, lang) };
   const right = pick === q.a;
-  if (right) st.score += 1;
-  const verdict = right ? L(lang, { hi: 'बिल्कुल सही!', en: 'Exactly right!' }) : L(lang, { hi: `सही जवाब है: ${opts[q.a]}।`, en: `The right answer is: ${opts[q.a]}.` });
+  let gained = 0;
+  if (right) {
+    st.score += 1;
+    st.right = (st.right || 0) + 1;
+    st.combo = (st.combo || 0) + 1;
+    gained = XP_RIGHT;
+  } else {
+    st.combo = 0;
+    st.hearts = Math.max(0, (st.hearts ?? HEARTS) - 1);
+  }
+  st.xp = (st.xp || 0) + gained;
+  const cheer = st.combo >= 3 ? L(lang, { hi: ` लगातार ${st.combo} सही!`, en: ` ${st.combo} in a row!` }) : '';
+  const verdict = right ? `${L(lang, { hi: 'बिल्कुल सही!', en: 'Exactly right!' })}${cheer}` : L(lang, { hi: `सही जवाब है: ${opts[q.a]}।`, en: `The right answer is: ${opts[q.a]}.` });
+  const last = { right, answer: opts[q.a], pic: q.pics ? q.pics[q.a] : null };
+  // out of hearts: no shame, start the lesson again
+  if (st.hearts === 0) {
+    const failed = quizCard(st, lang, { last, gained, failed: true });
+    st.q = 0;
+    st.hearts = HEARTS;
+    st.combo = 0;
+    st.right = 0;
+    return { reply: `${verdict} ${L(lang, { hi: 'दिल ख़त्म हो गए। कोई बात नहीं, सीखना ऐसे ही होता है। फिर से शुरू करते हैं।', en: "Out of hearts. That's fine, this is how learning works. Let's start again." })} ${askQ(st, lang)}`, card: { ...failed, q: quizCard(st, lang).q, hearts: HEARTS } };
+  }
   st.q += 1;
-  if (st.q < les.qs.length) return { reply: `${verdict} ${askQ(st, lang)}`, card: quizCard(st, lang, { last: { right, answer: opts[q.a] } }) };
+  if (st.q < les.qs.length) return { reply: `${verdict} ${askQ(st, lang)}`, card: quizCard(st, lang, { last, gained }) };
+  // lesson complete: bonus XP, a perfect lesson earns more
+  const perfect = st.right === les.qs.length;
+  const bonus = perfect ? 20 : 10;
+  st.xp += bonus;
+  gained += bonus;
   st.done = [...new Set([...(st.done || []), les.id])];
-  const finished = quizCard({ ...st, lesson: les.id, q: les.qs.length }, lang, { last: { right, answer: opts[q.a] }, finished: true, badge: L(lang, les.title) });
+  const finished = quizCard({ ...st, lesson: les.id, q: les.qs.length }, lang, { last, gained, finished: true, perfect, accuracy: Math.round((st.right / les.qs.length) * 100), badge: L(lang, les.title) });
   st.lesson = null;
   st.asked = 'lesson';
-  return { reply: `${verdict} ${L(lang, { hi: `पाठ पूरा! आपका स्कोर ${st.score}। आपने "${L('hi', les.title)}" का बैज जीता। अगला पाठ सुनना है तो उसका नाम बोलिए।`, en: `Lesson complete! Your score is ${st.score}. You earned the "${L('en', les.title)}" badge. Say the name of another lesson to continue.` })}`, card: finished };
+  const nxt = LESSONS.find((x) => x.id === finished.next);
+  return { reply: `${verdict} ${L(lang, { hi: `पाठ पूरा! ${perfect ? 'एक भी गलती नहीं! ' : ''}आपको ${gained} XP मिले। आपने "${L('hi', les.title)}" का बैज जीता।${nxt ? ` अगला पाठ: ${L('hi', nxt.title)}। "आगे" बोलिए।` : ' आपने सारे पाठ पूरे कर लिए!'}`, en: `Lesson complete! ${perfect ? 'Not a single mistake! ' : ''}You earned ${gained} XP and the "${L('en', les.title)}" badge.${nxt ? ` Next: ${L('en', nxt.title)}. Say "next".` : ' You have finished every lesson!'}` })}`, card: finished };
 }
 
 // ------------------------------------------------------------------ entry points
@@ -603,6 +688,7 @@ const INTRO = {
   khata: { hi: 'हिसाब किताब। बोलिए क्या बेचा या किस पर खर्च किया। जैसे: "दो क्विंटल धान चार हज़ार दो सौ में बेचा।" पूछिए "कितना बचा?" तो मैं हिसाब बता दूंगा।', en: 'Account book. Say what you sold or spent, for example: "Sold 2 quintal paddy for 4,200." Ask "how much is left?" and I will tell you the balance.' },
   sehat: { hi: 'सेहत। किसको तकलीफ़ है और क्या हो रहा है? अगर कोई बेहोश है, सांस नहीं ले पा रहा, या सांप ने काटा है, तो तुरंत 108 पर फ़ोन कीजिए।', en: "Health. Who is unwell and what's happening? If someone is unconscious, can't breathe, or was bitten by a snake, call 108 right away." },
   seekho: null,
+  yojana: YOJANA_INTRO,
 };
 
 /** Start a section (tile tap or detected request). Returns { reply, card } */
@@ -636,7 +722,20 @@ export function sectionStep(session, text, lang, db) {
   if (id === 'sehat') return sehatStep(st, text, lang);
   if (id === 'seekho') return seekhoStep(st, text, lang);
   if (id === 'dhokha') return dhokhaStep(st, text, lang, db);
+  if (id === 'yojana') return yojanaStep(st, text, lang);
   return { reply: '' };
+}
+
+/** In a lesson, a tapped choice ("OTP बता दें", a lesson title) is an answer, not a new request. */
+export function seekhoOwns(session, text) {
+  if (session.mode !== 'seekho') return false;
+  const st = session.sec?.seekho || {};
+  const t = norm(text).replace(/[?.!।]/g, '').trim();
+  const lang = session.lang;
+  const choices = LESSONS.map((x) => L(lang, x.title));
+  const les = LESSONS.find((x) => x.id === st.lesson);
+  if (les && les.qs[st.q]) choices.push(...L(lang, les.qs[st.q].opts));
+  return choices.some((c) => norm(c).replace(/[?.!।]/g, '').trim() === t) || t.split(/\s+/).length <= 2;
 }
 
 /** Kisan Mitra: a whole application from one dictation (with Wispr Flow). */

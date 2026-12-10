@@ -69,7 +69,10 @@ export default function App({ onSwitchRole }) {
       if (handsFreeRef.current && LISTEN_STAGES.includes(stage)) setTimeout(() => voiceRef.current?.start(), 350);
     };
     if (mutedRef.current) return reopen();
-    const code = meta?.languages?.find((x) => x.code === l)?.speech;
+    // an answer in Malayalam or Urdu (heard through Wispr Flow) is read in that language
+    if (/[\u0D00-\u0D7F]/.test(text)) l = 'ml';
+    else if (/[\u0600-\u06FF]/.test(text)) l = 'ur';
+    const code = meta?.languages?.find((x) => x.code === l)?.speech || { ml: 'ml-IN', ur: 'ur-IN' }[l];
     const ok = speak(text, l, code, { onEnd: reopen });
     if (!ok) {
       if (!noVoiceWarned.current.has(l)) {

@@ -171,6 +171,22 @@ It respects "reduce motion" settings (everything is shown still).
 
 Fasal Rescue is **one app at one address**. The first screen asks **"आप कौन हैं?"** with three big pictures: 🧑‍🌾 farmer, 🚜 machine or labour provider, 🗣️ Kisan Mitra. The choice is remembered on the device and can be changed any time with 👤 in the header. Older links (`/provider`, `/mitra`) and QR codes (`/?role=provider&id=P01`) open the same app in the right role. `/story` and `/qr` are presentation pages for the stage, not part of the app.
 
+## Yojana Mitra (scheme finder)
+
+The farmer asks in his own words, in any language: "सोलर पंप के लिए पैसा मिलेगा?", "pension milegi kya?", "सरकार से मुझे क्या मिल सकता है?".
+- **A named need** (pump, drip, machine, pension, loan, buffalo, hospital, soil test) is answered at once.
+- **An open question** gets at most two short follow-ups (land, then age), and only for what he hasn't already said. "दो एकड़, एक भैंस, उम्र 45, बिहार" gets the full list straight away.
+- Each scheme card shows what he gets, why he qualifies, the papers to take, where to go, the helpline or website, a "listen" button and "write an application".
+- 11 schemes: PM-Kisan, PMFBY, KCC, KCC for animals and fish, PM-KUSUM, SMAM, PMKSY Per Drop More Crop, PM Kisan Maandhan, Ayushman Bharat PM-JAY, Soil Health Card. Amounts were checked on official sites (PIB, ministry portals, RBI, myScheme) on 10 Dec 2026; the date is shown on every card (`server/src/yojana.js`).
+
+## Seekho, Duolingo style
+
+A lesson path in three units (learn to read, safe on the farm, money and rights) with XP, a daily goal of 30 XP, a day streak, 3 hearts per lesson, combo streaks, instant green/red feedback, and a celebration with accuracy at the end. Running out of hearts restarts the lesson kindly. The reading lesson shows a big word and picture answers (the answers are not read aloud, so the farmer actually reads). Every answer can be tapped or spoken.
+
+## Every Wispr Flow language
+
+Wispr Flow's list has 14 South Asian languages. The app works natively in Hindi, Hinglish, English, Bengali, Marathi, Tamil, Telugu, Kannada, Gujarati and Punjabi. A question in **Malayalam, Urdu, Assamese or Sindhi** is recognised by its script and answered by the AI in that same language, and read aloud in it (needs the AI key; without it the farmer is pointed to the Kisan Call Centre, which answers in 22 languages). Sanskrit falls under Hindi parsing, and the AI mirrors it. As Wispr's docs advise, each dictation selects the farmer's language plus English. Odia is not on Wispr's list, so Odia uses the phone's speech recognition.
+
 ## Camera: ask anything about a photo
 
 - Tap **📷 फोटो जांच** (or the camera in the bar). A live camera opens on phones **and laptop webcams**; "गैलरी से चुनें" picks a file instead, and the file picker is the fallback if the camera is blocked.

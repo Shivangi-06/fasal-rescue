@@ -161,3 +161,23 @@ test('camera with AI: the prompt asks to reply in the language of the question',
   assert.match(sent, /same language and script/);
   assert.match(sent, /inline_data/);
 });
+
+test('Wispr Flow languages beyond the app: Malayalam, Urdu, Assamese answered in the same language', async () => {
+  const { extraLanguage } = await import('../src/lang/extra.js');
+  assert.equal(extraLanguage('എന്റെ നെല്ലിന് എന്ത് പറ്റി?').code, 'ml');
+  assert.equal(extraLanguage('میری فصل خراب ہو گئی ہے').code, 'ur');
+  assert.equal(extraLanguage('মোৰ ধান খেতি কেনেকৈ ভাল হ\'ব?').code, 'as');
+  assert.equal(extraLanguage('আমার ধান কেমন আছে'), null, 'Bengali stays Bengali');
+  // without a key: an honest answer and a helpline that speaks 22 languages
+  let s = createSession('hi');
+  let r = await respond(s, 'എന്റെ നെല്ലിന് എന്ത് പറ്റി?', db, {});
+  assert.equal(r.kind, 'extra_offline');
+  assert.match(r.reply, /Malayalam/);
+  assert.match(r.reply, /1800-180-1551/);
+  // with a key: the AI is told to answer in Malayalam
+  const log = [];
+  s = createSession('hi');
+  r = await respond(s, 'എന്റെ നെല്ലിന് എന്ത് പറ്റി?', db, { ai: aiConfig({ GEMINI_API_KEY: 'g' }), fetch: fakeAi(log, 'നെല്ലിന് ബ്ലാസ്റ്റ് രോഗം ആകാം.') });
+  assert.equal(r.kind, 'ai');
+  assert.match(JSON.stringify(log[0].body), /Always reply in Malayalam/);
+});

@@ -3,6 +3,7 @@
 // printed, or changed by speaking into them with Wispr Flow.
 import { useEffect, useRef, useState } from 'react';
 import { translate, canTranslate, TRANSLATABLE, LANG_NAMES } from '../translate.js';
+import SeekhoCard from './Seekho.jsx';
 
 const inr = (n) => `₹${Math.round(n || 0).toLocaleString('en-IN')}`;
 const T = {
@@ -218,48 +219,6 @@ function SehatCard({ c, lang }) {
   );
 }
 
-function SeekhoCard({ c, lang, onAnswer, onLesson }) {
-  const t = tr(lang);
-  return (
-    <div>
-      {c.finished && (
-        <div className="rise mb-4 flex items-center gap-4 rounded-3xl bg-genda-100 p-5">
-          <span className="text-5xl" aria-hidden>🏅</span>
-          <div><p className="text-[15px] font-semibold text-mitti-600">{t.badge}</p><p className="text-xl font-bold">{c.badge}</p></div>
-          <p className="ml-auto text-right"><span className="block text-[13px] text-mitti-500">{t.score}</span><span className="font-display text-3xl font-bold">{c.score}</span></p>
-        </div>
-      )}
-      {c.q ? (
-        <div className="rounded-3xl bg-lilac-100 p-5">
-          <p className="text-[15px] font-semibold text-mitti-600">{c.lesson.icon} {c.lesson.title} · {t.question} {c.q.n} {t.of} {c.q.of}</p>
-          {c.teach && <p className="mt-2 text-[16px] leading-relaxed text-mitti-700">{c.teach}</p>}
-          {c.q.show && <p className="mt-4 rounded-3xl bg-white py-6 text-center font-display text-7xl font-bold tracking-tight text-mitti-700 sm:text-8xl">{c.q.show}</p>}
-          <p className="mt-3 text-2xl font-bold leading-snug">{c.q.text}</p>
-          <div className="mt-4 grid gap-2 sm:grid-cols-3">
-            {c.q.opts.map((o, i) => (
-              <button key={o} type="button" onClick={() => onAnswer(o)} className="flex items-center gap-3 rounded-2xl bg-white p-4 text-left text-xl font-semibold ring-1 ring-paper-200 transition hover:ring-2 hover:ring-hara-500 active:scale-[.98]">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-hara-600 text-lg text-white">{i + 1}</span>{o}
-              </button>
-            ))}
-          </div>
-          {c.last && <p className={`mt-3 text-[16px] font-semibold ${c.last.right ? 'text-hara-700' : 'text-kumkum-600'}`}>{c.last.right ? '✓' : '✗'} {c.last.answer}</p>}
-        </div>
-      ) : (
-        <p className="mb-2 text-[15px] font-semibold text-mitti-500">{t.learnMore}</p>
-      )}
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {c.lessons.map((l, i) => (
-          <button key={l.id} type="button" onClick={() => onLesson(l.title)} className={`rounded-2xl p-4 text-left ring-1 transition hover:-translate-y-0.5 ${l.done ? 'bg-genda-100 ring-genda-400' : 'bg-white ring-paper-200'} ${c.lesson?.id === l.id ? 'ring-2 ring-hara-500' : ''}`}>
-            <span className="text-3xl" aria-hidden>{l.icon}</span>
-            <span className="mt-1 block text-[15px] font-semibold leading-snug">{i + 1}. {l.title}</span>
-            {l.done && <span className="text-[13px] font-semibold text-hara-700">🏅 ✓</span>}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function DhokhaCard({ c, lang }) {
   const t = tr(lang);
   const tone = { red: 'bg-kumkum-600 text-white', amber: 'bg-genda-100 text-mitti-700', green: 'bg-hara-100 text-mitti-700' }[c.level];
@@ -330,6 +289,68 @@ function BillCard({ c, lang }) {
   );
 }
 
+// Yojana Mitra: the schemes that fit this farmer, each with what he gets, papers and where to go
+function YojanaCard({ c, lang, onSpeak, send }) {
+  const en = lang === 'en';
+  const [open, setOpen] = useState(c.schemes.length === 1 ? c.schemes[0].id : null);
+  const p = c.profile || {};
+  const facts = [
+    p.acres != null && (en ? `${p.acres} acre` : `${p.acres} एकड़`),
+    p.age != null && (en ? `age ${p.age}` : `उम्र ${p.age}`),
+    p.state,
+    p.animals && (en ? 'animals' : 'पशु'),
+  ].filter(Boolean);
+  return (
+    <div>
+      {facts.length > 0 && (
+        <p className="mb-3 flex flex-wrap gap-2 text-[15px]">
+          <span className="font-semibold text-mitti-500">{en ? 'About you:' : 'आपके बारे में:'}</span>
+          {facts.map((f) => <span key={f} className="rounded-full bg-paper-100 px-3 py-0.5 font-semibold text-mitti-700">{f}</span>)}
+        </p>
+      )}
+      <ul className="space-y-2.5">
+        {c.schemes.map((s) => {
+          const isOpen = open === s.id;
+          return (
+            <li key={s.id} className="overflow-hidden rounded-3xl bg-white ring-1 ring-paper-200">
+              <button type="button" onClick={() => setOpen(isOpen ? null : s.id)} aria-expanded={isOpen}
+                className="flex w-full items-start gap-3 p-4 text-left hover:bg-paper-100">
+                <span className="text-3xl" aria-hidden>{s.icon}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[18px] font-bold leading-snug text-mitti-700">{s.name}</span>
+                  <span className="mt-0.5 block text-[16px] leading-snug text-mitti-600">{s.gets}</span>
+                  {s.why && <span className="mt-1 block text-[15px] font-semibold text-hara-700">✔ {s.why}</span>}
+                </span>
+                <span className="mt-1 text-mitti-500" aria-hidden>{isOpen ? '▲' : '▼'}</span>
+              </button>
+              {isOpen && (
+                <div className="space-y-3 border-t border-paper-200 bg-paper-100/60 p-4 text-[16px]">
+                  <div>
+                    <p className="text-[14px] font-semibold text-mitti-500">{en ? 'Papers to take' : 'कौन से कागज़ लेकर जाएं'}</p>
+                    <ul className="mt-1 flex flex-wrap gap-1.5">{s.papers.map((x) => <li key={x} className="rounded-full bg-white px-3 py-1 ring-1 ring-paper-200">📄 {x}</li>)}</ul>
+                  </div>
+                  <div>
+                    <p className="text-[14px] font-semibold text-mitti-500">{en ? 'Where to go' : 'कहां जाएं'}</p>
+                    <p className="mt-0.5">📍 {s.where}</p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {onSpeak && <button type="button" onClick={() => onSpeak(`${s.name}. ${s.gets}. ${s.where}`)} className="rounded-full bg-hara-600 px-4 py-2 font-semibold text-white">🔊 {en ? 'Listen' : 'सुनिए'}</button>}
+                    {s.call && <a href={`tel:${s.call}`} className="rounded-full bg-white px-4 py-2 font-semibold text-mitti-700 ring-1 ring-paper-200">📞 {s.call}</a>}
+                    {s.url && <a href={s.url} target="_blank" rel="noreferrer" className="rounded-full bg-white px-4 py-2 font-semibold text-mitti-700 ring-1 ring-paper-200">🌐 {s.url.replace('https://', '')}</a>}
+                    {send && <button type="button" onClick={() => send(en ? 'write my application' : 'अर्ज़ी लिखवानी है')} className="rounded-full bg-white px-4 py-2 font-semibold text-mitti-700 ring-1 ring-paper-200">📝 {en ? 'Write an application' : 'अर्ज़ी लिखवाएं'}</button>}
+                  </div>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-3 rounded-2xl bg-genda-100 px-4 py-3 text-[15px]">🔒 {c.safe}</p>
+      <p className="mt-2 text-[13px] text-mitti-500">{en ? `Amounts checked on official sites on ${c.checked}. They can change; confirm at the office.` : `रकम सरकारी साइटों से ${c.checked} को जांची गई। बदल सकती है, दफ़्तर में पक्का कर लें।`}</p>
+    </div>
+  );
+}
+
 export default function SectionCard({ card, lang, onSpeak, send }) {
   if (!card) return null;
   if (card.type === 'claim') return <ClaimCard c={card} lang={lang} onSpeak={onSpeak} />;
@@ -339,6 +360,7 @@ export default function SectionCard({ card, lang, onSpeak, send }) {
   if (card.type === 'dhokha') return <DhokhaCard c={card} lang={lang} />;
   if (card.type === 'daam') return <DaamCard c={card} lang={lang} />;
   if (card.type === 'bill') return <BillCard c={card} lang={lang} />;
-  if (card.type === 'seekho') return <SeekhoCard c={card} lang={lang} onAnswer={send} onLesson={send} />;
+  if (card.type === 'yojana') return <YojanaCard c={card} lang={lang} onSpeak={onSpeak} send={send} />;
+  if (card.type === 'seekho') return <SeekhoCard c={card} lang={lang} onAnswer={send} onLesson={send} onSpeak={onSpeak} />;
   return null;
 }

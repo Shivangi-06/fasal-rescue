@@ -6,7 +6,9 @@ import { detectLanguage } from './lang/index.js';
 import { T, readbackText } from './i18n.js';
 import { detectTopic, detectSymptom, staticAnswer, weatherAnswer, menuAnswer, aiErrorAnswer, growAnswer, symptomAnswer, photoOfflineAnswer, photoErrorAnswer } from './helpdesk.js';
 import { askAI } from './ai.js';
-import { detectSection, isExit, startSection, sectionStep, SECTION_INFO, scamCheck, priceCheck } from './sections.js';
+import { detectSection, isExit, startSection, sectionStep, SECTION_INFO, scamCheck, priceCheck, seekhoOwns } from './sections.js';
+import { asksScheme } from './yojana.js';
+import { extraLanguage } from './lang/extra.js';
 
 const HELP_STAGES = ['start', 'collecting', 'review', 'booked'];
 
@@ -46,6 +48,10 @@ export async function respond(session, text, db, svc = {}) {
   const clean = String(text ?? '').trim();
   if (!clean || !HELP_STAGES.includes(session.stage)) return handleMessage(session, text, db);
 
+  // Malayalam, Urdu, Sindhi or Assamese (heard by Wispr Flow): answer in the same language
+  const extra = extraLanguage(clean);
+  if (extra) return answerExtra(session, clean, extra, svc);
+
   const tokens = tokenize(clean);
   if (isResetRequest(tokens)) session.mode = null;
   if (isResetRequest(tokens) || (session.stage === 'booked' && isStatusRequest(tokens))) return handleMessage(session, text, db);
@@ -58,12 +64,13 @@ export async function respond(session, text, db, svc = {}) {
   // ---- the farmer's other needs: insurance claim, applications, accounts, health, learning
   if (session.stage === 'start' || session.stage === 'booked') {
     let sec = detectSection(clean);
-    if (sec && sec !== 'sehat' && !session.mode && topic && QUESTION_RE.test(clean)) sec = null;
+    if (sec && sec !== 'sehat' && sec !== 'yojana' && !session.mode && topic && QUESTION_RE.test(clean)) sec = null;
+    if (sec && sec !== 'sehat' && seekhoOwns(session, clean)) sec = null; // an answer in a lesson
     let out = null;
     if (session.mode && isExit(clean)) {
       session.mode = null;
       out = { reply: menuAnswer(lang) };
-    } else if (sec === 'sehat' || (sec && !wantsRescue(ext, topic, clean))) {
+    } else if (sec === 'sehat' || (sec === 'yojana' && asksScheme(clean)) || (sec && !wantsRescue(ext, topic, clean))) {
       out = sec === session.mode ? sectionStep(session, clean, lang, db) : startSection(session, sec, lang, clean, db);
     } else if (session.mode && !wantsRescue(ext, topic, clean)) {
       out = sectionStep(session, clean, lang, db);
@@ -148,6 +155,32 @@ export function openSection(session, id, db) {
   }
   if (!SECTION_INFO[id]) return null;
   return sectionReply(session, '', lang, startSection(session, id, lang, '', db));
+}
+
+const EXTRA_NO_AI = {
+  en: (name) => `I heard you in ${name}. To answer in ${name}, this app needs its AI key, which is not set yet. Please ask in Hindi, English or another of the app's languages, or call the Kisan Call Centre at 1800-180-1551, free, where experts answer in 22 languages.`,
+  hi: (name) => `आपकी बात ${name} में सुनी। ${name} में जवाब देने के लिए इस ऐप में AI key चाहिए, जो अभी सेट नहीं है। हिंदी, अंग्रेज़ी या ऐप की किसी और भाषा में पूछिए, या किसान कॉल सेंटर 1800-180-1551 पर मुफ़्त फ़ोन कीजिए, वहां 22 भाषाओं में जवाब मिलता है।`,
+};
+async function answerExtra(session, clean, extra, svc) {
+  const history = recent(session);
+  session.transcript.push({ role: 'user', text: clean, at: Date.now() });
+  let text;
+  let kind = 'ai';
+  if (svc.ai) {
+    try {
+      text = await askAI(clean, { lang: session.lang, langName: extra.name, history, cfg: svc.ai, fetchImpl: svc.fetch });
+    } catch (err) {
+      logAiError('question', err);
+      text = `${EXTRA_NO_AI.en(extra.name)} ${EXTRA_NO_AI.hi(extra.name)}`;
+      kind = 'ai_error';
+    }
+  } else {
+    text = `${EXTRA_NO_AI.en(extra.name)} ${EXTRA_NO_AI.hi(extra.name)}`;
+    kind = 'extra_offline';
+  }
+  const reply = say(session, text);
+  session.lastAnswer = { kind, at: Date.now(), lang: extra.code };
+  return { session, reply, kind, speechLang: extra.code };
 }
 
 const DEFAULT_PHOTO_QUESTION = 'What does this photo show, what is the problem, and what should I do?';

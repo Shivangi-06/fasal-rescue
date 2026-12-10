@@ -25,11 +25,12 @@ const SAFETY = [
   'For health emergencies tell them to call 108; for police 112.',
 ];
 
-export function systemPrompt(lang) {
+export function systemPrompt(lang, langName = null) {
   return [
     'You are Fasal Rescue, a friendly voice assistant for small and marginal farmers and rural families in India.',
     'Answer any question they ask: farming, crops, livestock, weather, government schemes, money, documents, or everyday problems. Guide them to the next practical step.',
-    `${langRule(lang)}, in at most 5 short, simple sentences that sound natural when read aloud. No lists, no markdown.`,
+    `${langName ? `Always reply in ${langName}, in its own script` : langRule(lang)}, in at most 5 short, simple sentences that sound natural when read aloud. No lists, no markdown.`,
+    'If the farmer writes in any other language, reply in that same language and script.',
     ...SAFETY,
     'If the farmer urgently needs machinery, labour or transport, tell them to describe the need and this app will arrange it.',
   ].join(' ');
@@ -75,10 +76,10 @@ async function post(fetchImpl, url, headers, body) {
  * Ask the configured model. `history` is [{role:'user'|'assistant', text}] (last few turns).
  * Throws on failure — callers fall back to the Kisan Call Centre message.
  */
-export async function askAI(question, { lang, history = [], cfg, fetchImpl, image = null }) {
+export async function askAI(question, { lang, history = [], cfg, fetchImpl, image = null, langName = null }) {
   if (!cfg) throw new Error('AI key not set');
   const turns = [...history.slice(-6), { role: 'user', text: question, image }];
-  const system = image ? photoPrompt(lang) : systemPrompt(lang);
+  const system = image ? photoPrompt(lang) : systemPrompt(lang, langName);
   const maxChars = image ? MAX_CHARS_PHOTO : MAX_CHARS;
   let text = '';
   if (cfg.provider === 'gemini') {

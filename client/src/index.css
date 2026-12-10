@@ -13,9 +13,13 @@
   --color-hara-100: #e4ede2;   /* sage tile */
   --color-genda-500: #d9a441;  /* butter: highlights, listening */
   --color-genda-400: #e9c27a;
+  --color-genda-600: #b8862b;
   --color-genda-100: #fbf1d6;  /* butter tile */
   --color-blush-100: #f6ddd3;  /* blush tile */
   --color-sky-100: #dce8ef;    /* sky tile */
+  --color-sky-500: #5d8fb0;    /* learning: listen button */
+  --color-sky-600: #4c7a99;
+  --color-sky-700: #3d6580;
   --color-lilac-100: #e7e1f2;  /* lilac tile */
   --color-lilac-600: #6b55b5;  /* Wispr Flow mark */
   --color-mitti-700: #2b2b2b;  /* ink */
@@ -24,6 +28,7 @@
   --color-paper-50: #ffffff;
   --color-paper-100: #faf7f2;  /* page */
   --color-paper-200: #eee8df;
+  --color-paper-300: #ddd4c6;
   --color-kumkum-600: #c8553d; /* urgency only */
   --color-kumkum-100: #f8e0d9;
   --color-dhaan-600: #5e7f63;
@@ -148,3 +153,8 @@ body {
   .story-marquee, .story-rain, .story-dust, .story-caret { animation: none; }
   .story-filler { animation: none; display: none; }
 }
+
+/* Seekho: a short confetti burst when a lesson is complete */
+.confetti span { position: absolute; top: -2rem; font-size: 1.6rem; animation: confetti-fall 1.6s ease-in forwards; }
+@keyframes confetti-fall { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(16rem) rotate(260deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } }

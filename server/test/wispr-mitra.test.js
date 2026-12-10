@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp, loadDb } from '../src/app.js';
 import { splitDictation } from '../src/mitra.js';
-import { WISPR_URL, languagesFor, checkAudio } from '../src/wispr.js';
+import { WISPR_URL, languagesFor, checkAudio, wisprSpeaks } from '../src/wispr.js';
 
 // a tiny valid-looking WAV, base64 ("RIFF....WAVE")
 const WAV = Buffer.from('RIFF\x24\x00\x00\x00WAVEfmt ').toString('base64');
@@ -45,7 +45,7 @@ test('Wispr mic: audio goes to the Wispr Flow API with the key, Hinglish languag
     assert.equal(sent.url, WISPR_URL);
     assert.equal(sent.headers.authorization, 'Bearer test-key');
     assert.equal(sent.body.language[0], 'hi');
-    assert.ok(['ta', 'en', 'bn'].every((l) => sent.body.language.includes(l)), 'Wispr may detect any app language');
+    assert.deepEqual(sent.body.language, ['hi', 'en'], 'the farmer\'s language plus English, as Wispr advises');
     assert.equal(sent.body.audio, WAV);
     assert.ok(sent.body.context.dictionary_context.includes('Kanke'));
   } finally {
@@ -67,7 +67,9 @@ test('Wispr mic: bad audio is refused and a Wispr error is reported, not crashed
   }
   assert.equal(checkAudio(WAV, 10), 'audio_too_long');
   assert.equal(languagesFor('ta')[0], 'ta');
-  assert.equal(languagesFor('ta').length, 10);
+  assert.deepEqual(languagesFor('ta'), ['ta', 'en']);
+  assert.deepEqual(languagesFor('ml'), ['ml', 'en'], 'Malayalam: heard by Wispr, answered by the AI');
+  assert.equal(wisprSpeaks('or'), false, 'Odia is not on Wispr\'s list: the phone mic is used');
 });
 
 test('Kisan Mitra: one dictation is split into one rescue per farmer, shared details apply to all', () => {

@@ -13,13 +13,36 @@ export function wisprConfig(env = process.env) {
   return { key: env.WISPR_API_KEY, url: env.WISPR_API_URL || WISPR_URL };
 }
 
-export const wisprStatus = (cfg) => (cfg ? { enabled: true, provider: 'wispr-flow' } : { enabled: false, provider: null, message: 'WISPR_API_KEY not set' });
+export const wisprStatus = (cfg) => ({ ...(cfg ? { enabled: true, provider: 'wispr-flow' } : { enabled: false, provider: null, message: 'WISPR_API_KEY not set' }), languages: WISPR_LANGS });
 
-// Every language the app speaks. Wispr Flow detects which one the farmer used
-// (and Hinglish mixing), so a Tamil farmer on a Hindi screen is still understood;
-// the farmer's current language goes first as the hint.
 export const APP_LANGS = ['hi', 'en', 'bn', 'mr', 'ta', 'te', 'kn', 'gu', 'pa', 'or'];
-export const languagesFor = (lang) => (APP_LANGS.includes(lang) ? [lang, ...APP_LANGS.filter((l) => l !== lang)] : APP_LANGS);
+
+// Every South Asian language on Wispr Flow's list (docs.wisprflow.ai, "Speak in 100+ languages").
+// `app`: the app answers natively; otherwise the answer comes from the AI in the same language.
+// Odia is not on Wispr's list, so Odia speakers use the phone's own speech recognition.
+export const WISPR_LANGS = [
+  { code: 'hi', name: 'हिन्दी', en: 'Hindi', app: true },
+  { code: 'hinglish', name: 'Hinglish', en: 'Hinglish', app: true },
+  { code: 'en', name: 'English', en: 'English', app: true },
+  { code: 'bn', name: 'বাংলা', en: 'Bengali', app: true },
+  { code: 'mr', name: 'मराठी', en: 'Marathi', app: true },
+  { code: 'ta', name: 'தமிழ்', en: 'Tamil', app: true },
+  { code: 'te', name: 'తెలుగు', en: 'Telugu', app: true },
+  { code: 'kn', name: 'ಕನ್ನಡ', en: 'Kannada', app: true },
+  { code: 'gu', name: 'ગુજરાતી', en: 'Gujarati', app: true },
+  { code: 'pa', name: 'ਪੰਜਾਬੀ', en: 'Punjabi', app: true },
+  { code: 'ml', name: 'മലയാളം', en: 'Malayalam', app: false },
+  { code: 'ur', name: 'اردو', en: 'Urdu', app: false },
+  { code: 'as', name: 'অসমীয়া', en: 'Assamese', app: false },
+  { code: 'sd', name: 'سنڌي', en: 'Sindhi', app: false },
+  { code: 'sa', name: 'संस्कृतम्', en: 'Sanskrit', app: false },
+];
+const WISPR_CODES = new Set(WISPR_LANGS.map((l) => l.code).filter((c) => c !== 'hinglish'));
+export const wisprSpeaks = (lang) => WISPR_CODES.has(lang);
+// Wispr advises selecting few languages per dictation (two "explicit" languages together can
+// mix up the transcript), so each dictation sends the farmer's language plus English.
+// Hindi also covers Hinglish, and Wispr checks Hindi against Urdu by itself.
+export const languagesFor = (lang) => (wisprSpeaks(lang) && lang !== 'en' ? [lang, 'en'] : lang === 'en' ? ['en', 'hi'] : ['hi', 'en']);
 
 /** Uncommon words Wispr should expect: village and provider names, farm words. */
 export function dictionaryFor(db) {

@@ -162,3 +162,37 @@ test('HTTP: picture tiles open sections; Kisan Mitra dictates an application', a
     srv.close();
   }
 });
+
+test('learning, Duolingo style: XP, hearts, combo, a retry when hearts run out', async () => {
+  const s = createSession('hi');
+  openSection(s, 'seekho', db);
+  let r = await talk(s, 'फसल बीमा का 72 घंटे का नियम'); // a tapped lesson title stays in the lesson
+  assert.equal(r.card.lesson.id, 'bima');
+  assert.equal(r.card.hearts, 3);
+  r = await talk(s, '72 घंटे');
+  assert.equal(r.card.gained, 10);
+  r = await talk(s, '14447');
+  assert.equal(r.card.finished, true);
+  assert.equal(r.card.perfect, true);
+  assert.equal(r.card.gained, 30, 'last answer + perfect-lesson bonus');
+  assert.equal(r.card.xp, 40);
+  assert.equal(r.card.next, 'ginti');
+
+  // three wrong answers: hearts run out, the lesson starts again
+  r = await talk(s, 'फ़ोन पर धोखाधड़ी से बचाव');
+  assert.equal(r.card.lesson.id, 'fraud');
+  r = await talk(s, 'OTP बता दें'); // a wrong tapped answer is an answer, not a fraud check
+  assert.equal(r.card.type, 'seekho');
+  assert.equal(r.card.hearts, 2);
+});
+
+test('reading words: the word is shown, answers are pictures, not read aloud', async () => {
+  const s = createSession('hi');
+  openSection(s, 'seekho', db);
+  let r = await talk(s, 'शब्द पढ़ना');
+  assert.equal(r.card.q.show, 'गेहूं');
+  assert.deepEqual(r.card.q.pics, ['🌾', '🥔', '🐄']);
+  assert.doesNotMatch(r.reply, /पहला: गेहूं/);
+  r = await talk(s, 'गेहूं');
+  assert.equal(r.card.last.right, true);
+});

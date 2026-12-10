@@ -29,6 +29,14 @@ function Copy({ text, label }) {
   );
 }
 
+// Wispr Flow's South Asian languages (docs.wisprflow.ai): app = full app, ai = AI answers, phone = phone mic
+const WISPR_LANGS = [
+  { n: 'हिन्दी', kind: 'app' }, { n: 'Hinglish', kind: 'app' }, { n: 'English', kind: 'app' }, { n: 'বাংলা', kind: 'app' }, { n: 'मराठी', kind: 'app' },
+  { n: 'தமிழ்', kind: 'app' }, { n: 'తెలుగు', kind: 'app' }, { n: 'ಕನ್ನಡ', kind: 'app' }, { n: 'ગુજરાતી', kind: 'app' }, { n: 'ਪੰਜਾਬੀ', kind: 'app' },
+  { n: 'മലയാളം', kind: 'ai' }, { n: 'اردو', kind: 'ai' }, { n: 'অসমীয়া', kind: 'ai' }, { n: 'سنڌي', kind: 'ai' }, { n: 'संस्कृतम्', kind: 'ai' },
+  { n: 'ଓଡ଼ିଆ', kind: 'phone' },
+];
+
 export default function WisprKit({ lang, apiOn, onClose }) {
   const en = lang === 'en';
   const [words, setWords] = useState([]);
@@ -54,7 +62,12 @@ export default function WisprKit({ lang, apiOn, onClose }) {
       </div>
       <div className="grid gap-3">
         {feat('🗣️', S('हर जगह बोलिए', 'Speak anywhere'), S(`Wispr Flow हर बॉक्स में लिखता है: इस ऐप में, WhatsApp में, सरकारी फॉर्म में। ${wisprKey(lang)}। Wispr Flow मोड चालू हो तो ऐप अपने-आप भेज देता है।`, `Wispr Flow types into any box: this app, WhatsApp, a government form. ${wisprKey(lang)}. With Wispr Flow mode on, the app sends it by itself.`))}
-        {feat('🌐', S('100+ भाषाएं, अपने-आप पहचान', '100+ languages, detected automatically'), S('हिंदी, Hinglish, तमिल, बांग्ला… जैसे बोलें। Fasal Rescue उसी भाषा में जवाब देता है।', 'Hindi, Hinglish, Tamil, Bengali… speak as you speak. Fasal Rescue answers in the same language.'))}
+        {feat('🌐', S('हर भारतीय भाषा जो Wispr Flow सुनता है', 'Every Indian language Wispr Flow hears'), S('Wispr Flow 100+ भाषाएं लिखता है। इनमें से 14 दक्षिण एशिया की हैं। हरी वाली में ऐप पूरा काम करता है; नीली वाली में AI उसी भाषा में जवाब देता है (AI key चाहिए)। ओड़िया Wispr की सूची में नहीं है, तो उसके लिए फ़ोन का माइक लगता है।', 'Wispr Flow writes 100+ languages; 14 are South Asian. In the green ones the app does everything; in the blue ones the AI answers in the same language (needs the AI key). Odia is not on Wispr\'s list, so Odia uses the phone\'s mic.'),
+          <ul className="mt-3 flex flex-wrap gap-1.5">
+            {WISPR_LANGS.map((l) => (
+              <li key={l.n} className={`rounded-full px-3 py-1 text-[14px] font-semibold ${l.kind === 'app' ? 'bg-hara-100 text-hara-800' : l.kind === 'ai' ? 'bg-sky-100 text-sky-700' : 'bg-paper-200 text-mitti-600'}`}>{l.n}{l.kind === 'phone' ? ' 📱' : ''}</li>
+            ))}
+          </ul>)}
         {feat('🧹', S('अपने-आप साफ़', 'Cleans itself'), S('"अं… मतलब… नहीं नहीं, साढ़े तीन एकड़" बोलने पर भी Wispr Flow साफ़ वाक्य लिखता है, सुधार वाली बात रखकर। तो ऐप को सही ज़मीन और सही रकम मिलती है।', 'Say "umm… I mean… no, three and a half acres" and Wispr Flow writes a clean sentence with the corrected detail, so the app gets the right land and the right amount.'))}
         {feat('📖', S('डिक्शनरी: गांव, फसल, योजना के नाम', 'Dictionary: villages, crops, schemes'), S(`ये ${words.length} शब्द Wispr Flow की डिक्शनरी में जोड़ें, ताकि "ओरमांझी", "खतौनी", "PMFBY" हमेशा सही लिखे जाएं। FPO या किसान मित्र टीम एक ही डिक्शनरी सबसे बांट सकती है।`, `Add these ${words.length} words to the Wispr Flow dictionary so "Ormanjhi", "khatauni" and "PMFBY" are always spelled right. An FPO or Kisan Mitra team can share one dictionary with everyone.`),
           <div className="mt-3">
