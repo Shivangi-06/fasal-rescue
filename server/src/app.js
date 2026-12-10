@@ -11,10 +11,11 @@ import { networkFor } from './network.js';
 import { T } from './i18n.js';
 import { respond, respondPhoto, openSection } from './assistant.js';
 import { arziFromDictation, SECTION_IDS } from './sections.js';
-import { aiConfig, aiStatus } from './ai.js';
+import { aiConfig, aiStatus, translateAI, translateBatch } from './ai.js';
 import { topicLabels, uiStrings } from './helpdesk.js';
 import { wisprConfig, wisprStatus, transcribe, checkAudio, dictionaryFor } from './wispr.js';
 import { impactSummary, isDeleteRequest } from './impact.js';
+import { wisprLang, isSpeakOnly } from './lang/wispr-langs.js';
 import { createMitraSessions, mitraCard, confirmMitra } from './mitra.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -113,6 +114,26 @@ export function createApp({ storeFile = null, staticDir = null, svc = null, rate
 
   app.get('/api/providers', (_req, res) => res.json(db.providers));
 
+  // course words and screens in any Wispr Flow language (made once by the AI, then cached)
+  const packs = new Map();
+  app.post('/api/translate', async (req, res, next) => {
+    try {
+      const l = wisprLang(req.body?.to);
+      const items = req.body?.items;
+      if (!l || !items || typeof items !== 'object') return res.status(400).json({ error: 'bad_request' });
+      const entries = Object.entries(items).filter(([k, v]) => typeof v === 'string' && k.length <= 40 && v.length <= 200).slice(0, 150);
+      if (!services.ai) return res.status(503).json({ error: 'ai_off' });
+      const key = `${l.code}:${JSON.stringify(entries)}`;
+      if (!packs.has(key)) {
+        if (packs.size > 200) packs.clear();
+        packs.set(key, translateBatch(Object.fromEntries(entries), l.en, { cfg: services.ai, fetchImpl: services.fetch }).catch((e) => { packs.delete(key); throw e; }));
+      }
+      res.json({ to: l.code, items: await packs.get(key) });
+    } catch (err) {
+      next(err);
+    }
+  });
+
   // live impact numbers, with no personal data (see impact.js for definitions)
   app.get('/api/impact', (_req, res) => res.json(impactSummary(store.all())));
 
@@ -132,16 +153,31 @@ export function createApp({ storeFile = null, staticDir = null, svc = null, rate
     if (s) res.json(view(s));
   });
 
-  app.patch('/api/sessions/:id', (req, res) => {
-    const s = getSession(req, res);
-    if (!s) return;
-    if (req.body?.lang && isLang(req.body.lang)) {
-      s.lang = req.body.lang;
-      // before the farmer has spoken, greet them again in the language they picked
-      if (s.stage === 'start') s.transcript = [{ role: 'assistant', text: T.welcome(s.lang), at: Date.now() }];
+  app.patch('/api/sessions/:id', async (req, res, next) => {
+    try {
+      const s = getSession(req, res);
+      if (!s) return;
+      if (req.body?.lang && isLang(req.body.lang)) {
+        s.lang = req.body.lang;
+        s.speak = null;
+        // before the farmer has spoken, greet them again in the language they picked
+        if (s.stage === 'start') s.transcript = [{ role: 'assistant', text: T.welcome(s.lang), at: Date.now() }];
+      } else if (req.body?.speak && isSpeakOnly(req.body.speak)) {
+        // any other Wispr Flow language: screens in its base language, voice in his own
+        const l = wisprLang(req.body.speak);
+        s.speak = l.code;
+        s.lang = l.base;
+        if (s.stage === 'start') {
+          let text = `${T.welcome(s.lang)} (${l.name})`;
+          if (services.ai) text = await translateAI(T.welcome(s.lang), l.en, { cfg: services.ai, fetchImpl: services.fetch }).catch(() => text);
+          s.transcript = [{ role: 'assistant', text, lang: l.code, at: Date.now() }];
+        }
+      }
+      s.updatedAt = Date.now();
+      res.json(view(store.save(s)));
+    } catch (err) {
+      next(err);
     }
-    s.updatedAt = Date.now();
-    res.json(view(store.save(s)));
   });
 
   // picture tiles on the home screen: open a section by tap, then speak
@@ -253,7 +289,7 @@ export function createApp({ storeFile = null, staticDir = null, svc = null, rate
     if (!wispr || !services.fetch) return res.status(503).json({ error: 'wispr_not_configured' });
     const bad = checkAudio(req.body?.audio, MAX_AUDIO_B64);
     if (bad) return res.status(bad === 'audio_too_long' ? 413 : 400).json({ error: bad });
-    const lang = isLang(req.body?.lang) ? req.body.lang : 'hi';
+    const lang = isLang(req.body?.lang) || wisprLang(req.body?.lang) ? req.body.lang : 'hi'; // any Wispr Flow language
     try {
       const out = await transcribe(wispr, services.fetch, { audio: req.body.audio, lang, dictionary, appName: req.body?.app === 'mitra' ? 'Fasal Rescue Kisan Mitra desk' : 'Fasal Rescue' });
       res.json({ ...out, engine: 'wispr-flow' });

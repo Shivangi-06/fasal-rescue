@@ -61,7 +61,12 @@ export default function App({ onSwitchRole }) {
   const lang = session?.lang || 'hi';
   const t = getUI(lang);
   const langInfo = meta?.languages?.find((l) => l.code === lang);
-  const speechCode = langInfo?.speech || (lang === 'en' ? 'en-IN' : 'hi-IN');
+  // a Wispr Flow language beyond the app's 10: screens in its base language, voice in his own
+  const speakLang = session?.speak || null;
+  const speakInfo = speakLang ? meta?.wispr?.languages?.find((l) => l.code === speakLang) : null;
+  const speechCode = speakInfo?.speech || langInfo?.speech || (lang === 'en' ? 'en-IN' : 'hi-IN');
+  const voiceLang = speakLang || lang;
+  const wisprHears = !!meta?.wispr?.languages?.some((l) => l.code === voiceLang);
 
   /** Speak a reply; in hands-free mode re-open the mic when it finishes. */
   const say = useCallback((text, l, stage) => {
@@ -72,7 +77,7 @@ export default function App({ onSwitchRole }) {
     // an answer in Malayalam or Urdu (heard through Wispr Flow) is read in that language
     if (/[\u0D00-\u0D7F]/.test(text)) l = 'ml';
     else if (/[\u0600-\u06FF]/.test(text)) l = 'ur';
-    const code = meta?.languages?.find((x) => x.code === l)?.speech || { ml: 'ml-IN', ur: 'ur-IN' }[l];
+    const code = meta?.languages?.find((x) => x.code === l)?.speech || meta?.wispr?.languages?.find((x) => x.code === l)?.speech || { ml: 'ml-IN', ur: 'ur-IN' }[l];
     const ok = speak(text, l, code, { onEnd: reopen });
     if (!ok) {
       if (!noVoiceWarned.current.has(l)) {
@@ -137,6 +142,7 @@ export default function App({ onSwitchRole }) {
     setSession(next);
     // sections answer in Hindi or English; speak them back in the farmer's own language when the browser can
     const lastMsg = next.transcript.at(-1);
+    if (lastMsg?.role === 'assistant' && lastMsg.lang) return say(reply, lastMsg.lang, next.stage); // already in his language
     if (lastMsg?.role === 'assistant' && lastMsg.mode && !['hi', 'en'].includes(next.lang)) {
       translate(reply, 'hi', next.lang).then((tr) => {
         if (!tr) return say(reply, 'hi', next.stage);
@@ -267,7 +273,7 @@ export default function App({ onSwitchRole }) {
     setNotice({ kind: 'warn', text: errorText(code, lang), retry: code === 'no-speech' || code === 'default' });
   }, [lang, meta, wisprOff]);
 
-  const voice = useVoiceInput({ wispr: !!meta?.wispr?.enabled && !wisprOff, lang, speechLang: speechCode, app: 'farmer', onFinal: send, onError: onVoiceError });
+  const voice = useVoiceInput({ wispr: !!meta?.wispr?.enabled && !wisprOff && wisprHears, lang: voiceLang, speechLang: speechCode, app: 'farmer', onFinal: send, onError: onVoiceError });
   voiceRef.current = voice;
 
   const toggleMic = useCallback(() => {
@@ -289,13 +295,14 @@ export default function App({ onSwitchRole }) {
   }, [voice, wispr]);
 
   const switchLang = async (l) => {
-    if (!session || l === lang) return;
+    if (!session || l === (speakLang || lang)) return;
     stopSpeaking();
     voice.stop();
-    const next = await api.setLang(session.id, l).catch(() => null);
+    const native = meta?.languages?.some((x) => x.code === l);
+    const next = await (native ? api.setLang(session.id, l) : api.setSpeak(session.id, l)).catch(() => null);
     if (!next) return;
     setSession(next);
-    if (next.stage === 'start') say(next.transcript[0].text, next.lang, next.stage);
+    if (next.stage === 'start') say(next.transcript[0].text, next.transcript[0].lang || next.lang, next.stage);
   };
 
   const shareLocation = () => {
@@ -355,7 +362,7 @@ export default function App({ onSwitchRole }) {
 
   return (
     <div className="flex min-h-full flex-col">
-      <Header onSwitchRole={onSwitchRole} t={t} lang={lang} languages={meta?.languages || []} onLang={switchLang} muted={muted} onMute={() => { stopSpeaking(); setMuted((m) => !m); }} onReset={reset} />
+      <Header onSwitchRole={onSwitchRole} t={t} lang={speakLang || lang} languages={meta?.languages || []} more={meta?.wispr?.languages || []} onLang={switchLang} muted={muted} onMute={() => { stopSpeaking(); setMuted((m) => !m); }} onReset={reset} />
       {screen !== 'home' && <div className="mx-auto w-full max-w-6xl"><Stepper screen={screen} t={t} /></div>}
 
       {toast && (
@@ -375,7 +382,7 @@ export default function App({ onSwitchRole }) {
               <button className="ml-auto shrink-0 rounded-full bg-paper-100 px-3 py-1.5 text-sm hover:bg-hara-100" onClick={() => say(lastAssistant.text, lang, null)} aria-label="Replay">🔊</button>
             </div>
           )}
-          {screen === 'home' && <VoiceHome {...common} voice={voice} onMic={toggleMic} onPhoto={pickPhoto} languages={meta?.languages || []} onLang={switchLang} onSection={openSection} onSpeak={speakText} onCheckFraud={checkFraud} translated={translated} wispr={wispr} />}
+          {screen === 'home' && <VoiceHome {...common} voice={voice} onMic={toggleMic} onPhoto={pickPhoto} languages={meta?.languages || []} more={meta?.wispr?.languages || []} speakLang={speakLang} onLang={switchLang} onSection={openSection} onSpeak={speakText} onCheckFraud={checkFraud} translated={translated} wispr={wispr} />}
           {screen === 'assess' && <Assessment {...common} onMic={toggleMic} onLocation={shareLocation} />}
           {screen === 'matching' && <Matching {...common} />}
           {screen === 'plan' && <RescuePlan {...common} />}

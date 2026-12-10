@@ -29,17 +29,11 @@ function Copy({ text, label }) {
   );
 }
 
-// Wispr Flow's South Asian languages (docs.wisprflow.ai): app = full app, ai = AI answers, phone = phone mic
-const WISPR_LANGS = [
-  { n: 'हिन्दी', kind: 'app' }, { n: 'Hinglish', kind: 'app' }, { n: 'English', kind: 'app' }, { n: 'বাংলা', kind: 'app' }, { n: 'मराठी', kind: 'app' },
-  { n: 'தமிழ்', kind: 'app' }, { n: 'తెలుగు', kind: 'app' }, { n: 'ಕನ್ನಡ', kind: 'app' }, { n: 'ગુજરાતી', kind: 'app' }, { n: 'ਪੰਜਾਬੀ', kind: 'app' },
-  { n: 'മലയാളം', kind: 'ai' }, { n: 'اردو', kind: 'ai' }, { n: 'অসমীয়া', kind: 'ai' }, { n: 'سنڌي', kind: 'ai' }, { n: 'संस्कृतम्', kind: 'ai' },
-  { n: 'ଓଡ଼ିଆ', kind: 'phone' },
-];
-
 export default function WisprKit({ lang, apiOn, onClose }) {
   const en = lang === 'en';
   const [words, setWords] = useState([]);
+  const [langs, setLangs] = useState([]);
+  useEffect(() => { fetch('/api/meta').then((r) => r.json()).then((m) => setLangs(m.wispr?.languages || [])).catch(() => {}); }, []);
   useEffect(() => { fetch('/api/wispr/dictionary').then((r) => r.json()).then((d) => setWords(d.words || [])).catch(() => {}); }, []);
   const S = (hi, e) => (en ? e : hi);
   const card = 'rounded-3xl bg-white p-5 ring-1 ring-paper-200';
@@ -62,11 +56,12 @@ export default function WisprKit({ lang, apiOn, onClose }) {
       </div>
       <div className="grid gap-3">
         {feat('🗣️', S('हर जगह बोलिए', 'Speak anywhere'), S(`Wispr Flow हर बॉक्स में लिखता है: इस ऐप में, WhatsApp में, सरकारी फॉर्म में। ${wisprKey(lang)}। Wispr Flow मोड चालू हो तो ऐप अपने-आप भेज देता है।`, `Wispr Flow types into any box: this app, WhatsApp, a government form. ${wisprKey(lang)}. With Wispr Flow mode on, the app sends it by itself.`))}
-        {feat('🌐', S('हर भारतीय भाषा जो Wispr Flow सुनता है', 'Every Indian language Wispr Flow hears'), S('Wispr Flow 100+ भाषाएं लिखता है। इनमें से 14 दक्षिण एशिया की हैं। हरी वाली में ऐप पूरा काम करता है; नीली वाली में AI उसी भाषा में जवाब देता है (AI key चाहिए)। ओड़िया Wispr की सूची में नहीं है, तो उसके लिए फ़ोन का माइक लगता है।', 'Wispr Flow writes 100+ languages; 14 are South Asian. In the green ones the app does everything; in the blue ones the AI answers in the same language (needs the AI key). Odia is not on Wispr\'s list, so Odia uses the phone\'s mic.'),
-          <ul className="mt-3 flex flex-wrap gap-1.5">
-            {WISPR_LANGS.map((l) => (
-              <li key={l.n} className={`rounded-full px-3 py-1 text-[14px] font-semibold ${l.kind === 'app' ? 'bg-hara-100 text-hara-800' : l.kind === 'ai' ? 'bg-sky-100 text-sky-700' : 'bg-paper-200 text-mitti-600'}`}>{l.n}{l.kind === 'phone' ? ' 📱' : ''}</li>
+        {feat('🌐', S(`Wispr Flow की हर भाषा: ${langs.length}`, `Every Wispr Flow language: ${langs.length}`), S('हरी भाषाओं में ऐप सीधा समझता है। बाकी हर भाषा (बैंगनी) में Wispr Flow सुनता है, AI उसे ऐप की भाषा में बदलता है, ऐप अपना पूरा काम करता है, और जवाब उसी भाषा में बोलकर देता है (AI key चाहिए)। ओड़िया Wispr की सूची में नहीं है, तो उसके लिए फ़ोन का माइक लगता है 📱।', 'In the green languages the app understands directly. In every other one (purple) Wispr Flow hears it, the AI turns it into the app\'s language, the app does its full job, and the answer is spoken back in the same language (needs the AI key). Odia is not on Wispr\'s list, so Odia uses the phone\'s mic 📱.'),
+          <ul className="mt-3 flex max-h-52 flex-wrap gap-1.5 overflow-y-auto">
+            {langs.map((l) => (
+              <li key={l.code} title={l.en} className={`rounded-full px-3 py-1 text-[14px] font-semibold ${l.native ? 'bg-hara-100 text-hara-800' : 'bg-lilac-100 text-lilac-600'}`}>{l.name}</li>
             ))}
+            <li className="rounded-full bg-paper-200 px-3 py-1 text-[14px] font-semibold text-mitti-600">ଓଡ଼ିଆ 📱</li>
           </ul>)}
         {feat('🧹', S('अपने-आप साफ़', 'Cleans itself'), S('"अं… मतलब… नहीं नहीं, साढ़े तीन एकड़" बोलने पर भी Wispr Flow साफ़ वाक्य लिखता है, सुधार वाली बात रखकर। तो ऐप को सही ज़मीन और सही रकम मिलती है।', 'Say "umm… I mean… no, three and a half acres" and Wispr Flow writes a clean sentence with the corrected detail, so the app gets the right land and the right amount.'))}
         {feat('📖', S('डिक्शनरी: गांव, फसल, योजना के नाम', 'Dictionary: villages, crops, schemes'), S(`ये ${words.length} शब्द Wispr Flow की डिक्शनरी में जोड़ें, ताकि "ओरमांझी", "खतौनी", "PMFBY" हमेशा सही लिखे जाएं। FPO या किसान मित्र टीम एक ही डिक्शनरी सबसे बांट सकती है।`, `Add these ${words.length} words to the Wispr Flow dictionary so "Ormanjhi", "khatauni" and "PMFBY" are always spelled right. An FPO or Kisan Mitra team can share one dictionary with everyone.`),

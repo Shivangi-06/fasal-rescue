@@ -136,4 +136,6 @@ export const UI = {
   say: { hi: 'ऐसे बोलें', en: 'Say it like', bn: 'এভাবে বলুন', mr: 'असे बोला', ta: 'இப்படிச் சொல்லுங்கள்', te: 'ఇలా చెప్పండి', kn: 'ಹೀಗೆ ಹೇಳಿ', gu: 'આમ બોલો', pa: 'ਇਵੇਂ ਬੋਲੋ', or: 'ଏମିତି କୁହନ୍ତୁ' },
   means: { hi: 'मतलब', en: 'Means', bn: 'মানে', mr: 'अर्थ', ta: 'பொருள்', te: 'అర్థం', kn: 'ಅರ್ಥ', gu: 'અર્થ', pa: 'ਮਤਲਬ', or: 'ଅର୍ଥ' },
 };
-export const ui = (key, lang) => UI[key][lang] ?? UI[key].hi;
+// languages beyond the app's 10 get the course in English until the AI translates it (see LanguageCourse)
+export const ui = (key, lang) => UI[key][lang] ?? UI[key].en;
+export const NATIVE = ['hi', 'en', 'bn', 'mr', 'ta', 'te', 'kn', 'gu', 'pa', 'or'];

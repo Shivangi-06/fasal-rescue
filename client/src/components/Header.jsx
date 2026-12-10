@@ -1,7 +1,7 @@
 import Mark from './Mark.jsx';
 
 /** Quiet header: brand on the left, language and controls on the right. */
-export default function Header({ t, lang, languages, onLang, muted, onMute, onReset, onSwitchRole }) {
+export default function Header({ more = [], t, lang, languages, onLang, muted, onMute, onReset, onSwitchRole }) {
   const pill = 'rounded-full bg-white px-2.5 py-2 sm:px-3 text-[15px] font-medium text-mitti-700 shadow-sm ring-1 ring-paper-200 hover:ring-hara-500';
   return (
     <header>
@@ -23,6 +23,11 @@ export default function Header({ t, lang, languages, onLang, muted, onMute, onRe
               {languages.map((l) => (
                 <option key={l.code} value={l.code} title={l.english}>{l.name}</option>
               ))}
+              {more.length > 0 && (
+                <optgroup label="Wispr Flow · 100+">
+                  {more.filter((l) => !l.native).map((l) => <option key={l.code} value={l.code} title={l.en}>{l.name} · {l.en}</option>)}
+                </optgroup>
+              )}
             </select>
             <span className="pointer-events-none absolute right-3 text-xs text-mitti-500" aria-hidden>▾</span>
           </label>

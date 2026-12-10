@@ -5,7 +5,9 @@ import { extract, tokenize, isResetRequest, isStatusRequest } from './nlu.js';
 import { detectLanguage } from './lang/index.js';
 import { T, readbackText } from './i18n.js';
 import { detectTopic, detectSymptom, staticAnswer, weatherAnswer, menuAnswer, aiErrorAnswer, growAnswer, symptomAnswer, photoOfflineAnswer, photoErrorAnswer } from './helpdesk.js';
-import { askAI } from './ai.js';
+import { askAI, translateAI } from './ai.js';
+import { wisprLang, isSpeakOnly } from './lang/wispr-langs.js';
+import { PACKS } from './lang/index.js';
 import { detectSection, isExit, startSection, sectionStep, SECTION_INFO, scamCheck, priceCheck, seekhoOwns } from './sections.js';
 import { asksScheme } from './yojana.js';
 import { extraLanguage } from './lang/extra.js';
@@ -44,13 +46,17 @@ function resumeLine(session, db) {
 /**
  * @param {object} svc { fetch, ai } — fetch for weather/AI (omit to stay offline), ai = aiConfig()
  */
-export async function respond(session, text, db, svc = {}) {
+export async function respond(session, text, db, svc = {}, { inner = false } = {}) {
   const clean = String(text ?? '').trim();
+  // a language beyond the app's 10 (chosen, or spotted by its script): the whole app works
+  // through translation; the farmer speaks and hears only his own language
+  if (clean && !inner) {
+    const chosen = session.speak && isSpeakOnly(session.speak) ? wisprLang(session.speak) : null;
+    const spotted = chosen ? null : extraLanguage(clean);
+    const other = chosen ? { code: chosen.code, name: chosen.en, base: chosen.base } : spotted ? { ...spotted, base: wisprLang(spotted.code)?.base || 'en' } : null;
+    if (other) return viaTranslation(session, clean, other, db, svc);
+  }
   if (!clean || !HELP_STAGES.includes(session.stage)) return handleMessage(session, text, db);
-
-  // Malayalam, Urdu, Sindhi or Assamese (heard by Wispr Flow): answer in the same language
-  const extra = extraLanguage(clean);
-  if (extra) return answerExtra(session, clean, extra, svc);
 
   const tokens = tokenize(clean);
   if (isResetRequest(tokens)) session.mode = null;
@@ -181,6 +187,34 @@ async function answerExtra(session, clean, extra, svc) {
   const reply = say(session, text);
   session.lastAnswer = { kind, at: Date.now(), lang: extra.code };
   return { session, reply, kind, speechLang: extra.code };
+}
+
+/**
+ * Any Wispr Flow language: translate the farmer's words into the base language, let the app
+ * do its normal work (rescue, schemes, fraud check, sections), then translate the reply back.
+ * Without an AI key there is no translation: an honest answer and a 22-language helpline.
+ */
+async function viaTranslation(session, clean, other, db, svc) {
+  if (!svc.ai) return answerExtra(session, clean, other, svc);
+  const baseLang = PACKS[other.base] ? other.base : 'en';
+  const before = session.transcript.length;
+  try {
+    const inBase = await translateAI(clean, PACKS[baseLang].english, { cfg: svc.ai, fetchImpl: svc.fetch });
+    session.lang = baseLang;
+    const out = await respond(session, inBase, db, svc, { inner: true });
+    session.lang = baseLang;
+    const back = await translateAI(out.reply, other.name, { cfg: svc.ai, fetchImpl: svc.fetch });
+    // the transcript shows what the farmer said and heard; the base-language text is kept beside it
+    const added = session.transcript.slice(before);
+    for (const m of added) if (m.role === 'user') Object.assign(m, { base: m.text, text: clean, lang: other.code });
+    const lastA = [...added].reverse().find((m) => m.role === 'assistant');
+    if (lastA) Object.assign(lastA, { base: lastA.text, text: back, lang: other.code });
+    return { ...out, session, reply: back, speechLang: other.code };
+  } catch (err) {
+    logAiError('translate', err);
+    session.transcript.length = before;
+    return answerExtra(session, clean, other, svc);
+  }
 }
 
 const DEFAULT_PHOTO_QUESTION = 'What does this photo show, what is the problem, and what should I do?';

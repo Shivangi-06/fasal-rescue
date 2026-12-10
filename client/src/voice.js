@@ -2,7 +2,7 @@
 // Wispr Flow works system-wide: it types dictated text into whichever text box is
 // focused, so the composer's text box is the Wispr Flow entry point — no API key needed.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useWisprMic, WISPR_SPEAKS } from './wispr.js';
+import { useWisprMic } from './wispr.js';
 
 const Recognition = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
 
@@ -83,7 +83,7 @@ export function useSpeechRecognition({ speechLang, onFinal, onError }) {
 export function useVoiceInput({ wispr, lang, speechLang, app, onFinal, onError }) {
   const device = useSpeechRecognition({ speechLang, onFinal, onError });
   const flow = useWisprMic({ lang, app, onFinal, onError });
-  return wispr && flow.supported && WISPR_SPEAKS.has(lang) ? flow : device;
+  return wispr && flow.supported ? flow : device; // `wispr` already says whether Wispr hears this language
 }
 
 // ---------------------------------------------------------------- text-to-speech

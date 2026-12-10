@@ -152,9 +152,11 @@ function WisprModeCard({ lang, wispr, onKit }) {
   );
 }
 
-export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhoto, send, busy, languages, onLang, onSection, onSpeak, onCheckFraud, translated = {}, wispr }) {
+export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhoto, send, busy, languages, more = [], speakLang = null, onLang, onSection, onSpeak, onCheckFraud, translated = {}, wispr }) {
   const [padho, setPadho] = useState(false);
   const [kit, setKit] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [q, setQ] = useState('');
   const scrollToPanel = () => requestAnimationFrame(() => document.getElementById('answer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   const last = [...session.transcript].reverse().find((m) => m.role === 'assistant');
   const answered = session.transcript.length > 1 && last !== session.transcript[0];
@@ -261,7 +263,7 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
             </div>
             <button type="button" className="shrink-0 rounded-full bg-paper-100 px-3 py-1.5 text-sm hover:bg-hara-100" onClick={() => onSpeak(translated[last.at] || last.text, translated[last.at] ? lang : undefined)} aria-label={lang === 'en' ? 'Listen again' : 'फिर से सुनें'}>🔊</button>
           </div>
-          {last.card && <div className="mt-5"><SectionCard card={last.card} lang={lang === 'en' ? 'en' : 'hi'} userLang={lang} onSpeak={onSpeak} send={send} /></div>}
+          {last.card && <div className="mt-5"><SectionCard card={last.card} lang={lang === 'en' ? 'en' : 'hi'} userLang={speakLang || lang} onSpeak={onSpeak} send={send} /></div>}
           {last.mode && (
             <p className="mt-5 flex items-center gap-2 rounded-2xl bg-hara-100 px-4 py-3 text-[16px] font-semibold text-hara-800">
               <span aria-hidden>🎙️</span>{lang === 'en' ? 'Tap the mic and keep talking.' : 'माइक दबाइए और बोलते रहिए।'}
@@ -297,7 +299,28 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
               {l.name}
             </button>
           ))}
+          {/* every other language Wispr Flow hears */}
+          {speakLang && <span className="rounded-full bg-lilac-600 px-4 py-2 text-[16px] font-medium text-white">🟣 {more.find((l) => l.code === speakLang)?.name}</span>}
+          <button type="button" onClick={() => setMoreOpen((o) => !o)} aria-expanded={moreOpen}
+            className="rounded-full bg-lilac-100 px-4 py-2 text-[16px] font-semibold text-lilac-600 ring-1 ring-lilac-600/30 hover:ring-lilac-600">
+            🌐 {lang === 'en' ? `${more.filter((l) => !l.native).length}+ more languages` : `${more.filter((l) => !l.native).length}+ और भाषाएं`}
+          </button>
         </div>
+        {moreOpen && (
+          <div className="mx-auto mt-4 max-w-3xl rounded-3xl bg-white p-4 text-left shadow-sm ring-1 ring-paper-200">
+            <p className="text-[15px] text-mitti-600">{lang === 'en' ? 'Speak in any language Wispr Flow hears. Fasal Rescue answers in the same language (needs the AI key); screens stay simple.' : 'Wispr Flow जो भी भाषा सुनता है, उसमें बोलिए। Fasal Rescue उसी भाषा में जवाब देगा (AI key चाहिए)।'}</p>
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={lang === 'en' ? 'Search: Malayalam, Urdu, Swahili…' : 'खोजिए: मलयालम, उर्दू, Swahili…'}
+              className="mt-3 w-full rounded-2xl bg-paper-100 px-4 py-3 text-[16px] outline-none ring-1 ring-paper-200 focus:ring-lilac-600" aria-label="Search languages" />
+            <div className="mt-3 flex max-h-72 flex-wrap gap-2 overflow-y-auto">
+              {more.filter((l) => !l.native && (!q || `${l.name} ${l.en}`.toLowerCase().includes(q.toLowerCase()))).map((l) => (
+                <button key={l.code} type="button" onClick={() => { onLang(l.code); setMoreOpen(false); }} aria-pressed={l.code === speakLang} title={l.en}
+                  className={`rounded-full px-3 py-1.5 text-[15px] ${l.code === speakLang ? 'bg-lilac-600 text-white' : 'bg-paper-100 text-mitti-700 hover:bg-lilac-100'}`}>
+                  {l.name}{l.name !== l.en && <span className="ml-1 text-[13px] opacity-70">{l.en}</span>}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </section>
 
       {/* every service in one tap */}

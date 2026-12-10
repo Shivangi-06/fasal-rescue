@@ -22,6 +22,22 @@ function fakeAi(log, text = 'Leaf blast in paddy.') {
   };
 }
 
+// a fake AI that translates by direction: into English for the app, into Malayalam / French for the farmer
+function byDirection(log) {
+  return async (url, opts = {}) => {
+    const body = JSON.parse(opts.body);
+    log.push({ url: String(url), body });
+    const sys = body.systemInstruction?.parts?.[0]?.text || '';
+    if (/JSON object/.test(sys)) {
+      const items = JSON.parse(body.contents.at(-1).parts.at(-1).text);
+      const text = JSON.stringify(Object.fromEntries(Object.keys(items).map((k) => [k, `sw:${items[k]}`])));
+      return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text }] } }] }) };
+    }
+    const text = /into Malayalam/.test(sys) ? 'മലയാളം മറുപടി' : /into French/.test(sys) ? 'Réponse en français' : /into English/.test(sys) ? 'kal baarish hai, 2 acre gehu katna hai, harvester chahiye' : 'ok';
+    return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text }] } }] }) };
+  };
+}
+
 test('every language has the full crop guide, symptom and photo texts', () => {
   for (const [lang, k] of Object.entries(KNOW)) {
     for (const key of ['label', 'grow', 'askCrop', 'anyTime', 'photoOffline', 'photoError']) assert.ok(k[key], `${lang}.${key}`);
@@ -174,10 +190,34 @@ test('Wispr Flow languages beyond the app: Malayalam, Urdu, Assamese answered in
   assert.equal(r.kind, 'extra_offline');
   assert.match(r.reply, /Malayalam/);
   assert.match(r.reply, /1800-180-1551/);
-  // with a key: the AI is told to answer in Malayalam
+  // with a key: translated into English, handled by the full app, translated back
   const log = [];
   s = createSession('hi');
-  r = await respond(s, 'എന്റെ നെല്ലിന് എന്ത് പറ്റി?', db, { ai: aiConfig({ GEMINI_API_KEY: 'g' }), fetch: fakeAi(log, 'നെല്ലിന് ബ്ലാസ്റ്റ് രോഗം ആകാം.') });
-  assert.equal(r.kind, 'ai');
-  assert.match(JSON.stringify(log[0].body), /Always reply in Malayalam/);
+  r = await respond(s, 'എന്റെ നെല്ലിന് എന്ത് പറ്റി?', db, { ai: aiConfig({ GEMINI_API_KEY: 'g' }), fetch: byDirection(log) });
+  assert.equal(r.reply, 'മലയാളം മറുപടി');
+  assert.match(log[0].body.systemInstruction.parts[0].text, /into English/);
+  assert.match(log.at(-1).body.systemInstruction.parts[0].text, /into Malayalam/);
+  assert.equal(s.transcript.at(-1).lang, 'ml');
+  assert.ok(s.transcript.at(-1).base, 'the base-language reply is kept beside it');
+});
+
+test('any Wispr Flow language: a French-speaking farmer chooses French and gets the full app', async () => {
+  const srv = createApp({ svc: { fetch: byDirection([]), ai: aiConfig({ GEMINI_API_KEY: 'g' }), wispr: null } }).listen(0);
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  const call = async (method, p, body) => { const r = await fetch(base + p, { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); return r.json(); };
+  try {
+    const meta = await call('GET', '/api/meta');
+    assert.ok(meta.wispr.languages.length >= 95, 'every language on Wispr Flow\'s list');
+    const s = await call('POST', '/api/sessions', { lang: 'hi' });
+    const fr = await call('PATCH', `/api/sessions/${s.id}`, { speak: 'fr' });
+    assert.equal(fr.speak, 'fr');
+    assert.equal(fr.lang, 'en', 'screens in English, voice in French');
+    const r = await call('POST', `/api/sessions/${s.id}/messages`, { text: 'Demain il pleut, je dois récolter deux acres de blé, il me faut une moissonneuse' });
+    assert.equal(r.reply, 'Réponse en français');
+    assert.notEqual(r.session.stage, 'start', 'the harvest rescue started from French');
+    const t = await call('POST', '/api/translate', { to: 'sw', items: { potato: 'potato' } });
+    assert.equal(t.items.potato, 'sw:potato');
+  } finally {
+    srv.close();
+  }
 });

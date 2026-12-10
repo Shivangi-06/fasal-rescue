@@ -3,7 +3,8 @@
 // pick the word, listen and pick, match the pairs, and say it out loud.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { UNITS, lessonsOf, ui } from '../learn/words.js';
+import { UNITS, UI, NATIVE, lessonsOf, ui } from '../learn/words.js';
+import { api } from '../api.js';
 import { translit } from '../learn/translit.js';
 import { GOAL, addXp, progress, saveStars, starsFor } from '../learn/progress.js';
 
@@ -13,18 +14,20 @@ const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[
 const Recognition = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
 
 // ---------------------------------------------------------------- words, in this learner's terms
-function wordView(w, learner, target) {
+function wordView(w, learner, target, pack = {}) {
   const text = target === 'en' ? w.en : w.hi;
-  const meaning = learner === 'hi' ? w.hi : learner === 'en' ? w.en : w.tr[learner];
+  const native = NATIVE.includes(learner);
+  // beyond the app's 10 languages the meaning comes from the AI-made pack (English if there is none)
+  const meaning = learner === 'hi' ? w.hi : learner === 'en' ? w.en : native ? w.tr[learner] : pack[w.id] || w.en;
   let say = null;
-  if (target === 'en') say = learner === 'hi' || learner === 'mr' ? w.enSay : learner === 'en' ? null : translit(w.enSay, learner);
-  else say = learner === 'en' ? w.hiRoman : learner === 'mr' ? null : translit(w.hi, learner);
+  if (target === 'en') say = learner === 'hi' || learner === 'mr' ? w.enSay : learner === 'en' || !native ? null : translit(w.enSay, learner);
+  else say = learner === 'en' || !native ? w.hiRoman : learner === 'mr' ? null : translit(w.hi, learner);
   return { id: w.id, pic: w.pic, text, meaning, say };
 }
 
-function buildSteps(lesson, learner, target) {
+function buildSteps(lesson, learner, target, pack) {
   const all = UNITS.flatMap((u) => u.words);
-  const view = (w) => wordView(w, learner, target);
+  const view = (w) => wordView(w, learner, target, pack);
   const others = (w) => {
     const same = lesson.unit.words.filter((x) => x.id !== w.id);
     const pool = same.length >= 3 ? same : [...same, ...all.filter((x) => x.id !== w.id && !same.includes(x))];
@@ -226,10 +229,10 @@ function Speak({ s, L, onAnswer, onSkip, target, locked }) {
 }
 
 // ---------------------------------------------------------------- one lesson
-function Lesson({ lesson, learner, target, onExit, onDone }) {
-  const L = (k) => ui(k, learner);
+function Lesson({ lesson, learner, target, pack, onExit, onDone }) {
+  const L = (k) => pack['ui.' + k] || ui(k, learner);
   const voice = useVoice(target);
-  const [steps, setSteps] = useState(() => buildSteps(lesson, learner, target));
+  const [steps, setSteps] = useState(() => buildSteps(lesson, learner, target, pack));
   const [i, setI] = useState(0);
   const [hearts, setHearts] = useState(HEARTS);
   const [fb, setFb] = useState(null); // { right, answer }
@@ -262,7 +265,7 @@ function Lesson({ lesson, learner, target, onExit, onDone }) {
     setSteps(rest);
     if (i >= rest.length) finish();
   };
-  const restart = () => { setSteps(buildSteps(lesson, learner, target)); setI(0); setHearts(HEARTS); setFb(null); setOut(false); setScore({ xp: 0, right: 0, wrong: 0, combo: 0 }); };
+  const restart = () => { setSteps(buildSteps(lesson, learner, target, pack)); setI(0); setHearts(HEARTS); setFb(null); setOut(false); setScore({ xp: 0, right: 0, wrong: 0, combo: 0 }); };
 
   if (out) {
     return (
@@ -299,8 +302,24 @@ function Lesson({ lesson, learner, target, onExit, onDone }) {
 }
 
 // ---------------------------------------------------------------- the course
-export default function LanguageCourse({ learner, target: first, onClose }) {
-  const L = (k) => ui(k, learner);
+/** For a language beyond the app's 10: the AI translates the course once (cached on the server). */
+function usePack(learner) {
+  const [pack, setPack] = useState(NATIVE.includes(learner) ? {} : null);
+  useEffect(() => {
+    if (NATIVE.includes(learner)) return;
+    const items = {};
+    for (const u of UNITS) { items[`unit.${u.id}`] = u.name.en; for (const w of u.words) items[w.id] = w.en; }
+    for (const [k, v] of Object.entries(UI)) items[`ui.${k}`] = v.en;
+    api.translate(learner, items).then((r) => setPack(r.items || {})).catch(() => setPack({}));
+  }, [learner]);
+  return pack;
+}
+
+export default function LanguageCourse({ learner: who, target: first, onClose }) {
+  const learner = who === 'en-GB' ? 'en' : who;
+  const pack = usePack(learner);
+  const L = (k) => pack?.['ui.' + k] || ui(k, learner);
+  const unitName = (u) => u.name[learner] ?? pack?.[`unit.${u.id}`] ?? u.name.en;
   const targets = learner === 'en' ? ['hi'] : learner === 'hi' ? ['en'] : ['en', 'hi'];
   const [target, setTarget] = useState(targets.includes(first) ? first : targets[0]);
   const [lesson, setLesson] = useState(null);
@@ -319,8 +338,10 @@ export default function LanguageCourse({ learner, target: first, onClose }) {
   return createPortal(
     <div className="fixed inset-0 z-[100] overflow-y-auto bg-paper-50" role="dialog" aria-modal="true" aria-label={title}>
       <div className="mx-auto flex min-h-full max-w-2xl flex-col px-5 py-5 sm:px-8 sm:py-8">
-        {lesson ? (
-          <Lesson key={lesson.key + target} lesson={lesson} learner={learner} target={target} onExit={() => setLesson(null)} onDone={(r) => { setLesson(null); setDone(r); }} />
+        {!pack ? (
+          <div className="grid flex-1 place-items-center" role="status"><div className="eq text-hara-600"><span /><span /><span /><span /></div></div>
+        ) : lesson ? (
+          <Lesson key={lesson.key + target} lesson={lesson} learner={learner} target={target} pack={pack} onExit={() => setLesson(null)} onDone={(r) => { setLesson(null); setDone(r); }} />
         ) : done ? (
           <div className="relative grid flex-1 place-items-center overflow-hidden text-center">
             <div className="confetti pointer-events-none absolute inset-0" aria-hidden>{['🎉', '⭐', '🌾', '✨', '🎊', '⭐', '🌾', '✨'].map((e, k) => <span key={k} style={{ left: `${8 + k * 12}%`, animationDelay: `${k * 90}ms` }}>{e}</span>)}</div>
@@ -354,7 +375,7 @@ export default function LanguageCourse({ learner, target: first, onClose }) {
             )}
             {UNITS.map((u, ui2) => (
               <section key={u.id} className="mt-6">
-                <div className={`rounded-2xl px-4 py-3 text-white ${['bg-hara-600', 'bg-sky-600', 'bg-lilac-600'][ui2 % 3]}`}><p className="text-xl font-bold">{u.icon} {u.name[learner] ?? u.name.hi}</p></div>
+                <div className={`rounded-2xl px-4 py-3 text-white ${['bg-hara-600', 'bg-sky-600', 'bg-lilac-600'][ui2 % 3]}`}><p className="text-xl font-bold">{u.icon} {unitName(u)}</p></div>
                 <ol className="mt-3 flex flex-wrap justify-center gap-6">
                   {lessonsOf(u).map((ls, k) => {
                     const st = stars[ls.key] || 0;
@@ -362,12 +383,12 @@ export default function LanguageCourse({ learner, target: first, onClose }) {
                     return (
                       <li key={ls.key} className="flex flex-col items-center">
                         {isNext && <span className="mb-1 animate-bounce rounded-xl bg-white px-3 py-1 text-[14px] font-bold text-hara-700 shadow ring-1 ring-paper-200 motion-reduce:animate-none">{L('start')}</span>}
-                        <button type="button" onClick={() => setLesson(ls)} aria-label={`${u.name[learner] ?? u.name.hi} ${k + 1}`}
+                        <button type="button" onClick={() => setLesson(ls)} aria-label={`${unitName(u)} ${k + 1}`}
                           className={`grid h-20 w-20 place-items-center rounded-full border-b-[6px] text-4xl shadow-md transition active:translate-y-1 active:border-b-2 ${st ? 'border-genda-600 bg-genda-400' : isNext ? 'border-hara-800 bg-hara-600 ring-8 ring-hara-100' : 'border-paper-300 bg-white'}`}>
                           <span aria-hidden>{ls.words[0].pic || u.icon}</span>
                         </button>
                         <span className="mt-1 text-lg" aria-hidden>{'⭐'.repeat(st)}{'☆'.repeat(3 - st)}</span>
-                        <span className="max-w-[9rem] text-center text-[14px] font-semibold text-mitti-600">{ls.words.map((w) => wordView(w, learner, target).text).slice(0, 3).join(', ')}…</span>
+                        <span className="max-w-[9rem] text-center text-[14px] font-semibold text-mitti-600">{ls.words.map((w) => wordView(w, learner, target, pack).text).slice(0, 3).join(', ')}…</span>
                       </li>
                     );
                   })}

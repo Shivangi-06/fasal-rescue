@@ -76,10 +76,10 @@ async function post(fetchImpl, url, headers, body) {
  * Ask the configured model. `history` is [{role:'user'|'assistant', text}] (last few turns).
  * Throws on failure — callers fall back to the Kisan Call Centre message.
  */
-export async function askAI(question, { lang, history = [], cfg, fetchImpl, image = null, langName = null }) {
+export async function askAI(question, { lang, history = [], cfg, fetchImpl, image = null, langName = null, system: systemOverride = null, maxTokens = null, raw = false }) {
   if (!cfg) throw new Error('AI key not set');
   const turns = [...history.slice(-6), { role: 'user', text: question, image }];
-  const system = image ? photoPrompt(lang) : systemPrompt(lang, langName);
+  const system = systemOverride || (image ? photoPrompt(lang) : systemPrompt(lang, langName));
   const maxChars = image ? MAX_CHARS_PHOTO : MAX_CHARS;
   let text = '';
   if (cfg.provider === 'gemini') {
@@ -103,7 +103,7 @@ export async function askAI(question, { lang, history = [], cfg, fetchImpl, imag
       { 'x-api-key': cfg.key, 'anthropic-version': '2023-06-01' },
       {
         model: cfg.model,
-        max_tokens: image ? 700 : 400,
+        max_tokens: maxTokens || (image ? 700 : 400),
         system,
         messages: turns.map((t) => ({
           role: t.role === 'assistant' ? 'assistant' : 'user',
@@ -115,7 +115,23 @@ export async function askAI(question, { lang, history = [], cfg, fetchImpl, imag
     );
     text = (data?.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
   }
+  if (raw) { if (!text.trim()) throw new Error('empty AI answer'); return text.trim(); }
   text = text.replace(/[*_#`]/g, '').trim();
   if (!text) throw new Error('empty AI answer');
   return text.length > maxChars ? text.slice(0, maxChars).replace(/\s+\S*$/, '') + '…' : text;
+}
+
+/** Translate one message (a farmer's words or the app's reply). Keeps numbers, ₹ amounts and phone numbers. */
+export function translateAI(text, toName, { cfg, fetchImpl }) {
+  const system = `Translate the user's message into ${toName}, in its own script. Keep every number, ₹ amount, date, phone number and scheme name exactly. Keep it simple and natural, as a farmer would say it. Output only the translation, nothing else.`;
+  return askAI(String(text).slice(0, 2000), { cfg, fetchImpl, system, maxTokens: 800, raw: true });
+}
+
+/** Translate many short app strings at once: { key: text } -> { key: translation }. */
+export async function translateBatch(items, toName, { cfg, fetchImpl }) {
+  const system = `Translate every value of the JSON object into ${toName}, in its own script, simply, for a farmer. Keep the keys. Keep numbers and ₹ amounts. Reply with only the JSON object.`;
+  const out = await askAI(JSON.stringify(items), { cfg, fetchImpl, system, maxTokens: 4000, raw: true });
+  const json = out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1);
+  const parsed = JSON.parse(json);
+  return Object.fromEntries(Object.keys(items).map((k) => [k, typeof parsed[k] === 'string' ? parsed[k] : items[k]]));
 }
