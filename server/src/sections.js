@@ -46,11 +46,25 @@ const KEYS = {
 const DAMAGE = KEYS.claim.filter((w) => !['बीमा', 'beema', 'bima', 'insurance', 'क्लेम', 'claim'].includes(w));
 const EXIT = ['वापस', 'wapas', 'home', 'होम', 'मेन्यू', 'menu', 'बंद करो', 'band karo', 'exit', 'stop'];
 
+// "teach me English / Hindi", in any of the app's languages: opens the language course
+const EN_WORDS = ['english', 'इंग्लिश', 'अंग्रेजी', 'angrezi', 'angreji', 'ইংরেজি', 'इंग्रजी', 'ஆங்கிலம்', 'ఇంగ్లీష్', 'ఆంగ్లం', 'ಇಂಗ್ಲಿಷ್', 'ಆಂಗ್ಲ', 'અંગ્રેજી', 'ਅੰਗਰੇਜ਼ੀ', 'ਅੰਗਰੇਜੀ', 'ଇଂରାଜୀ'];
+const HI_WORDS = ['hindi', 'हिंदी', 'हिन्दी', 'হিন্দি', 'ஹிந்தி', 'இந்தி', 'హిందీ', 'ಹಿಂದಿ', 'હિન્દી', 'ਹਿੰਦੀ', 'ହିନ୍ଦୀ'];
+const LEARN_WORDS = ['सीख', 'सिख', 'seekh', 'sikh', 'learn', 'teach', 'शिक', 'শিখ', 'கற்', 'கத்து', 'నేర్చు', 'ಕಲಿ', 'શીખ', 'ਸਿੱਖ', 'ਸਿਖ', 'ଶିଖ', 'padhna', 'पढना'];
+/** 'en' or 'hi' when the farmer asks to learn that language, else null. */
+export function courseRequest(text) {
+  const t = norm(text);
+  if (!any(t, LEARN_WORDS)) return null;
+  if (any(t, EN_WORDS)) return 'en';
+  if (any(t, HI_WORDS)) return 'hi';
+  return null;
+}
+
 /** Which section does this message ask for? (null when none) */
 export function detectSection(text) {
   const t = norm(text);
   // order matters: a symptom wins over "dawa" etc., a damaged crop over "fasal"
   for (const id of ['sehat', 'dhokha']) if (any(t, KEYS[id])) return id;
+  if (courseRequest(text)) return 'seekho';
   // "is there a scheme / subsidy / pension for me?" (a complaint like "kist nahi aayi" stays an application)
   if (isYojanaRequest(text) && !any(t, DAMAGE)) return 'yojana';
   for (const id of ['claim', 'arzi', 'khata', 'seekho']) if (any(t, KEYS[id])) return id;
@@ -612,6 +626,13 @@ function askQ(st, lang) {
 }
 function seekhoStep(st, text, lang) {
   const t = norm(text);
+  const course = courseRequest(text);
+  if (course) {
+    st.lesson = null;
+    st.asked = 'lesson';
+    const name = course === 'en' ? L(lang, { hi: 'अंग्रेज़ी', en: 'English' }) : L(lang, { hi: 'हिंदी', en: 'Hindi' });
+    return { reply: L(lang, { hi: `चलिए, खेल-खेल में ${name} सीखते हैं! मंडी, बैंक, दफ़्तर और डॉक्टर के शब्द, आपकी अपनी भाषा से। तस्वीर देखिए, सुनिए, और बोलकर सीखिए।`, en: `Let's learn ${name} with games! Words for the mandi, bank, office and doctor, from your own language. Look, listen and learn by speaking.` }), card: quizCard(st, lang, { course }) };
+  }
   // choosing a lesson
   if (!st.lesson) {
     let idx = any(t, ['शब्द', 'shabd', 'akshar', 'अक्षर', 'words']) ? LESSONS.findIndex((x) => x.id === 'akshar') : -1;

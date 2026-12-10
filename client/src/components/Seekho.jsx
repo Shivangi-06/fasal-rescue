@@ -2,43 +2,22 @@
 // celebration at the end of each lesson. Every answer can be tapped or spoken.
 // Lifetime XP and the streak live on this phone (localStorage); the lesson itself runs on the server.
 import { useEffect, useState } from 'react';
+import { GOAL, addXp, progress } from '../learn/progress.js';
+import { ui } from '../learn/words.js';
+import LanguageCourse from './LanguageCourse.jsx';
 
-const KEY = 'fr:learn';
-const GOAL = 30; // XP a day
-const today = () => new Date().toLocaleDateString('en-CA');
-const yesterday = () => new Date(Date.now() - 864e5).toLocaleDateString('en-CA');
-
-function load() {
-  try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
-}
-function streakOf(days = []) {
-  const set = new Set(days);
-  let d = set.has(today()) ? new Date() : set.has(yesterday()) ? new Date(Date.now() - 864e5) : null;
-  let n = 0;
-  while (d && set.has(d.toLocaleDateString('en-CA'))) { n += 1; d = new Date(d.getTime() - 864e5); }
-  return n;
-}
-
-/** Add XP once per answer (cards re-render; the stamp keeps it to one count). */
+/** XP from each server answer is added once (the stamp); the course adds its own. */
 function useProgress(card) {
-  const [p, setP] = useState(load);
+  const [p, setP] = useState(progress);
   useEffect(() => {
-    if (!card?.gained || !card.stamp) return;
-    const cur = load();
-    if (cur.lastStamp === card.stamp) return;
-    const d = today();
-    const next = {
-      xp: (cur.xp || 0) + card.gained,
-      days: [...new Set([...(cur.days || []), d])].slice(-60),
-      todayXp: cur.day === d ? (cur.todayXp || 0) + card.gained : card.gained,
-      day: d,
-      lastStamp: card.stamp,
-    };
-    try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* private mode */ }
-    setP(next);
+    const on = () => setP(progress());
+    window.addEventListener('fr:learn', on);
+    return () => window.removeEventListener('fr:learn', on);
+  }, []);
+  useEffect(() => {
+    if (card?.gained && card.stamp) setP(addXp(card.gained, card.stamp));
   }, [card?.stamp, card?.gained]);
-  const todayXp = p.day === today() ? p.todayXp || 0 : 0;
-  return { xp: p.xp || 0, streak: streakOf(p.days), todayXp };
+  return p;
 }
 
 const TXT = {
@@ -170,13 +149,37 @@ function Done({ c, t, onLesson }) {
   );
 }
 
-export default function SeekhoCard({ c, lang, onAnswer, onLesson, onSpeak }) {
+// Learn English or Hindi from your own language: two big doors above the farm lessons
+function CourseDoors({ lang, onOpen }) {
+  const doors = lang === 'en' ? ['hi'] : lang === 'hi' ? ['en'] : ['en', 'hi'];
+  return (
+    <div className={`mt-4 grid gap-3 ${doors.length > 1 ? 'sm:grid-cols-2' : ''}`}>
+      {doors.map((tg) => (
+        <button key={tg} type="button" onClick={() => onOpen(tg)}
+          className={`flex items-center gap-4 rounded-3xl border-b-[6px] p-4 text-left text-white shadow-md transition hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 ${tg === 'en' ? 'border-sky-700 bg-sky-600' : 'border-genda-600 bg-genda-500'}`}>
+          <span className="text-5xl" aria-hidden>{tg === 'en' ? '🇬🇧' : '🇮🇳'}</span>
+          <span className="min-w-0">
+            <span className="block text-2xl font-bold">{ui(tg === 'en' ? 'learnEn' : 'learnHi', lang)}</span>
+            <span className="block text-[15px] opacity-90">{ui('sub', lang)}</span>
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export default function SeekhoCard({ c, lang, userLang = lang, onAnswer, onLesson, onSpeak }) {
   const t = lang === 'en' ? TXT.en : TXT.hi;
   const prog = useProgress(c);
   const inLesson = !!c.q && !c.finished;
+  const [course, setCourse] = useState(null);
+  // "मुझे इंग्लिश सिखाओ" by voice opens the course straight away
+  useEffect(() => { if (c.course) setCourse(c.course); }, [c.course, c.stamp]);
   return (
     <div>
+      {course && <LanguageCourse learner={userLang} target={course} onClose={() => setCourse(null)} />}
       <Stats {...prog} hearts={inLesson ? c.hearts : null} t={t} />
+      {!inLesson && !c.finished && <CourseDoors lang={userLang} onOpen={setCourse} />}
       <div className="mt-4">
         <Feedback c={c} t={t} />
         {c.finished ? <Done c={c} t={t} onLesson={onLesson} /> : inLesson ? <Question c={c} t={t} onAnswer={onAnswer} onSpeak={onSpeak} /> : null}

@@ -171,6 +171,14 @@ It respects "reduce motion" settings (everything is shown still).
 
 Fasal Rescue is **one app at one address**. The first screen asks **"आप कौन हैं?"** with three big pictures: 🧑‍🌾 farmer, 🚜 machine or labour provider, 🗣️ Kisan Mitra. The choice is remembered on the device and can be changed any time with 👤 in the header. Older links (`/provider`, `/mitra`) and QR codes (`/?role=provider&id=P01`) open the same app in the right role. `/story` and `/qr` are presentation pages for the stage, not part of the app.
 
+## Learn English or Hindi, from your own language
+
+Inside सीखो, two big doors: **🇬🇧 English** and **🇮🇳 हिंदी**. A farmer learns from whichever of the 10 app languages he speaks: a Tamil farmer can learn Hindi or English, a Hindi farmer learns English, and an English speaker learns Hindi. He can also just say "मुझे इंग्लिश सिखाओ" or "ஆங்கிலம் கற்றுக்கொள்ள வேண்டும்".
+- **54 words and sentences for real farm problems**, from easy to the hard ones he rarely hears: crops and vegetables (potato to okra, paddy), farm work (seed, pesticide, irrigation, yield, drought), the mandi (price, receipt, profit, procurement), the bank (account, loan, interest, signature), the government office (form, application, subsidy, land record, deadline), the doctor (fever, medicine, ambulance, snake bite), and must-know sentences ("Please help me", "How much is this?", "My money has not come").
+- **Five Duolingo-style games**: meet the new word (picture, sound, slow sound), pick the word, listen and pick, match the pairs, and say it out loud (the phone's speech recognition checks it; "can't speak now" skips with no penalty).
+- **Say it in your own script**: "potato" shows as पोटैटो, পোটৈটো or போடைடோ, and Hindi "आलू" as ஆலூ for a Tamil learner (`client/src/learn/translit.js`).
+- Hearts, XP, streak and daily goal are shared with the farm lessons; each lesson earns up to 3 stars. Progress stays on the phone.
+
 ## Yojana Mitra (scheme finder)
 
 The farmer asks in his own words, in any language: "सोलर पंप के लिए पैसा मिलेगा?", "pension milegi kya?", "सरकार से मुझे क्या मिल सकता है?".

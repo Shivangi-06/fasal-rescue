@@ -196,3 +196,18 @@ test('reading words: the word is shown, answers are pictures, not read aloud', a
   r = await talk(s, 'गेहूं');
   assert.equal(r.card.last.right, true);
 });
+
+test('learn English or Hindi from any language: the course opens by voice', async () => {
+  const { courseRequest } = await import('../src/sections.js');
+  assert.equal(courseRequest('मुझे इंग्लिश सिखाओ'), 'en');
+  assert.equal(courseRequest('angrezi seekhni hai'), 'en');
+  assert.equal(courseRequest('எனக்கு ஆங்கிலம் கற்றுக்கொள்ள வேண்டும்'), 'en');
+  assert.equal(courseRequest('আমি হিন্দি শিখতে চাই'), 'hi');
+  assert.equal(courseRequest('ਮੈਂ ਹਿੰਦੀ ਸਿੱਖਣੀ ਹੈ'), 'hi');
+  assert.equal(courseRequest('हिंदी में बोलिए'), null, 'switching language is not a course');
+  assert.equal(courseRequest('english mein batao'), null);
+  const s = createSession('ta');
+  const r = await talk(s, 'எனக்கு ஆங்கிலம் கற்றுக்கொள்ள வேண்டும்');
+  assert.equal(r.card.type, 'seekho');
+  assert.equal(r.card.course, 'en');
+});

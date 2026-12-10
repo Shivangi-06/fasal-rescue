@@ -19,6 +19,7 @@ const TRY = [
   { icon: '📝', hi: 'किस्त नहीं आई', en: 'Instalment did not come', text: 'पीएम किसान की किस्त नहीं आई, मेरा नाम रमेश महतो है, गांव कांके' },
   { icon: '📒', hi: 'बिक्री लिखो', en: 'Note a sale', text: 'दो क्विंटल धान 4200 में बेचा, खाद 1200 का लिया' },
   { icon: '🏛️', hi: 'मुझे कौन सी योजना मिलेगी?', en: 'Which schemes can I get?', text: 'कोई सरकारी योजना है मेरे लिए? दो एकड़ ज़मीन है, गेहूं उगाता हूं, एक भैंस है, उम्र 45, बिहार' },
+  { icon: '🇬🇧', hi: 'इंग्लिश सीखो', en: 'Learn Hindi', text: 'मुझे इंग्लिश सिखाओ', enText: 'teach me Hindi' },
   { icon: '❤️', hi: 'सांप ने काटा', en: 'Snake bite', text: 'खेत में सांप ने काट लिया' },
 ];
 
@@ -260,7 +261,7 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
             </div>
             <button type="button" className="shrink-0 rounded-full bg-paper-100 px-3 py-1.5 text-sm hover:bg-hara-100" onClick={() => onSpeak(translated[last.at] || last.text, translated[last.at] ? lang : undefined)} aria-label={lang === 'en' ? 'Listen again' : 'फिर से सुनें'}>🔊</button>
           </div>
-          {last.card && <div className="mt-5"><SectionCard card={last.card} lang={lang === 'en' ? 'en' : 'hi'} onSpeak={onSpeak} send={send} /></div>}
+          {last.card && <div className="mt-5"><SectionCard card={last.card} lang={lang === 'en' ? 'en' : 'hi'} userLang={lang} onSpeak={onSpeak} send={send} /></div>}
           {last.mode && (
             <p className="mt-5 flex items-center gap-2 rounded-2xl bg-hara-100 px-4 py-3 text-[16px] font-semibold text-hara-800">
               <span aria-hidden>🎙️</span>{lang === 'en' ? 'Tap the mic and keep talking.' : 'माइक दबाइए और बोलते रहिए।'}
@@ -304,7 +305,7 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
         <p className="mb-3 text-center text-[15px] font-medium text-mitti-500">{lang === 'en' ? 'No mic? Try any service in one tap' : 'माइक नहीं? किसी भी सेवा को एक टैप में आज़माइए'}</p>
         <div className="flex flex-wrap justify-center gap-2">
           {TRY.map((x) => (
-            <button key={x.icon} type="button" disabled={busy} onClick={() => { send(x.text); scrollToPanel(); }}
+            <button key={x.icon} type="button" disabled={busy} onClick={() => { send(lang === 'en' && x.enText ? x.enText : x.text); scrollToPanel(); }}
               className="rounded-full bg-white px-4 py-2.5 text-[16px] font-semibold text-mitti-700 shadow-sm ring-1 ring-paper-200 transition hover:ring-hara-500 disabled:opacity-50">
               <span aria-hidden>{x.icon}</span> {lang === 'en' ? x.en : x.hi}
             </button>

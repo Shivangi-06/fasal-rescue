@@ -351,7 +351,7 @@ function YojanaCard({ c, lang, onSpeak, send }) {
   );
 }
 
-export default function SectionCard({ card, lang, onSpeak, send }) {
+export default function SectionCard({ card, lang, userLang, onSpeak, send }) {
   if (!card) return null;
   if (card.type === 'claim') return <ClaimCard c={card} lang={lang} onSpeak={onSpeak} />;
   if (card.type === 'arzi') return <ArziCard c={card} lang={lang} onSpeak={onSpeak} />;
@@ -361,6 +361,6 @@ export default function SectionCard({ card, lang, onSpeak, send }) {
   if (card.type === 'daam') return <DaamCard c={card} lang={lang} />;
   if (card.type === 'bill') return <BillCard c={card} lang={lang} />;
   if (card.type === 'yojana') return <YojanaCard c={card} lang={lang} onSpeak={onSpeak} send={send} />;
-  if (card.type === 'seekho') return <SeekhoCard c={card} lang={lang} onAnswer={send} onLesson={send} onSpeak={onSpeak} />;
+  if (card.type === 'seekho') return <SeekhoCard c={card} lang={lang} userLang={userLang || lang} onAnswer={send} onLesson={send} onSpeak={onSpeak} />;
   return null;
 }
