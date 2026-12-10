@@ -13,7 +13,7 @@ const S = {
   hi: {
     title: 'किसान मित्र डेस्क',
     lead: 'एक बार बोलिए, सबकी बुकिंग',
-    sub: 'कई किसानों की ज़रूरत एक साथ बोलिए। Wispr Flow लिखेगा, और फसल रेस्क्यू हर किसान की अलग बुकिंग बनाएगा।',
+    sub: 'कई किसानों की ज़रूरत एक साथ बोलिए। Wispr Flow लिखेगा, और बोलो किसान हर किसान की अलग बुकिंग बनाएगा।',
     placeholder: 'जैसे: सब किसान कांके के हैं, कल सुबह बारिश है। रमेश जी, तीन एकड़ धान, हार्वेस्टर चाहिए। सुनीता देवी, दो एकड़ गेहूं, चार मज़दूर…',
     speak: 'बोलिए',
     stop: 'रुकिए',
@@ -52,7 +52,7 @@ const S = {
   en: {
     title: 'Kisan Mitra desk',
     lead: 'Speak once, book for everyone',
-    sub: "Say several farmers' needs in one go. Wispr Flow writes it down, and Fasal Rescue makes a separate booking for each farmer.",
+    sub: "Say several farmers' needs in one go. Wispr Flow writes it down, and Bolo Kisan makes a separate booking for each farmer.",
     placeholder: 'For example: All farmers are from Kanke, rain tomorrow morning. Ramesh ji, three acres paddy, needs a harvester. Sunita devi, two acres wheat, four labourers…',
     speak: 'Speak',
     stop: 'Stop',
@@ -91,8 +91,8 @@ const S = {
 };
 
 const TABS = {
-  hi: { book: '🌾 बुकिंग', arzi: '📝 अर्ज़ी', arziLead: 'बोलिए, अर्ज़ी तैयार', arziSub: 'किसान की समस्या उसकी ज़बान में Wispr Flow से बोलिए। फसल रेस्क्यू सही दफ़्तर के नाम पूरी अर्ज़ी लिख देगा।', arziMake: 'अर्ज़ी बनाएं', arziPh: 'जैसे: मेरा नाम रमेश महतो है, कांके गांव। मेरी पीएम किसान की दो किस्तें नहीं आईं, eKYC हो चुका है…', missing: 'अर्ज़ी में भरना बाकी:', name: 'नाम', village: 'गांव' },
-  en: { book: '🌾 Bookings', arzi: '📝 Application', arziLead: 'Speak, get an application', arziSub: "Say the farmer's problem in their words with Wispr Flow. Fasal Rescue writes a full application to the right office.", arziMake: 'Write application', arziPh: "For example: My name is Ramesh Mahto, Kanke village. Two PM-Kisan installments haven't come, eKYC is done…", missing: 'Still to fill in:', name: 'name', village: 'village' },
+  hi: { book: '🌾 बुकिंग', arzi: '📝 अर्ज़ी', arziLead: 'बोलिए, अर्ज़ी तैयार', arziSub: 'किसान की समस्या उसकी ज़बान में Wispr Flow से बोलिए। बोलो किसान सही दफ़्तर के नाम पूरी अर्ज़ी लिख देगा।', arziMake: 'अर्ज़ी बनाएं', arziPh: 'जैसे: मेरा नाम रमेश महतो है, कांके गांव। मेरी पीएम किसान की दो किस्तें नहीं आईं, eKYC हो चुका है…', missing: 'अर्ज़ी में भरना बाकी:', name: 'नाम', village: 'गांव' },
+  en: { book: '🌾 Bookings', arzi: '📝 Application', arziLead: 'Speak, get an application', arziSub: "Say the farmer's problem in their words with Wispr Flow. Bolo Kisan writes a full application to the right office.", arziMake: 'Write application', arziPh: "For example: My name is Ramesh Mahto, Kanke village. Two PM-Kisan installments haven't come, eKYC is done…", missing: 'Still to fill in:', name: 'name', village: 'village' },
 };
 const ARZI_SAMPLE = {
   hi: 'मेरा नाम रमेश महतो है, कांके गांव। मेरी पीएम किसान सम्मान निधि की पिछली दो किस्तें नहीं आई हैं, जबकि eKYC हो चुका है और बैंक खाता आधार से जुड़ा है।',
@@ -214,7 +214,7 @@ export default function MitraDesk({ onSwitchRole }) {
         <Mark size={40} />
         <div className="min-w-[12rem] flex-1">
           <p className="text-lg font-bold leading-tight">{t.title}</p>
-          <p className="text-sm text-mitti-500">Fasal Rescue</p>
+          <p className="text-sm text-mitti-500">Bolo Kisan</p>
         </div>
         <div className="flex rounded-full bg-white p-1 text-sm font-semibold ring-1 ring-paper-200" role="group" aria-label="Language">
           {['hi', 'en'].map((l) => (

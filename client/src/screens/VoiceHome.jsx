@@ -8,41 +8,43 @@ import SectionCard from '../components/SectionCards.jsx';
 import PadhoLikho from '../components/PadhoLikho.jsx';
 import WisprKit from '../components/WisprKit.jsx';
 import { wisprKey } from '../wisprMode.js';
+import { Glyph, SECTION_ICON, TRY_ICON } from '../ui/icons.jsx';
+import { AudioLines, Wheat, Tractor, HardHat, Truck, CloudSunRain, Camera, Sprout, TrendingUp, Wallet, ShieldCheck, Banknote, Leaf, Phone } from 'lucide-react';
 
 // The farmer's one-stop desk: big pictures for people who don't read. Each speaks
 // its name when tapped, then the farmer just talks.
 // one tap per service, for a noisy room or a first look; each is a real sentence a farmer would say
 const TRY = [
-  { icon: '🛡️', hi: 'ओले से फसल खराब', en: 'Hail ruined my crop', text: 'कल रात ओले गिरे, मेरी 3 एकड़ गेहूं बर्बाद हो गई' },
-  { icon: '🔒', hi: 'यह मैसेज सही है?', en: 'Is this message real?', text: 'मैसेज आया है: आपका पीएम किसान बंद हो जाएगा, KYC के लिए लिंक पर OTP भेजें' },
-  { icon: '⚖️', hi: 'सही भाव मिल रहा?', en: 'Am I getting a fair price?', text: 'व्यापारी गेहूं 2000 रुपये क्विंटल में ले रहा है' },
-  { icon: '📝', hi: 'किस्त नहीं आई', en: 'Instalment did not come', text: 'पीएम किसान की किस्त नहीं आई, मेरा नाम रमेश महतो है, गांव कांके' },
-  { icon: '📒', hi: 'बिक्री लिखो', en: 'Note a sale', text: 'दो क्विंटल धान 4200 में बेचा, खाद 1200 का लिया' },
-  { icon: '🏛️', hi: 'मुझे कौन सी योजना मिलेगी?', en: 'Which schemes can I get?', text: 'कोई सरकारी योजना है मेरे लिए? दो एकड़ ज़मीन है, गेहूं उगाता हूं, एक भैंस है, उम्र 45, बिहार' },
-  { icon: '🇬🇧', hi: 'इंग्लिश सीखो', en: 'Learn Hindi', text: 'मुझे इंग्लिश सिखाओ', enText: 'teach me Hindi' },
-  { icon: '❤️', hi: 'सांप ने काटा', en: 'Snake bite', text: 'खेत में सांप ने काट लिया' },
+  { key: 'hail', icon: '🛡️', hi: 'ओले से फसल खराब', en: 'Hail ruined my crop', text: 'कल रात ओले गिरे, मेरी 3 एकड़ गेहूं बर्बाद हो गई' },
+  { key: 'msg', icon: '🔒', hi: 'यह मैसेज सही है?', en: 'Is this message real?', text: 'मैसेज आया है: आपका पीएम किसान बंद हो जाएगा, KYC के लिए लिंक पर OTP भेजें' },
+  { key: 'price', icon: '⚖️', hi: 'सही भाव मिल रहा?', en: 'Am I getting a fair price?', text: 'व्यापारी गेहूं 2000 रुपये क्विंटल में ले रहा है' },
+  { key: 'kist', icon: '📝', hi: 'किस्त नहीं आई', en: 'Instalment did not come', text: 'पीएम किसान की किस्त नहीं आई, मेरा नाम रमेश महतो है, गांव कांके' },
+  { key: 'khata', icon: '📒', hi: 'बिक्री लिखो', en: 'Note a sale', text: 'दो क्विंटल धान 4200 में बेचा, खाद 1200 का लिया' },
+  { key: 'yojana', icon: '🏛️', hi: 'मुझे कौन सी योजना मिलेगी?', en: 'Which schemes can I get?', text: 'कोई सरकारी योजना है मेरे लिए? दो एकड़ ज़मीन है, गेहूं उगाता हूं, एक भैंस है, उम्र 45, बिहार' },
+  { key: 'english', icon: '🇬🇧', hi: 'इंग्लिश सीखो', en: 'Learn Hindi', text: 'मुझे इंग्लिश सिखाओ', enText: 'teach me Hindi' },
+  { key: 'snake', icon: '❤️', hi: 'सांप ने काटा', en: 'Snake bite', text: 'खेत में सांप ने काट लिया' },
 ];
 
 const SEVA = [
-  { id: 'rescue', icon: '🌾', bg: 'bg-hara-100', hi: ['फसल बचाओ', 'हार्वेस्टर, मज़दूर'], en: ['Save my harvest', 'Harvester, labour'] },
-  { id: 'yojana', icon: '🏛️', bg: 'bg-genda-100', hi: ['योजना मित्र', 'सरकार से क्या मिलेगा?'], en: ['Scheme finder', 'What can I get?'] },
-  { id: 'claim', icon: '🛡️', bg: 'bg-kumkum-100', hi: ['बीमा क्लेम', 'फसल खराब हुई?'], en: ['Insurance claim', 'Crop damaged?'] },
-  { id: 'arzi', icon: '📝', bg: 'bg-sky-100', hi: ['अर्ज़ी लिखवाओ', 'बोलो, अर्ज़ी तैयार'], en: ['Write my application', 'Speak, get a letter'] },
-  { id: 'khata', icon: '📒', bg: 'bg-genda-100', hi: ['हिसाब किताब', 'बिक्री और खर्च'], en: ['Account book', 'Sales and costs'] },
-  { id: 'dhokha', icon: '🔒', bg: 'bg-kumkum-100', hi: ['धोखा जांच', 'कॉल, मैसेज, भाव, बिल'], en: ['Fraud check', 'Calls, messages, prices, bills'] },
-  { id: 'sehat', icon: '❤️', bg: 'bg-blush-100', hi: ['सेहत', 'बीमारी, चोट, 108'], en: ['Health', 'Illness, injury, 108'] },
-  { id: 'seekho', icon: '🎓', bg: 'bg-lilac-100', hi: ['सीखो', 'सुनो और जीतो'], en: ['Learn', 'Listen and win'] },
-  { id: 'padho', icon: '📖', bg: 'bg-sky-100', hi: ['पढ़ो-लिखो', 'पढ़कर सुनाओ, लिखकर दो'], en: ['Read & write', 'Read it to me, write it for me'] },
-  { id: 'photo', icon: '📷', bg: 'bg-white', hi: ['फोटो दिखाओ', 'फसल या नोटिस'], en: ['Show a photo', 'Crop or notice'] },
-  { id: 'ask', icon: '💬', bg: 'bg-white', hi: ['कुछ भी पूछो', 'मौसम, भाव, सलाह'], en: ['Ask anything', 'Weather, prices, advice'] },
+  { id: 'rescue', icon: '🌾', tone: 'hara', hi: ['फसल बचाओ', 'हार्वेस्टर, मज़दूर'], en: ['Save my harvest', 'Harvester, labour'] },
+  { id: 'yojana', icon: '🏛️', tone: 'genda', hi: ['योजना मित्र', 'सरकार से क्या मिलेगा?'], en: ['Scheme finder', 'What can I get?'] },
+  { id: 'claim', icon: '🛡️', tone: 'kumkum', hi: ['बीमा क्लेम', 'फसल खराब हुई?'], en: ['Insurance claim', 'Crop damaged?'] },
+  { id: 'arzi', icon: '📝', tone: 'sky', hi: ['अर्ज़ी लिखवाओ', 'बोलो, अर्ज़ी तैयार'], en: ['Write my application', 'Speak, get a letter'] },
+  { id: 'khata', icon: '📒', tone: 'genda', hi: ['हिसाब किताब', 'बिक्री और खर्च'], en: ['Account book', 'Sales and costs'] },
+  { id: 'dhokha', icon: '🔒', tone: 'kumkum', hi: ['धोखा जांच', 'कॉल, मैसेज, भाव, बिल'], en: ['Fraud check', 'Calls, messages, prices, bills'] },
+  { id: 'sehat', icon: '❤️', tone: 'blush', hi: ['सेहत', 'बीमारी, चोट, 108'], en: ['Health', 'Illness, injury, 108'] },
+  { id: 'seekho', icon: '🎓', tone: 'lilac', hi: ['सीखो', 'सुनो और जीतो'], en: ['Learn', 'Listen and win'] },
+  { id: 'padho', icon: '📖', tone: 'sky', hi: ['पढ़ो-लिखो', 'पढ़कर सुनाओ, लिखकर दो'], en: ['Read & write', 'Read it to me, write it for me'] },
+  { id: 'photo', icon: '📷', tone: 'paper', hi: ['फोटो दिखाओ', 'फसल या नोटिस'], en: ['Show a photo', 'Crop or notice'] },
+  { id: 'ask', icon: '💬', tone: 'paper', hi: ['कुछ भी पूछो', 'मौसम, भाव, सलाह'], en: ['Ask anything', 'Weather, prices, advice'] },
 ];
 const sevaText = (s, lang) => (lang === 'en' ? s.en : s.hi);
 
 function SevaTiles({ lang, mode, busy, onSection, onPhoto, onMic, onSpeak, onPadho }) {
   return (
     <section className="mt-10 w-full" aria-label={lang === 'en' ? 'What do you need?' : 'आपको क्या चाहिए?'}>
-      <p className="mb-3 text-center text-xl font-semibold text-mitti-700">{lang === 'en' ? 'Or tap a picture' : 'या तस्वीर दबाइए'}</p>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <p className="mb-3 text-center text-[15px] font-medium text-mitti-500">{lang === 'en' ? 'Or tap what you need' : 'या जो चाहिए, उसे दबाइए'}</p>
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
         {SEVA.map((x) => {
           const [name, sub] = sevaText(x, lang);
           const active = mode === x.id;
@@ -54,10 +56,12 @@ function SevaTiles({ lang, mode, busy, onSection, onPhoto, onMic, onSpeak, onPad
           };
           return (
             <button key={x.id} type="button" onClick={go} disabled={busy} aria-pressed={active}
-              className={`seva group flex min-h-[9.5rem] flex-col items-center justify-center rounded-[28px] p-4 text-center shadow-sm ring-1 transition duration-200 hover:-translate-y-1 hover:shadow-lg active:scale-[.97] disabled:opacity-60 ${x.bg} ${active ? 'ring-4 ring-hara-500' : 'ring-paper-200'}`}>
-              <span className="text-[3.4rem] leading-none transition duration-200 group-hover:scale-110" aria-hidden>{x.icon}</span>
-              <span className="mt-2 text-[19px] font-bold leading-tight text-mitti-700">{name}</span>
-              <span className="text-[14px] text-mitti-500">{sub}</span>
+              className={`seva group flex items-center gap-3 rounded-2xl bg-white p-3 text-left ring-1 transition duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-[.98] disabled:opacity-60 sm:p-4 ${active ? 'ring-2 ring-hara-500' : 'ring-paper-200'}`}>
+              <Glyph icon={SECTION_ICON[x.id]} tone={x.tone} />
+              <span className="min-w-0">
+                <span className="block text-[16px] font-semibold leading-tight text-mitti-700">{name}</span>
+                <span className="block truncate text-[13px] text-mitti-500">{sub}</span>
+              </span>
             </button>
           );
         })}
@@ -67,11 +71,10 @@ function SevaTiles({ lang, mode, busy, onSection, onPhoto, onMic, onSpeak, onPad
 }
 
 const ICON = {
-  harvester: '🌾', tractor: '🚜', labour: '👷', transport: '🛻',
-  weather: '🌦️', photo: '📷', grow: '🌱', price: '📈', pmkisan: '💰', insurance: '🛡️', loan: '🏦', disease: '🌿', helpline: '📞',
+  harvester: Wheat, tractor: Tractor, labour: HardHat, transport: Truck,
+  weather: CloudSunRain, photo: Camera, grow: Sprout, price: TrendingUp, pmkisan: Wallet, insurance: ShieldCheck, loan: Banknote, disease: Leaf, helpline: Phone,
 };
-const BG = { sage: 'bg-hara-100', butter: 'bg-genda-100', blush: 'bg-blush-100', sky: 'bg-sky-100', lilac: 'bg-lilac-100' };
-const H = { tall: 'h-60', mid: 'h-48', short: 'h-36' };
+const TONE = { sage: 'hara', butter: 'genda', blush: 'blush', sky: 'sky', lilac: 'lilac' };
 
 // The board: one tile per service, in a varied rhythm of heights and colours.
 const BOARD = [
@@ -97,13 +100,13 @@ function Tile({ label, sub, tag, icon, color, size, i, onClick, busy }) {
       onClick={onClick}
       disabled={busy}
       style={{ animationDelay: `${120 + i * 60}ms` }}
-      className={`tile-in group mb-4 flex w-full break-inside-avoid flex-col justify-between rounded-[28px] p-5 text-left transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-mitti-700/10 active:scale-[.98] disabled:opacity-50 ${BG[color]} ${H[size]}`}
+      className="tile-in group flex w-full items-start gap-3 rounded-2xl bg-white p-4 text-left ring-1 ring-paper-200 transition duration-300 hover:-translate-y-0.5 hover:shadow-md active:scale-[.98] disabled:opacity-50"
     >
-      <span className="text-[13px] font-medium text-mitti-600">{tag}</span>
-      <span className="text-5xl transition duration-300 group-hover:scale-110" aria-hidden>{icon}</span>
-      <span>
-        <span className="block text-[19px] font-semibold leading-snug text-mitti-700">{label}</span>
-        {sub && <span className="mt-1 block text-[14px] leading-snug text-mitti-600">{sub}</span>}
+      <Glyph icon={icon} tone={TONE[color]} />
+      <span className="min-w-0">
+        <span className="block text-[12px] font-medium text-mitti-500">{tag}</span>
+        <span className="block text-[16px] font-semibold leading-snug text-mitti-700">{label}</span>
+        {sub && <span className="mt-0.5 block text-[13px] leading-snug text-mitti-500">{sub}</span>}
       </span>
     </button>
   );
@@ -130,9 +133,9 @@ function WisprModeCard({ lang, wispr, onKit }) {
   return (
     <div className={`mt-6 w-full max-w-xl rounded-[24px] p-4 text-left ring-1 transition ${wispr.on ? 'bg-lilac-600 text-white ring-lilac-600' : 'bg-white ring-paper-200'}`}>
       <div className="flex items-center gap-3">
-        <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-xl ${wispr.on ? 'bg-white/20' : 'bg-lilac-100'}`} aria-hidden>🟣</span>
+        <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl ${wispr.on ? 'bg-white/20 text-white' : 'bg-lilac-100 text-lilac-600'}`} aria-hidden><AudioLines size={22} strokeWidth={1.75} /></span>
         <div className="min-w-0 flex-1">
-          <p className="text-[17px] font-bold leading-tight">{en ? 'Wispr Flow mode' : 'Wispr Flow मोड'}</p>
+          <p className="text-[16px] font-semibold leading-tight">{en ? 'Wispr Flow mode' : 'Wispr Flow मोड'}</p>
           <p className={`text-[14px] leading-snug ${wispr.on ? 'text-white/85' : 'text-mitti-500'}`}>
             {wispr.on ? `${wisprKey(lang)}. ${en ? 'It sends by itself.' : 'अपने-आप चला जाएगा।'}` : en ? 'Have Wispr Flow on this phone or laptop? Make it the mic for everything.' : 'इस फोन या लैपटॉप पर Wispr Flow है? हर काम का माइक उसे बनाइए।'}
           </p>
@@ -182,10 +185,10 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
       {/* hero: one sentence, one button */}
       <section className="relative isolate flex flex-col items-center pt-6 text-center sm:pt-10">
         <HeroScene className="pointer-events-none absolute left-1/2 top-0 -z-10 h-full w-screen -translate-x-1/2" />
-        <h2 className="font-display max-w-3xl text-[2.4rem] leading-[1.1] text-mitti-700 sm:text-6xl">{t.tagline}</h2>
-        <p className="mt-2 text-lg text-mitti-500">{lang === 'en' ? 'Kheti ki har zaroorat, bas ek awaaz par' : 'Every farm need, one voice away'}</p>
+        <h2 className="font-display max-w-2xl text-[1.85rem] font-semibold leading-tight text-mitti-700 sm:text-[2.6rem]">{t.tagline}</h2>
+        <p className="mt-1.5 text-[16px] text-mitti-500">{lang === 'en' ? 'Kheti ki har zaroorat, bas ek awaaz par' : 'Every farm need, one voice away'}</p>
 
-        <div className={`relative my-8 grid h-64 w-64 place-items-center sm:h-72 sm:w-72 ${voice.listening ? 'listening' : ''}`}>
+        <div className={`relative my-6 grid h-52 w-52 place-items-center sm:h-60 sm:w-60 ${voice.listening ? 'listening' : ''}`}>
           <Crops kind="wheat" className="absolute -left-10 bottom-0 h-24 w-20 sm:-left-20 sm:h-32 sm:w-24" />
           <Crops kind="paddy" className="absolute -right-10 bottom-0 h-24 w-20 sm:-right-20 sm:h-32 sm:w-24" />
           <span className={`blob absolute inset-2 ${voice.listening ? 'bg-genda-100' : 'bg-hara-100'}`} aria-hidden />
@@ -196,7 +199,7 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
             disabled={busy || voice.busy}
             aria-label={t.micCta}
             aria-pressed={voice.listening}
-            className={`relative grid h-28 w-28 place-items-center rounded-full text-white shadow-xl transition duration-300 hover:scale-105 active:scale-95 disabled:opacity-50 sm:h-32 sm:w-32 ${
+            className={`relative grid h-24 w-24 place-items-center rounded-full text-white shadow-xl transition duration-300 hover:scale-105 active:scale-95 disabled:opacity-50 sm:h-28 sm:w-28 ${
               voice.listening ? 'bg-genda-500 shadow-genda-500/30' : wispr?.on ? 'bg-lilac-600 shadow-lilac-600/30' : 'bg-hara-600 shadow-hara-900/20'
             }`}
           >
@@ -216,7 +219,7 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
           </button>
         </div>
 
-        <p className="text-2xl font-semibold text-mitti-700">{voice.busy ? t.wisprWriting : voice.listening ? (voice.engine === 'wispr' ? t.wisprListening : t.micListening) : wispr?.on ? (lang === 'en' ? 'Speak with Wispr Flow' : 'Wispr Flow से बोलिए') : t.micCta}</p>
+        <p className="text-xl font-semibold text-mitti-700">{voice.busy ? t.wisprWriting : voice.listening ? (voice.engine === 'wispr' ? t.wisprListening : t.micListening) : wispr?.on ? (lang === 'en' ? 'Speak with Wispr Flow' : 'Wispr Flow से बोलिए') : t.micCta}</p>
         <p className="mt-1 max-w-md text-mitti-500" aria-live="polite">{voice.listening && voice.interim ? `“${voice.interim}”` : t.micHint}</p>
         {!voice.listening && !voice.busy && <TrySaying lang={lang} />}
 
@@ -243,8 +246,8 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
             const sec = SEVA.find((x) => x.id === last.mode);
             return sec ? (
               <div className="mb-4 flex items-center gap-3">
-                <span className={`grid h-12 w-12 place-items-center rounded-2xl text-3xl ${sec.bg}`} aria-hidden>{sec.icon}</span>
-                <p className="text-xl font-bold">{sevaText(sec, lang)[0]}</p>
+                <Glyph icon={SECTION_ICON[sec.id]} tone={sec.tone} />
+                <p className="text-lg font-semibold">{sevaText(sec, lang)[0]}</p>
                 <button type="button" onClick={() => onSection('home')} className="ml-auto rounded-full bg-paper-100 px-4 py-2 text-[15px] font-semibold hover:bg-hara-100">← {lang === 'en' ? 'Home' : 'होम'}</button>
               </div>
             ) : null;
@@ -276,7 +279,8 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
       <WisprFlow lang={lang} />
 
       {/* the board */}
-      <section className="mt-12 columns-2 gap-4 sm:columns-3 lg:columns-4" aria-label={`${t.bookHelp}, ${t.findOut}, ${t.askExpert}`}>
+      <p className="mb-3 mt-12 text-center text-[15px] font-medium text-mitti-500">{lang === 'en' ? 'More help' : 'और मदद'}</p>
+      <section className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2 lg:grid-cols-3" aria-label={`${t.bookHelp}, ${t.findOut}, ${t.askExpert}`}>
         {BOARD.map((b, i) => (
           <Tile key={b.id} i={i} icon={ICON[b.id]} label={labelOf(b.id)} tag={tagOf[b.group]} color={b.color} size={b.size} busy={busy} onClick={() => (b.id === 'photo' ? onPhoto() : send(labelOf(b.id)))} sub={b.id === 'photo' ? t.photoSub : null} />
         ))}
@@ -308,7 +312,7 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
         </div>
         {moreOpen && (
           <div className="mx-auto mt-4 max-w-3xl rounded-3xl bg-white p-4 text-left shadow-sm ring-1 ring-paper-200">
-            <p className="text-[15px] text-mitti-600">{lang === 'en' ? 'Speak in any language Wispr Flow hears. Fasal Rescue answers in the same language (needs the AI key); screens stay simple.' : 'Wispr Flow जो भी भाषा सुनता है, उसमें बोलिए। Fasal Rescue उसी भाषा में जवाब देगा (AI key चाहिए)।'}</p>
+            <p className="text-[15px] text-mitti-600">{lang === 'en' ? 'Speak in any language Wispr Flow hears. Bolo Kisan answers in the same language (needs the AI key); screens stay simple.' : 'Wispr Flow जो भी भाषा सुनता है, उसमें बोलिए। बोलो किसान उसी भाषा में जवाब देगा (AI key चाहिए)।'}</p>
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={lang === 'en' ? 'Search: Malayalam, Urdu, Swahili…' : 'खोजिए: मलयालम, उर्दू, Swahili…'}
               className="mt-3 w-full rounded-2xl bg-paper-100 px-4 py-3 text-[16px] outline-none ring-1 ring-paper-200 focus:ring-lilac-600" aria-label="Search languages" />
             <div className="mt-3 flex max-h-72 flex-wrap gap-2 overflow-y-auto">
@@ -328,9 +332,9 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
         <p className="mb-3 text-center text-[15px] font-medium text-mitti-500">{lang === 'en' ? 'No mic? Try any service in one tap' : 'माइक नहीं? किसी भी सेवा को एक टैप में आज़माइए'}</p>
         <div className="flex flex-wrap justify-center gap-2">
           {TRY.map((x) => (
-            <button key={x.icon} type="button" disabled={busy} onClick={() => { send(lang === 'en' && x.enText ? x.enText : x.text); scrollToPanel(); }}
-              className="rounded-full bg-white px-4 py-2.5 text-[16px] font-semibold text-mitti-700 shadow-sm ring-1 ring-paper-200 transition hover:ring-hara-500 disabled:opacity-50">
-              <span aria-hidden>{x.icon}</span> {lang === 'en' ? x.en : x.hi}
+            <button key={x.key} type="button" disabled={busy} onClick={() => { send(lang === 'en' && x.enText ? x.enText : x.text); scrollToPanel(); }}
+              className="inline-flex items-center gap-2 rounded-full bg-white py-2 pl-2 pr-4 text-[15px] font-medium text-mitti-700 ring-1 ring-paper-200 transition hover:ring-hara-500 disabled:opacity-50">
+              <Glyph icon={TRY_ICON[x.key]} size="sm" tone="paper" className="rounded-full" />{lang === 'en' ? x.en : x.hi}
             </button>
           ))}
         </div>
@@ -355,7 +359,7 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
       </section>
 
       <p className="mt-10 text-center text-[15px]">
-        <a href="/story" className="font-semibold text-hara-700 underline underline-offset-4 hover:text-hara-900">{lang === 'en' ? 'The story behind Fasal Rescue' : 'फसल रेस्क्यू की कहानी देखें'}</a>
+        <a href="/story" className="font-semibold text-hara-700 underline underline-offset-4 hover:text-hara-900">{lang === 'en' ? 'How Fasal Rescue grew into Bolo Kisan' : 'फसल रेस्क्यू से बोलो किसान तक: कहानी देखें'}</a>
       </p>
       <p className="mt-3 text-center text-[13px] text-mitti-500">Weather data: Open-Meteo.com (CC BY 4.0)</p>
     </div>

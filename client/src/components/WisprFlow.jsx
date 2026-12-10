@@ -1,3 +1,4 @@
+import { Mic, Zap, Languages, Smartphone, Users, ChevronRight } from 'lucide-react';
 // "Life made easier with Wispr Flow": how dictation with Wispr Flow helps a farmer use
 // Fasal Rescue, plus a button that readies the speaking bar for a dictation.
 // Wispr Flow types into whichever text box has focus; the composer spots a dictated
@@ -7,7 +8,7 @@ import { useState } from 'react';
 const W = {
   en: {
     title: 'Life made easier with Wispr Flow',
-    sub: 'Speak once. Wispr Flow writes it, and Fasal Rescue sends it by itself.',
+    sub: 'Speak once. Wispr Flow writes it, and Bolo Kisan sends it by itself.',
     items: [
       ['🗣️', 'Speak, don’t type', 'Hold the Wispr Flow key and talk. Your words appear in the speaking bar.'],
       ['⚡', 'Sends by itself', 'Pause for a moment and the request goes. No Send button to find.'],
@@ -20,7 +21,7 @@ const W = {
   },
   hi: {
     title: 'Wispr Flow से ज़िंदगी आसान',
-    sub: 'एक बार बोलिए। Wispr Flow लिख देगा, और फसल रेस्क्यू अपने-आप भेज देगा।',
+    sub: 'एक बार बोलिए। Wispr Flow लिख देगा, और बोलो किसान अपने-आप भेज देगा।',
     items: [
       ['🗣️', 'बोलिए, टाइप नहीं', 'Wispr Flow की कुंजी दबाकर बोलिए। आपके शब्द बोलने वाली पट्टी में आ जाएंगे।'],
       ['⚡', 'अपने-आप भेजे', 'ज़रा रुकिए, अनुरोध चला जाएगा। भेजें बटन ढूंढने की ज़रूरत नहीं।'],
@@ -33,7 +34,7 @@ const W = {
   },
   mr: {
     title: 'Wispr Flow मुळे आयुष्य सोपे',
-    sub: 'एकदा बोला. Wispr Flow लिहील, आणि फसल रेस्क्यू आपोआप पाठवेल.',
+    sub: 'एकदा बोला. Wispr Flow लिहील, आणि बोलो किसान आपोआप पाठवेल.',
     items: [
       ['🗣️', 'बोला, टाइप नको', 'Wispr Flow ची की दाबून बोला. तुमचे शब्द बोलण्याच्या पट्टीत येतील.'],
       ['⚡', 'आपोआप पाठवते', 'क्षणभर थांबा, विनंती जाईल. पाठवा बटण शोधायची गरज नाही.'],
@@ -46,7 +47,7 @@ const W = {
   },
   bn: {
     title: 'Wispr Flow-এ জীবন সহজ',
-    sub: 'একবার বলুন। Wispr Flow লিখে দেবে, আর ফসল রেসকিউ নিজেই পাঠাবে।',
+    sub: 'একবার বলুন। Wispr Flow লিখে দেবে, আর বোলো কিসান নিজেই পাঠাবে।',
     items: [
       ['🗣️', 'বলুন, টাইপ নয়', 'Wispr Flow-এর কী চেপে বলুন। আপনার কথা বলার বারে চলে আসবে।'],
       ['⚡', 'নিজেই পাঠায়', 'একটু থামুন, অনুরোধ চলে যাবে। পাঠান বোতাম খুঁজতে হবে না।'],
@@ -59,7 +60,7 @@ const W = {
   },
   ta: {
     title: 'Wispr Flow உடன் வாழ்க்கை எளிது',
-    sub: 'ஒரு முறை பேசுங்கள். Wispr Flow எழுதும், ஃபசல் ரெஸ்க்யூ தானாக அனுப்பும்.',
+    sub: 'ஒரு முறை பேசுங்கள். Wispr Flow எழுதும், போலோ கிசான் தானாக அனுப்பும்.',
     items: [
       ['🗣️', 'பேசுங்கள், தட்டச்சு வேண்டாம்', 'Wispr Flow விசையை அழுத்திப் பேசுங்கள். உங்கள் சொற்கள் பேச்சுப் பட்டையில் வரும்.'],
       ['⚡', 'தானாக அனுப்பும்', 'சற்று நிறுத்தினால் கோரிக்கை போகும். அனுப்பு பொத்தான் தேவையில்லை.'],
@@ -72,7 +73,7 @@ const W = {
   },
   te: {
     title: 'Wispr Flow తో జీవితం సులభం',
-    sub: 'ఒక్కసారి మాట్లాడండి. Wispr Flow రాస్తుంది, ఫసల్ రెస్క్యూ తనే పంపుతుంది.',
+    sub: 'ఒక్కసారి మాట్లాడండి. Wispr Flow రాస్తుంది, బోలో కిసాన్ తనే పంపుతుంది.',
     items: [
       ['🗣️', 'మాట్లాడండి, టైప్ వద్దు', 'Wispr Flow కీ నొక్కి మాట్లాడండి. మీ మాటలు మాట్లాడే బార్‌లో వస్తాయి.'],
       ['⚡', 'తనే పంపుతుంది', 'కాస్త ఆగితే అభ్యర్థన వెళ్తుంది. పంపు బటన్ అవసరం లేదు.'],
@@ -85,7 +86,7 @@ const W = {
   },
   kn: {
     title: 'Wispr Flow ಇಂದ ಜೀವನ ಸುಲಭ',
-    sub: 'ಒಮ್ಮೆ ಮಾತನಾಡಿ. Wispr Flow ಬರೆಯುತ್ತದೆ, ಫಸಲ್ ರೆಸ್ಕ್ಯೂ ತಾನೇ ಕಳುಹಿಸುತ್ತದೆ.',
+    sub: 'ಒಮ್ಮೆ ಮಾತನಾಡಿ. Wispr Flow ಬರೆಯುತ್ತದೆ, ಬೋಲೋ ಕಿಸಾನ್ ತಾನೇ ಕಳುಹಿಸುತ್ತದೆ.',
     items: [
       ['🗣️', 'ಮಾತನಾಡಿ, ಟೈಪ್ ಬೇಡ', 'Wispr Flow ಕೀ ಒತ್ತಿ ಮಾತನಾಡಿ. ನಿಮ್ಮ ಮಾತುಗಳು ಮಾತಿನ ಪಟ್ಟಿಯಲ್ಲಿ ಬರುತ್ತವೆ.'],
       ['⚡', 'ತಾನೇ ಕಳುಹಿಸುತ್ತದೆ', 'ಸ್ವಲ್ಪ ನಿಲ್ಲಿಸಿದರೆ ವಿನಂತಿ ಹೋಗುತ್ತದೆ. ಕಳುಹಿಸು ಬಟನ್ ಬೇಕಿಲ್ಲ.'],
@@ -98,7 +99,7 @@ const W = {
   },
   gu: {
     title: 'Wispr Flow થી જીવન સરળ',
-    sub: 'એક વાર બોલો. Wispr Flow લખશે, અને ફસલ રેસ્ક્યૂ જાતે મોકલશે.',
+    sub: 'એક વાર બોલો. Wispr Flow લખશે, અને બોલો કિસાન જાતે મોકલશે.',
     items: [
       ['🗣️', 'બોલો, ટાઇપ નહીં', 'Wispr Flow ની કી દબાવીને બોલો. તમારા શબ્દો બોલવાની પટ્ટીમાં આવશે.'],
       ['⚡', 'જાતે મોકલે', 'જરા અટકો, વિનંતી જશે. મોકલો બટન શોધવાની જરૂર નથી.'],
@@ -111,7 +112,7 @@ const W = {
   },
   pa: {
     title: 'Wispr Flow ਨਾਲ ਜ਼ਿੰਦਗੀ ਸੌਖੀ',
-    sub: 'ਇੱਕ ਵਾਰ ਬੋਲੋ। Wispr Flow ਲਿਖ ਦੇਵੇਗਾ, ਅਤੇ ਫ਼ਸਲ ਰੈਸਕਿਊ ਆਪੇ ਭੇਜ ਦੇਵੇਗਾ।',
+    sub: 'ਇੱਕ ਵਾਰ ਬੋਲੋ। Wispr Flow ਲਿਖ ਦੇਵੇਗਾ, ਅਤੇ ਬੋਲੋ ਕਿਸਾਨ ਆਪੇ ਭੇਜ ਦੇਵੇਗਾ।',
     items: [
       ['🗣️', 'ਬੋਲੋ, ਟਾਈਪ ਨਹੀਂ', 'Wispr Flow ਦੀ ਕੁੰਜੀ ਦਬਾ ਕੇ ਬੋਲੋ। ਤੁਹਾਡੇ ਸ਼ਬਦ ਬੋਲਣ ਵਾਲੀ ਪੱਟੀ ਵਿੱਚ ਆ ਜਾਣਗੇ।'],
       ['⚡', 'ਆਪੇ ਭੇਜੇ', 'ਜ਼ਰਾ ਰੁਕੋ, ਬੇਨਤੀ ਚਲੀ ਜਾਵੇਗੀ। ਭੇਜੋ ਬਟਨ ਲੱਭਣ ਦੀ ਲੋੜ ਨਹੀਂ।'],
@@ -124,7 +125,7 @@ const W = {
   },
   or: {
     title: 'Wispr Flow ରେ ଜୀବନ ସହଜ',
-    sub: 'ଥରେ କୁହନ୍ତୁ। Wispr Flow ଲେଖିଦେବ, ଆଉ ଫସଲ ରେସ୍କ୍ୟୁ ନିଜେ ପଠାଇଦେବ।',
+    sub: 'ଥରେ କୁହନ୍ତୁ। Wispr Flow ଲେଖିଦେବ, ଆଉ ବୋଲୋ କିସାନ ନିଜେ ପଠାଇଦେବ।',
     items: [
       ['🗣️', 'କୁହନ୍ତୁ, ଟାଇପ୍ ନୁହେଁ', 'Wispr Flow କି ଦବାଇ କୁହନ୍ତୁ। ଆପଣଙ୍କ କଥା କହିବା ପଟିରେ ଆସିଯିବ।'],
       ['⚡', 'ନିଜେ ପଠାଏ', 'ଟିକେ ରୁହନ୍ତୁ, ଅନୁରୋଧ ଚାଲିଯିବ। ପଠାନ୍ତୁ ବଟନ୍ ଖୋଜିବା ଦରକାର ନାହିଁ।'],
@@ -171,24 +172,27 @@ export default function WisprFlow({ lang }) {
         </button>
       </div>
       <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {w.items.map(([icon, title, desc]) => (
+        {w.items.map(([, title, desc], k) => {
+          const Icon = [Mic, Zap, Languages, Smartphone][k] || Mic;
+          return (
           <div key={title} className="rounded-[22px] bg-white/10 p-4">
-            <p className="text-2xl" aria-hidden>{icon}</p>
-            <p className="mt-2 text-[17px] font-semibold leading-snug">{title}</p>
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/10 text-genda-400" aria-hidden><Icon size={18} strokeWidth={1.75} /></span>
+            <p className="mt-2 text-[16px] font-semibold leading-snug">{title}</p>
             <p className="mt-1 text-[14px] leading-snug text-paper-200">{desc}</p>
           </div>
-        ))}
+          );
+        })}
       </div>
       <p className="mt-5 text-[14px] text-paper-200" aria-live="polite">
         {ready ? <span className="font-semibold text-genda-500">✓ {w.ready}</span> : w.keys}
       </p>
       <a href="/?role=mitra" className="mt-4 flex items-center gap-3 rounded-[22px] bg-white/10 p-4 transition hover:bg-white/15">
-        <span className="text-2xl" aria-hidden>🧑‍🌾</span>
+        <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 text-genda-400" aria-hidden><Users size={20} strokeWidth={1.75} /></span>
         <span className="min-w-0 flex-1">
           <span className="block text-[17px] font-semibold">{MITRA[lang]?.[0] || MITRA.en[0]}</span>
           <span className="block text-[14px] text-paper-200">{MITRA[lang]?.[1] || MITRA.en[1]}</span>
         </span>
-        <span aria-hidden>→</span>
+        <ChevronRight size={18} aria-hidden />
       </a>
     </section>
   );

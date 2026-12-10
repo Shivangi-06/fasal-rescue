@@ -9,5 +9,5 @@ const STORE_FILE = process.env.SESSION_STORE_FILE || path.join(here, '..', 'runt
 
 const app = createApp({ storeFile: STORE_FILE, staticDir: STATIC_DIR });
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Fasal Rescue running on http://localhost:${PORT} (no API keys required)`);
+  console.log(`Bolo Kisan running on http://localhost:${PORT} (no API keys required)`);
 });

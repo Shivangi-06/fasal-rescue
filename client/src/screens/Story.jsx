@@ -3,6 +3,7 @@
 // a live voice-to-booking demo, a Wispr Flow before/after slider, and real numbers.
 // The farmer app itself stays calm; this page links into it.
 import { useEffect, useRef, useState } from 'react';
+import { Wheat, ShieldCheck, Camera, Landmark, GraduationCap, Languages, Lock, ArrowDown } from 'lucide-react';
 import Mark from '../components/Mark.jsx';
 
 const GITHUB = 'https://github.com/Shivangi-06/fasal-rescue';
@@ -483,14 +484,52 @@ function Doors() {
   );
 }
 
+// How it grew: it started as one rescue, and every step came from the same farmer's next problem
+const GREW = [
+  { icon: Wheat, tag: 'Where it began', title: 'Fasal Rescue', body: 'Rain at dawn, wheat still standing. One spoken sentence books the harvester, the workers and the trolley before the clouds arrive. This was the whole first idea.' },
+  { icon: ShieldCheck, tag: 'Then we kept listening', title: 'The same farmer had more problems', body: 'His crop got hit anyway, and the 72-hour insurance window slipped by. A trader paid below MSP. A fake "PM-Kisan KYC" message asked for his OTP. So came the claim countdown, the fraud and fair-price check, the account book, health triage and applications written by voice.' },
+  { icon: Camera, tag: 'Then reading', title: 'For people who cannot read', body: 'Point the camera at a notice, a bill or a leaf and ask in your own words. The phone reads it out, catches scams, and writes replies for you.' },
+  { icon: Landmark, tag: 'Then what he is owed', title: 'Yojana Mitra', body: 'Many farmers never hear of the schemes made for them. Ask anything ("pump ke liye paisa milega?") and hear which of 11 schemes fit, what you get, which papers, where to go.' },
+  { icon: GraduationCap, tag: 'Then learning', title: 'Seekho, like Duolingo', body: 'Short games on spraying safely, the 72-hour rule and fraud, and a course to learn English or Hindi from your own language: words for the mandi, the bank and the doctor.' },
+  { icon: Languages, tag: 'Then every voice', title: 'Every language Wispr Flow hears', body: '10 languages understood directly, and all 97 on Wispr Flow\'s list through translation: speak Malayalam, Urdu or Swahili and hear the answer in the same language.' },
+  { icon: Lock, tag: 'Then trust', title: 'Built to be trusted', body: 'Only text is kept, never audio. "मेरा डेटा मिटाओ" erases it. An impact ledger counts what changed, with no names.' },
+];
+
+function Grew() {
+  return (
+    <section className="mx-auto max-w-3xl px-5 py-16" aria-labelledby="grew-title">
+      <p className="text-[14px] font-medium text-hara-700">How it grew</p>
+      <h2 id="grew-title" className="mt-1 font-display text-[1.8rem] font-semibold leading-tight sm:text-[2.2rem]">From Fasal Rescue to Bolo Kisan</h2>
+      <p className="mt-2 max-w-2xl text-[17px] text-mitti-600">It began as one rescue. Every feature after it came from the same farmer's next problem, so the name grew too.</p>
+      <ol className="relative mt-8 space-y-6 border-l border-paper-200 pl-8">
+        {GREW.map((g, i) => (
+          <li key={g.title} className="relative">
+            <span className={`absolute -left-[3.05rem] grid h-10 w-10 place-items-center rounded-full ring-4 ring-paper-100 ${i === 0 ? 'bg-hara-600 text-white' : 'bg-white text-hara-700 ring-paper-100'}`} aria-hidden><g.icon size={19} strokeWidth={1.75} /></span>
+            <p className="text-[13px] font-medium text-mitti-500">{g.tag}</p>
+            <p className="text-[18px] font-semibold leading-snug">{g.title}</p>
+            <p className="mt-1 text-[16px] leading-relaxed text-mitti-600">{g.body}</p>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-8 flex flex-wrap items-center gap-3 rounded-3xl bg-white p-5 ring-1 ring-paper-200">
+        <span className="text-[15px] text-mitti-500 line-through decoration-mitti-500/50">Fasal Rescue</span>
+        <ArrowDown size={16} className="-rotate-90 text-mitti-500" aria-hidden />
+        <span className="text-xl font-semibold">Bolo Kisan · बोलो किसान</span>
+        <span className="w-full text-[15px] text-mitti-600">बोलिए, काम हो जाएगा. Just speak, it gets done. Fasal Rescue lives on as its first button: फसल बचाओ.</span>
+      </div>
+    </section>
+  );
+}
+
 export default function Story() {
-  useEffect(() => { document.title = 'Fasal Rescue: save the harvest before the rain'; }, []);
+  useEffect(() => { document.title = 'Bolo Kisan: it began as Fasal Rescue'; }, []);
   return (
     <div className="min-h-screen bg-paper-100 text-mitti-700">
       <header className="mx-auto flex max-w-6xl items-center gap-3 px-5 pt-5">
         <Mark size={40} />
-        <span className="text-lg font-bold">Fasal Rescue</span>
+        <span className="leading-tight"><span className="block text-lg font-bold">Bolo Kisan</span><span className="block text-[12px] text-mitti-500">began as Fasal Rescue</span></span>
         <nav className="ml-auto flex items-center gap-1 text-[15px] font-semibold">
+          <a href="#grew-title" className="hidden rounded-full px-3 py-2 hover:bg-white sm:block">How it grew</a>
           <a href="#demo" className="hidden rounded-full px-3 py-2 hover:bg-white sm:block">Demo</a>
           <a href={VIDEO} target="_blank" rel="noreferrer" className="hidden rounded-full px-3 py-2 hover:bg-white sm:block">Video</a>
           <a href="/qr" className="hidden rounded-full px-3 py-2 hover:bg-white sm:block">Scan to try</a>
@@ -503,12 +542,13 @@ export default function Story() {
       <VoiceDemo />
       <Race />
       <Numbers />
+      <Grew />
       <WisprSlider />
       <Doors />
       <footer className="border-t border-paper-200">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-8 text-[15px] text-mitti-500">
           <span className="font-semibold text-mitti-700">Built by Shivangi Kumari</span>
-          <span>Scaler × Wispr Flow hackathon: India Runs on Voice</span>
+          <span>Scaler × Wispr Flow hackathon: India Runs on Voice · #BuildForBharat</span>
           <a href={GITHUB} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-mitti-700">Code on GitHub</a>
           <a href={VIDEO} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-mitti-700">Demo video</a>
           <span className="w-full text-sm">Providers, prices and bookings in the demo are simulated. News figures link to their sources.</span>

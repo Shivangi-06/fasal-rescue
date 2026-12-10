@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { UNITS, UI, NATIVE, lessonsOf, ui } from '../learn/words.js';
 import { api } from '../api.js';
+import { Volume2, Snail, X, Mic, Heart, Flame, Zap, Sparkles, Star, Trophy, Medal, HeartCrack, RotateCcw, CheckCircle2, XCircle } from 'lucide-react';
+import { UNIT_ICON } from '../ui/icons.jsx';
 import { translit } from '../learn/translit.js';
 import { GOAL, addXp, progress, saveStars, starsFor } from '../learn/progress.js';
 
@@ -99,19 +101,19 @@ const Btn = ({ children, onClick, tone = 'hara', disabled, className = '' }) => 
     className={`rounded-2xl border-b-[5px] px-6 py-4 text-xl font-bold transition active:translate-y-0.5 active:border-b-2 disabled:opacity-40 ${tone === 'hara' ? 'border-hara-800 bg-hara-600 text-white' : tone === 'red' ? 'border-kumkum-600 bg-kumkum-600 text-white' : 'border-paper-300 bg-white text-mitti-700'} ${className}`}>{children}</button>
 );
 const SpeakBtn = ({ onClick, label, slow }) => (
-  <button type="button" onClick={onClick} aria-label={label} className={`grid place-items-center rounded-2xl border-b-4 text-white active:translate-y-0.5 active:border-b-2 ${slow ? 'h-12 w-12 border-genda-600 bg-genda-500 text-xl' : 'h-16 w-16 border-sky-700 bg-sky-500 text-3xl'}`}>{slow ? '🐢' : '🔊'}</button>
+  <button type="button" onClick={onClick} aria-label={label} className={`grid place-items-center rounded-2xl border-b-4 text-white active:translate-y-0.5 active:border-b-2 ${slow ? 'h-12 w-12 border-genda-600 bg-genda-500' : 'h-16 w-16 border-sky-700 bg-sky-500'}`}>{slow ? <Snail size={22} aria-hidden /> : <Volume2 size={28} aria-hidden />}</button>
 );
 
 function Intro({ s, L, voice }) {
   useEffect(() => { voice(s.w.text); }, [s, voice]);
   return (
     <div className="text-center">
-      <span className="inline-block rounded-full bg-lilac-100 px-3 py-1 text-[15px] font-bold text-lilac-600">✨ {L('newWord')}</span>
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-lilac-100 px-3 py-1 text-[14px] font-semibold text-lilac-600"><Sparkles size={14} aria-hidden /> {L('newWord')}</span>
       <div className="mt-4"><Pic w={s.w} big /></div>
       <p className="mt-3 font-display text-5xl font-bold text-mitti-700">{s.w.text}</p>
-      {s.w.say && <p className="mt-2 text-xl text-mitti-600">🗣️ {L('say')}: <b>{s.w.say}</b></p>}
+      {s.w.say && <p className="mt-2 text-lg text-mitti-600">{L('say')}: <b>{s.w.say}</b></p>}
       <p className="mt-1 text-xl text-mitti-600">{L('means')}: <b>{s.w.meaning}</b></p>
-      <div className="mt-4 flex justify-center gap-3"><SpeakBtn onClick={() => voice(s.w.text)} label="🔊" /><SpeakBtn slow onClick={() => voice(s.w.text, true)} label="🐢" /></div>
+      <div className="mt-4 flex justify-center gap-3"><SpeakBtn onClick={() => voice(s.w.text)} label="Listen" /><SpeakBtn slow onClick={() => voice(s.w.text, true)} label="Listen slowly" /></div>
     </div>
   );
 }
@@ -119,7 +121,7 @@ function Intro({ s, L, voice }) {
 function Pick({ s, L, onAnswer, locked }) {
   return (
     <div>
-      <p className="text-2xl font-bold text-mitti-700">{L('pick')}</p>
+      <p className="text-xl font-semibold text-mitti-700">{L('pick')}</p>
       <div className="mt-4 flex items-center gap-4 rounded-3xl bg-paper-100 p-4"><Pic w={s.w} /><p className="text-2xl font-bold">{s.w.meaning}</p></div>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {s.opts.map((o) => (
@@ -135,8 +137,8 @@ function Listen({ s, L, onAnswer, locked, voice }) {
   useEffect(() => { voice(s.w.text); }, [s, voice]);
   return (
     <div>
-      <p className="text-2xl font-bold text-mitti-700">{L('listen')}</p>
-      <div className="mt-4 flex justify-center gap-3"><SpeakBtn onClick={() => voice(s.w.text)} label="🔊" /><SpeakBtn slow onClick={() => voice(s.w.text, true)} label="🐢" /></div>
+      <p className="text-xl font-semibold text-mitti-700">{L('listen')}</p>
+      <div className="mt-4 flex justify-center gap-3"><SpeakBtn onClick={() => voice(s.w.text)} label="Listen" /><SpeakBtn slow onClick={() => voice(s.w.text, true)} label="Listen slowly" /></div>
       <div className="mt-5 grid grid-cols-2 gap-3">
         {s.opts.map((o) => (
           <button key={o.id} type="button" disabled={locked} onClick={() => onAnswer(o.id === s.w.id, `${s.w.text} = ${s.w.meaning}`)}
@@ -180,7 +182,7 @@ function Match({ s, L, onAnswer, voice }) {
   };
   return (
     <div>
-      <p className="text-2xl font-bold text-mitti-700">{L('match')}</p>
+      <p className="text-xl font-semibold text-mitti-700">{L('match')}</p>
       <div className="mt-4 grid grid-cols-2 gap-3">
         <div className="grid gap-2">{left.map((w) => <button key={w.id} type="button" onClick={() => tap('l', w)} className={`flex min-h-[3.75rem] items-center gap-2 rounded-2xl border-2 border-b-4 px-3 py-2 text-left text-lg font-bold ${cls('l', w)}`}>{w.pic && <span className="text-2xl" aria-hidden>{w.pic}</span>}{w.meaning}</button>)}</div>
         <div className="grid gap-2">{right.map((w) => <button key={w.id} type="button" onClick={() => tap('r', w)} className={`min-h-[3.75rem] rounded-2xl border-2 border-b-4 px-3 py-2 text-left text-lg font-bold ${cls('r', w)}`}>{w.text}</button>)}</div>
@@ -214,13 +216,13 @@ function Speak({ s, L, onAnswer, onSkip, target, locked }) {
   };
   return (
     <div className="text-center">
-      <p className="text-2xl font-bold text-mitti-700">{L('speak')}</p>
+      <p className="text-xl font-semibold text-mitti-700">{L('speak')}</p>
       <div className="mt-3"><Pic w={s.w} big /></div>
       <p className="mt-2 font-display text-4xl font-bold">{s.w.text}</p>
-      {s.w.say && <p className="mt-1 text-xl text-mitti-600">🗣️ <b>{s.w.say}</b></p>}
+      {s.w.say && <p className="mt-1 text-lg text-mitti-600">{L('say')}: <b>{s.w.say}</b></p>}
       <p className="text-lg text-mitti-500">{L('means')}: {s.w.meaning}</p>
       <button type="button" disabled={locked || state === 'listening'} onClick={listen} aria-label={L('tapMic')}
-        className={`mx-auto mt-5 grid h-24 w-24 place-items-center rounded-full border-b-[6px] border-hara-800 bg-hara-600 text-4xl text-white shadow-lg transition active:translate-y-1 ${state === 'listening' ? 'animate-pulse ring-8 ring-hara-100' : ''}`}>🎙️</button>
+        className={`mx-auto mt-5 grid h-24 w-24 place-items-center rounded-full border-b-[6px] border-hara-800 bg-hara-600 text-white shadow-lg transition active:translate-y-1 ${state === 'listening' ? 'animate-pulse ring-8 ring-hara-100' : ''}`}><Mic size={36} aria-hidden /></button>
       <p className="mt-2 text-[16px] font-semibold text-mitti-600">{L('tapMic')}</p>
       {heard && <p className={`mt-2 text-lg ${state === 'retry' ? 'text-kumkum-600' : 'text-mitti-600'}`}>{L('heard')}: “{heard}”</p>}
       <button type="button" onClick={onSkip} className="mt-4 text-[16px] font-semibold text-mitti-500 underline">{L('skip')}</button>
@@ -270,18 +272,18 @@ function Lesson({ lesson, learner, target, pack, onExit, onDone }) {
   if (out) {
     return (
       <div className="grid min-h-[60vh] place-items-center text-center">
-        <div><p className="text-7xl" aria-hidden>💔</p><p className="mt-3 text-2xl font-bold">{L('noHearts')}</p><Btn className="mt-6" onClick={restart}>🔁 {L('start')}</Btn></div>
+        <div><HeartCrack size={56} strokeWidth={1.5} className="mx-auto text-kumkum-600" aria-hidden /><p className="mt-3 text-xl font-semibold">{L('noHearts')}</p><Btn className="mt-6" onClick={restart}><span className="inline-flex items-center gap-2"><RotateCcw size={20} aria-hidden /> {L('start')}</span></Btn></div>
       </div>
     );
   }
   return (
     <div className="flex flex-1 flex-col">
       <div className="flex items-center gap-3">
-        <button type="button" onClick={onExit} className="grid h-11 w-11 place-items-center rounded-full text-2xl text-mitti-500 hover:bg-paper-100" aria-label="Close">✕</button>
+        <button type="button" onClick={onExit} className="grid h-11 w-11 place-items-center rounded-full text-mitti-500 hover:bg-paper-100" aria-label="Close"><X size={24} aria-hidden /></button>
         <div className="h-4 flex-1 overflow-hidden rounded-full bg-paper-200"><div className="h-full rounded-full bg-hara-500 transition-all duration-500" style={{ width: `${Math.max(4, (i / steps.length) * 100)}%` }} /></div>
-        <span className="text-lg font-bold" aria-label={`${hearts} ❤️`}>❤️ {hearts}</span>
+        <span className="inline-flex items-center gap-1 text-lg font-semibold text-kumkum-600" aria-label={`${hearts} hearts`}><Heart size={20} fill="currentColor" aria-hidden /> {hearts}</span>
       </div>
-      {score.combo >= 3 && !fb && <p className="mt-2 text-center text-[15px] font-bold text-genda-600">🔥 {score.combo}</p>}
+      {score.combo >= 3 && !fb && <p className="mt-2 flex items-center justify-center gap-1 text-[15px] font-semibold text-genda-600"><Flame size={16} aria-hidden /> {score.combo}</p>}
       <div className="flex-1 py-6">
         {step.type === 'intro' && <Intro s={step} L={L} voice={voice} />}
         {step.type === 'pick' && <Pick s={step} L={L} onAnswer={answer} locked={!!fb} />}
@@ -292,7 +294,7 @@ function Lesson({ lesson, learner, target, pack, onExit, onDone }) {
       {step.type === 'intro' && !fb && <Btn className="w-full" onClick={next}>{L('next')}</Btn>}
       {fb && (
         <div className={`rise sticky bottom-0 -mx-5 -mb-5 mt-2 rounded-t-3xl p-5 sm:-mx-8 sm:-mb-8 ${fb.right ? 'bg-hara-100' : 'bg-kumkum-100'}`} role="status">
-          <p className={`text-2xl font-bold ${fb.right ? 'text-hara-800' : 'text-kumkum-600'}`}>{fb.right ? `✅ ${L('right')}` : `❌ ${L('wrong')}:`}{fb.right && <span className="ml-2 rounded-full bg-white px-3 py-0.5 text-lg">+{XP} XP</span>}</p>
+          <p className={`flex items-center gap-2 text-xl font-semibold ${fb.right ? 'text-hara-800' : 'text-kumkum-600'}`}>{fb.right ? <CheckCircle2 size={26} aria-hidden /> : <XCircle size={26} aria-hidden />}{fb.right ? L('right') : `${L('wrong')}:`}{fb.right && <span className="ml-2 rounded-full bg-white px-3 py-0.5 text-lg">+{XP} XP</span>}</p>
           {!fb.right && fb.answer && <p className="mt-1 text-xl font-semibold text-mitti-700">{fb.answer}</p>}
           <Btn className="mt-4 w-full" tone={fb.right ? 'hara' : 'red'} onClick={next}>{L('next')}</Btn>
         </div>
@@ -346,9 +348,9 @@ export default function LanguageCourse({ learner: who, target: first, onClose })
           <div className="relative grid flex-1 place-items-center overflow-hidden text-center">
             <div className="confetti pointer-events-none absolute inset-0" aria-hidden>{['🎉', '⭐', '🌾', '✨', '🎊', '⭐', '🌾', '✨'].map((e, k) => <span key={k} style={{ left: `${8 + k * 12}%`, animationDelay: `${k * 90}ms` }}>{e}</span>)}</div>
             <div>
-              <p className="text-7xl" aria-hidden>{done.stars === 3 ? '🏆' : '🏅'}</p>
-              <p className="mt-2 text-3xl font-bold">{L('done')}</p>
-              <p className="mt-2 text-5xl" aria-label={`${done.stars} stars`}>{'⭐'.repeat(done.stars)}{'☆'.repeat(3 - done.stars)}</p>
+              <span className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-genda-100 text-genda-600" aria-hidden>{done.stars === 3 ? <Trophy size={40} strokeWidth={1.5} /> : <Medal size={40} strokeWidth={1.5} />}</span>
+              <p className="mt-3 text-2xl font-semibold">{L('done')}</p>
+              <p className="mt-2 flex justify-center gap-1 text-genda-500" aria-label={`${done.stars} stars`}>{[0, 1, 2].map((k) => <Star key={k} size={36} fill={k < done.stars ? 'currentColor' : 'none'} strokeWidth={1.5} aria-hidden />)}</p>
               <div className="mt-5 flex justify-center gap-3">
                 <span className="rounded-2xl bg-white px-5 py-3 ring-1 ring-paper-200"><span className="block text-[13px] font-semibold text-mitti-500">XP</span><span className="font-display text-3xl font-bold text-genda-600">+{done.xp}</span></span>
                 <span className="rounded-2xl bg-white px-5 py-3 ring-1 ring-paper-200"><span className="block text-[13px] font-semibold text-mitti-500">%</span><span className="font-display text-3xl font-bold text-hara-700">{done.accuracy}%</span></span>
@@ -359,23 +361,23 @@ export default function LanguageCourse({ learner: who, target: first, onClose })
         ) : (
           <>
             <div className="flex items-center gap-3">
-              <button type="button" onClick={onClose} className="grid h-11 w-11 place-items-center rounded-full text-2xl text-mitti-500 hover:bg-paper-100" aria-label="Close">✕</button>
-              <div className="min-w-0 flex-1"><p className="text-2xl font-bold text-mitti-700">{target === 'en' ? '🇬🇧' : '🇮🇳'} {title}</p><p className="text-[15px] text-mitti-500">{L('sub')}</p></div>
+              <button type="button" onClick={onClose} className="grid h-11 w-11 place-items-center rounded-full text-mitti-500 hover:bg-paper-100" aria-label="Close"><X size={24} aria-hidden /></button>
+              <div className="min-w-0 flex-1"><p className="text-xl font-semibold text-mitti-700">{title}</p><p className="text-[14px] text-mitti-500">{L('sub')}</p></div>
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-genda-100 px-3 py-1.5 text-[16px] font-bold">🔥 {p.streak}</span>
-              <span className="rounded-full bg-sky-100 px-3 py-1.5 text-[16px] font-bold">⚡ {p.xp} XP</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-genda-100 px-3 py-1.5 text-[15px] font-semibold text-genda-600"><Flame size={16} aria-hidden /> {p.streak}</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3 py-1.5 text-[15px] font-semibold text-sky-700"><Zap size={16} aria-hidden /> {p.xp} XP</span>
               <span className="flex min-w-[8rem] flex-1 items-center gap-2"><span className="h-3 flex-1 overflow-hidden rounded-full bg-paper-200"><span className="block h-full rounded-full bg-genda-400" style={{ width: `${Math.min(100, (p.todayXp / GOAL) * 100)}%` }} /></span><span className="text-[13px] font-bold tabular-nums">{Math.min(p.todayXp, GOAL)}/{GOAL}</span></span>
             </div>
             {targets.length > 1 && (
               <div className="mt-4" role="group" aria-label={L('choose')}>
                 <p className="mb-2 text-[15px] font-semibold text-mitti-500">{L('choose')}</p>
-                <div className="flex gap-2">{targets.map((tg) => <button key={tg} type="button" onClick={() => setTarget(tg)} aria-pressed={tg === target} className={`flex-1 rounded-2xl border-2 border-b-4 px-4 py-3 text-lg font-bold ${tg === target ? 'border-hara-600 bg-hara-100 text-hara-800' : 'border-paper-200 bg-white'}`}>{tg === 'en' ? `🇬🇧 English` : `🇮🇳 हिंदी`}</button>)}</div>
+                <div className="flex gap-2">{targets.map((tg) => <button key={tg} type="button" onClick={() => setTarget(tg)} aria-pressed={tg === target} className={`flex-1 rounded-2xl border-2 border-b-4 px-4 py-3 text-lg font-bold ${tg === target ? 'border-hara-600 bg-hara-100 text-hara-800' : 'border-paper-200 bg-white'}`}>{tg === 'en' ? 'English' : 'हिंदी'}</button>)}</div>
               </div>
             )}
             {UNITS.map((u, ui2) => (
               <section key={u.id} className="mt-6">
-                <div className={`rounded-2xl px-4 py-3 text-white ${['bg-hara-600', 'bg-sky-600', 'bg-lilac-600'][ui2 % 3]}`}><p className="text-xl font-bold">{u.icon} {unitName(u)}</p></div>
+                <div className={`flex items-center gap-2 rounded-2xl px-4 py-2.5 text-white ${['bg-hara-600', 'bg-sky-600', 'bg-lilac-600'][ui2 % 3]}`}>{(() => { const I = UNIT_ICON[u.id]; return I ? <I size={18} aria-hidden /> : null; })()}<p className="text-[17px] font-semibold">{unitName(u)}</p></div>
                 <ol className="mt-3 flex flex-wrap justify-center gap-6">
                   {lessonsOf(u).map((ls, k) => {
                     const st = stars[ls.key] || 0;
@@ -384,10 +386,10 @@ export default function LanguageCourse({ learner: who, target: first, onClose })
                       <li key={ls.key} className="flex flex-col items-center">
                         {isNext && <span className="mb-1 animate-bounce rounded-xl bg-white px-3 py-1 text-[14px] font-bold text-hara-700 shadow ring-1 ring-paper-200 motion-reduce:animate-none">{L('start')}</span>}
                         <button type="button" onClick={() => setLesson(ls)} aria-label={`${unitName(u)} ${k + 1}`}
-                          className={`grid h-20 w-20 place-items-center rounded-full border-b-[6px] text-4xl shadow-md transition active:translate-y-1 active:border-b-2 ${st ? 'border-genda-600 bg-genda-400' : isNext ? 'border-hara-800 bg-hara-600 ring-8 ring-hara-100' : 'border-paper-300 bg-white'}`}>
-                          <span aria-hidden>{ls.words[0].pic || u.icon}</span>
+                          className={`grid h-16 w-16 place-items-center rounded-full border-b-[5px] shadow-sm transition active:translate-y-1 active:border-b-2 ${st ? 'border-genda-600 bg-genda-400 text-white' : isNext ? 'border-hara-800 bg-hara-600 text-white ring-8 ring-hara-100' : 'border-paper-300 bg-white text-mitti-600'}`}>
+                          {(() => { const I = UNIT_ICON[u.id]; return I ? <I size={26} strokeWidth={1.75} aria-hidden /> : <span aria-hidden>{u.icon}</span>; })()}
                         </button>
-                        <span className="mt-1 text-lg" aria-hidden>{'⭐'.repeat(st)}{'☆'.repeat(3 - st)}</span>
+                        <span className="mt-1 flex gap-0.5 text-genda-500" aria-label={`${st} stars`}>{[0, 1, 2].map((k) => <Star key={k} size={14} fill={k < st ? 'currentColor' : 'none'} aria-hidden />)}</span>
                         <span className="max-w-[9rem] text-center text-[14px] font-semibold text-mitti-600">{ls.words.map((w) => wordView(w, learner, target, pack).text).slice(0, 3).join(', ')}…</span>
                       </li>
                     );

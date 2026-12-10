@@ -1,6 +1,7 @@
 import { StrictMode, Suspense, lazy, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import RolePicker from './screens/RolePicker.jsx';
+import BuiltWith from './ui/BuiltWith.jsx';
 // each screen loads only when opened, so a farmer's phone downloads less on a weak network
 const App = lazy(() => import('./App.jsx'));
 const ProviderApp = lazy(() => import('./screens/ProviderApp.jsx'));
@@ -42,6 +43,7 @@ function Loading() {
 const path = window.location.pathname;
 createRoot(document.getElementById('root')).render(
   <StrictMode>
+    <BuiltWith />
     <Suspense fallback={<Loading />}>
       {path.startsWith('/story') ? <Story /> : path.startsWith('/qr') ? <QrPage /> : path.startsWith('/impact') ? <Impact /> : <OneApp />}
     </Suspense>

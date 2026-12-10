@@ -25,12 +25,12 @@ function Qr({ url, label, sub, tone }) {
 export default function QrPage() {
   const origin = window.location.origin;
   const insecure = window.location.protocol !== 'https:' && !/^(localhost|127\.)/.test(window.location.hostname);
-  useEffect(() => { document.title = 'Fasal Rescue: scan to try'; }, []);
+  useEffect(() => { document.title = 'Bolo Kisan: scan to try'; }, []);
   return (
     <div className="min-h-screen bg-paper-100 px-5 py-8 text-mitti-700">
       <header className="mx-auto flex max-w-5xl items-center gap-3">
         <Mark size={44} />
-        <p className="whitespace-nowrap text-xl font-bold sm:text-2xl">Fasal Rescue</p>
+        <p className="whitespace-nowrap text-xl font-bold sm:text-2xl">Bolo Kisan</p>
         <a href="/impact" className="ml-auto hidden rounded-full px-4 py-2 font-semibold hover:bg-white sm:block">Impact</a>
         <a href="/" className="ml-auto whitespace-nowrap rounded-full sm:ml-0 bg-mitti-700 px-4 py-2 font-semibold text-white">Open the app</a>
       </header>

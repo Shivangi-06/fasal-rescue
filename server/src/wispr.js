@@ -33,7 +33,7 @@ export const languagesFor = (lang) => {
 
 /** Uncommon words Wispr should expect: village and provider names, farm words. */
 export function dictionaryFor(db) {
-  const words = new Set(['Fasal Rescue', 'Kisan Mitra', 'harvester', 'thresher', 'mazdoor', 'bigha', 'kharif', 'rabi', 'dhaan', 'gehun', 'makka', 'sarson', 'quintal',
+  const words = new Set(['Bolo Kisan', 'बोलो किसान', 'Fasal Rescue', 'Kisan Mitra', 'harvester', 'thresher', 'mazdoor', 'bigha', 'kharif', 'rabi', 'dhaan', 'gehun', 'makka', 'sarson', 'quintal',
     'मज़दूर', 'हार्वेस्टर', 'बीघा', 'क्विंटल', 'धान', 'गेहूं', 'मक्का', 'सरसों', 'खरीफ', 'रबी',
     'PM-Kisan', 'पीएम-किसान', 'PMFBY', 'फसल बीमा', 'eKYC', 'KCC', 'किसान क्रेडिट कार्ड', 'e-NAM', 'MSP', 'एमएसपी', 'CSC', 'खतौनी', 'खसरा', 'पटवारी', 'तहसीलदार', 'Krishi Vigyan Kendra', 'FPO']);
   for (const v of db?.villages || []) {

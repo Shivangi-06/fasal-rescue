@@ -1,4 +1,8 @@
-# 🌾 Fasal Rescue — Every farm need, one voice away
+# Bolo Kisan · बोलो किसान
+
+**Just speak, it gets done.** A voice-first helper for farmers in any language. It began as **Fasal Rescue** (book a harvester, workers and a trolley before the rain with one sentence), which is still its first button, and grew from the same farmer's next problems: insurance claims, fraud, schemes, reading, learning. The story page (`/story`) shows how.
+
+Built with Wispr Flow for **India Runs on Voice** (Scaler × Wispr Flow) · #BuildForBharat
 
 **खेती की हर ज़रूरत, बस एक आवाज़ पर.** One app, one voice: book harvesters, tractors, labour and transport; check weather, mandi prices and government schemes; and get expert help, all by speaking in your own language.
 

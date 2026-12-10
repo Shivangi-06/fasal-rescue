@@ -291,7 +291,7 @@ export function createApp({ storeFile = null, staticDir = null, svc = null, rate
     if (bad) return res.status(bad === 'audio_too_long' ? 413 : 400).json({ error: bad });
     const lang = isLang(req.body?.lang) || wisprLang(req.body?.lang) ? req.body.lang : 'hi'; // any Wispr Flow language
     try {
-      const out = await transcribe(wispr, services.fetch, { audio: req.body.audio, lang, dictionary, appName: req.body?.app === 'mitra' ? 'Fasal Rescue Kisan Mitra desk' : 'Fasal Rescue' });
+      const out = await transcribe(wispr, services.fetch, { audio: req.body.audio, lang, dictionary, appName: req.body?.app === 'mitra' ? 'Bolo Kisan · Kisan Mitra desk' : 'Bolo Kisan' });
       res.json({ ...out, engine: 'wispr-flow' });
     } catch (err) {
       console.error('[wispr] transcription failed:', err.message);
@@ -363,7 +363,7 @@ export function createApp({ storeFile = null, staticDir = null, svc = null, rate
     app.use(express.static(staticDir, { index: 'index.html', maxAge: '1h' }));
     app.get(/^\/(?!api\/).*/, (_req, res) => res.sendFile(path.join(staticDir, 'index.html')));
   } else {
-    app.get('/', (_req, res) => res.type('text').send('Fasal Rescue API is running. Build the client (npm run build in /client) to see the app.'));
+    app.get('/', (_req, res) => res.type('text').send('Bolo Kisan (Fasal Rescue) API is running. Build the client (npm run build in /client) to see the app.'));
   }
 
   app.use((err, _req, res, _next) => {

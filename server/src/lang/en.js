@@ -1,7 +1,7 @@
 export default {
   code: 'en', name: 'English', english: 'English', speech: 'en-IN', currency: 'rupees',
   strings: {
-    welcome: "Namaste! I'm Fasal Rescue. Tell me your problem — your crop, the threat, and what help you need.",
+    welcome: "Namaste! I'm Bolo Kisan. Tell me your problem — your crop, the threat, and what help you need.",
     empty: "I didn't hear anything. Please say that again.",
     ask_crop: 'Which crop is it? For example paddy, wheat or maize.',
     ask_resources: 'What help do you need — a harvester, tractor, labourers, or transport to the mandi?',

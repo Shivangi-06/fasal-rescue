@@ -24,7 +24,7 @@ export default function Impact() {
   const [m, setM] = useState(null);
   const [err, setErr] = useState(false);
   useEffect(() => {
-    document.title = 'Fasal Rescue: impact';
+    document.title = 'Bolo Kisan: impact';
     let alive = true;
     const load = () => api.impact().then((d) => { if (alive) { setM(d); setErr(false); } }).catch(() => alive && setErr(true));
     load();
@@ -39,7 +39,7 @@ export default function Impact() {
     <div className="min-h-screen bg-paper-100 px-5 py-8 text-mitti-700">
       <header className="mx-auto flex max-w-5xl items-center gap-3">
         <Mark size={44} />
-        <p className="whitespace-nowrap text-xl font-bold sm:text-2xl">Fasal Rescue</p>
+        <p className="whitespace-nowrap text-xl font-bold sm:text-2xl">Bolo Kisan</p>
         <a href="/story" className="ml-auto hidden rounded-full px-4 py-2 font-semibold hover:bg-white sm:block">Story</a>
         <a href="/qr" className="hidden rounded-full px-4 py-2 font-semibold hover:bg-white sm:block">Scan to try</a>
         <a href="/" className="ml-auto whitespace-nowrap rounded-full sm:ml-0 bg-mitti-700 px-4 py-2 font-semibold text-white">Open the app</a>
