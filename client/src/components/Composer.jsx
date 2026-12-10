@@ -8,7 +8,21 @@ const AUTO_SEND_MS = 1400;
  * dictate into the text field with Wispr Flow. When a whole phrase lands at once
  * (dictation or paste rather than typing) it is sent after a short pause.
  */
-export default function Composer({ t, voice, onMic, onSend, busy, notice, onDismiss, handsFree, onHandsFree, photo, onPickPhoto, onClearPhoto, wisprOn = false, lang = 'hi' }) {
+// one-tap questions about a photo, in the farmer's language (they can also just speak any question)
+const PHOTO_Q = {
+  hi: ['यह क्या है?', 'इस फसल को क्या बीमारी है?', 'इसमें क्या लिखा है?', 'क्या यह धोखा है?'],
+  en: ['What is this?', 'What disease does this crop have?', 'What is written here?', 'Is this a fraud?'],
+  bn: ['এটা কী?', 'এই ফসলের কী রোগ হয়েছে?', 'এতে কী লেখা আছে?', 'এটা কি প্রতারণা?'],
+  mr: ['हे काय आहे?', 'या पिकाला कोणता रोग झाला आहे?', 'यात काय लिहिले आहे?', 'ही फसवणूक आहे का?'],
+  ta: ['இது என்ன?', 'இந்த பயிருக்கு என்ன நோய்?', 'இதில் என்ன எழுதியிருக்கிறது?', 'இது மோசடியா?'],
+  te: ['ఇది ఏమిటి?', 'ఈ పంటకు ఏ తెగులు వచ్చింది?', 'ఇందులో ఏమి రాసి ఉంది?', 'ఇది మోసమా?'],
+  kn: ['ಇದು ಏನು?', 'ಈ ಬೆಳೆಗೆ ಯಾವ ರೋಗ ಬಂದಿದೆ?', 'ಇದರಲ್ಲಿ ಏನು ಬರೆದಿದೆ?', 'ಇದು ಮೋಸವೇ?'],
+  gu: ['આ શું છે?', 'આ પાકને કયો રોગ થયો છે?', 'આમાં શું લખ્યું છે?', 'શું આ છેતરપિંડી છે?'],
+  pa: ['ਇਹ ਕੀ ਹੈ?', 'ਇਸ ਫ਼ਸਲ ਨੂੰ ਕਿਹੜੀ ਬਿਮਾਰੀ ਹੈ?', 'ਇਸ ਵਿੱਚ ਕੀ ਲਿਖਿਆ ਹੈ?', 'ਕੀ ਇਹ ਧੋਖਾ ਹੈ?'],
+  or: ['ଏହା କଣ?', 'ଏହି ଫସଲରେ କି ରୋଗ ହୋଇଛି?', 'ଏଥିରେ କଣ ଲେଖାଅଛି?', 'ଏହା ଠକେଇ କି?'],
+};
+
+export default function Composer({ t, voice, onMic, onSend, busy, notice, onDismiss, handsFree, onHandsFree, photo, onPickPhoto, onClearPhoto, wisprOn = false, lang = 'hi', reading = false }) {
   const [text, setText] = useState('');
   const [autoSending, setAutoSending] = useState(false);
   const timer = useRef(null);
@@ -52,11 +66,24 @@ export default function Composer({ t, voice, onMic, onSend, busy, notice, onDism
           </div>
         )}
         {photo && (
-          <div className="rise mb-2 flex items-center gap-3 rounded-3xl bg-white p-2 pr-3 shadow-lg ring-1 ring-paper-200">
-            <img src={photo.thumb} alt="" className="h-14 w-14 rounded-2xl object-cover" />
-            <p className="min-w-0 flex-1 text-[15px] leading-snug text-mitti-600">{t.photoAdded}</p>
-            <button type="button" onClick={onClearPhoto} className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-mitti-500 hover:bg-paper-100" aria-label={t.removePhoto}>✕</button>
+          <div className="rise mb-2 rounded-3xl bg-white p-2 pr-3 shadow-lg ring-1 ring-paper-200">
+            <div className="flex items-center gap-3">
+              <img src={photo.thumb} alt="" className="h-14 w-14 rounded-2xl object-cover" />
+              <p className="min-w-0 flex-1 text-[15px] leading-snug text-mitti-600">{t.photoAdded} 🎙️</p>
+              <button type="button" onClick={onClearPhoto} className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-mitti-500 hover:bg-paper-100" aria-label={t.removePhoto}>✕</button>
+            </div>
+            <div className="mt-2 flex flex-wrap gap-1.5 pl-1">
+              {(PHOTO_Q[lang] || PHOTO_Q.hi).map((q) => (
+                <button key={q} type="button" disabled={busy} onClick={() => onSend(q)}
+                  className="rounded-full bg-hara-100 px-3 py-1.5 text-[15px] font-semibold text-hara-700 hover:bg-hara-500 hover:text-white disabled:opacity-50">{q}</button>
+              ))}
+            </div>
           </div>
+        )}
+        {reading && (
+          <p className="mb-2 ml-3 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[15px] font-semibold text-mitti-600 shadow ring-1 ring-paper-200" role="status">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-hara-600" aria-hidden />{lang === 'en' ? 'Reading the photo…' : 'फोटो पढ़ रहा हूं…'}
+          </p>
         )}
         {wisprOn && (
           <p className="mb-1.5 ml-3 inline-flex items-center gap-2 rounded-full bg-lilac-600 px-3 py-1 text-[13px] font-semibold text-white shadow-md">

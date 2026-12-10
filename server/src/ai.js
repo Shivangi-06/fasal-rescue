@@ -44,7 +44,9 @@ export function photoPrompt(lang) {
     'For documents always warn: never share an OTP, PIN or bank details, and confirm with the office that sent it before paying anyone.',
     'If the photo is unclear, say what you can see and ask for a closer, well-lit photo.',
     'Be honest about uncertainty: this is a first opinion, not a lab test.',
+    'If the farmer asked a question, answer that question first, directly.',
     `${langRule(lang)}, in at most 6 short, simple sentences that sound natural when read aloud. No lists, no markdown.`,
+    'If the farmer wrote or spoke their question in any other language (for example Malayalam, Assamese, Urdu, Bhojpuri), reply in that same language and script instead.',
     ...SAFETY,
   ].join(' ');
 }

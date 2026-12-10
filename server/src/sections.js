@@ -418,7 +418,7 @@ function quintals(text) {
   return /किलो|kilo|kg/i.test(q[2]) ? n / 100 : /टन|ton/i.test(q[2]) ? n * 10 : n;
 }
 
-function priceCheck(text, lang, db) {
+export function priceCheck(text, lang, db) {
   const ext = extract(text, { villages: db.villages, lang });
   const crop = ext.crop && MSP[ext.crop] ? ext.crop : null;
   const nums = amounts(text.replace(/(\d),(\d)/g, '$1$2'));
@@ -454,7 +454,7 @@ function priceCheck(text, lang, db) {
   return null;
 }
 
-function scamCheck(text, lang) {
+export function scamCheck(text, lang) {
   const t = ` ${norm(text)} `;
   const hits = SCAM.filter((x) => any(t, x.w));
   const score = hits.reduce((s, x) => s + x.score, 0);

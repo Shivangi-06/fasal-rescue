@@ -171,6 +171,13 @@ It respects "reduce motion" settings (everything is shown still).
 
 Fasal Rescue is **one app at one address**. The first screen asks **"आप कौन हैं?"** with three big pictures: 🧑‍🌾 farmer, 🚜 machine or labour provider, 🗣️ Kisan Mitra. The choice is remembered on the device and can be changed any time with 👤 in the header. Older links (`/provider`, `/mitra`) and QR codes (`/?role=provider&id=P01`) open the same app in the right role. `/story` and `/qr` are presentation pages for the stage, not part of the app.
 
+## Camera: ask anything about a photo
+
+- Tap **📷 फोटो जांच** (or the camera in the bar). A live camera opens on phones **and laptop webcams**; "गैलरी से चुनें" picks a file instead, and the file picker is the fallback if the camera is blocked.
+- Then ask by voice or typing, in any language, or tap a ready question (shown in the farmer's language): "What is this?", "What disease does this crop have?", "What is written here?", "Is this a fraud?".
+- **With an AI key** (`GEMINI_API_KEY` or `ANTHROPIC_API_KEY` in `.env`): the photo and question go to the model, which names the crop and problem or explains the document, and replies in the language of the question (Malayalam, Urdu, Assamese too).
+- **Without a key**: the phone reads the words in the photo itself (on-device OCR), and the server reads them back and checks them for fraud, short bills and below-MSP prices. A spoken crop symptom gets offline advice. Recognising a plant disease from the picture alone needs the AI key.
+
 ## Phone-ready
 
 - **Installs like an app**: web manifest, app icon and a small service worker. On Android Chrome a "📲 फोन पर लगाएं" button appears on the first screen; on iPhone use Share → Add to Home Screen. Pages load from the network first, so a new deploy shows at once; without network the last copy still opens.

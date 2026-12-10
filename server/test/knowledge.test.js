@@ -132,3 +132,32 @@ test('HTTP: photo route validates input and answers without keys', async () => {
     server.close();
   }
 });
+
+test('camera without an AI key: reads the words in the photo and checks them', async () => {
+  // a scam SMS photographed: the phone sends the words it read (OCR)
+  let s = createSession('hi');
+  let r = await respondPhoto(s, { image: { mime: 'image/png', data: PNG }, text: 'यह सही है?', ocr: 'Dear customer your PM Kisan will be blocked. Update KYC now, share OTP on this link' }, db, {});
+  assert.equal(r.kind, 'photo_read');
+  assert.match(r.reply, /फ़ोटो में लिखा है/);
+  assert.equal(s.transcript.at(-1).card.type, 'dhokha');
+  assert.notEqual(s.transcript.at(-1).card.level, 'green');
+
+  // a trader's slip with a low wheat price
+  s = createSession('hi');
+  r = await respondPhoto(s, { image: { mime: 'image/png', data: PNG }, ocr: 'गेहूं 2000 रुपये क्विंटल' }, db, {});
+  assert.equal(s.transcript.at(-1).card.type, 'daam');
+
+  // a leaf photo with a spoken question: offline crop advice for the symptom
+  s = createSession('hi');
+  r = await respondPhoto(s, { image: { mime: 'image/png', data: PNG }, text: 'पत्ते पीले हो गए हैं क्या करूं', ocr: '' }, db, {});
+  assert.equal(r.kind, 'photo_symptom');
+});
+
+test('camera with AI: the prompt asks to reply in the language of the question', async () => {
+  const log = [];
+  const s = createSession('hi');
+  await respondPhoto(s, { image: { mime: 'image/png', data: PNG }, text: 'ഈ ഇലയ്ക്ക് എന്താണ് പറ്റിയത്?' }, db, { ai: aiConfig({ GEMINI_API_KEY: 'g' }), fetch: fakeAi(log) });
+  const sent = JSON.stringify(log[0].body);
+  assert.match(sent, /same language and script/);
+  assert.match(sent, /inline_data/);
+});

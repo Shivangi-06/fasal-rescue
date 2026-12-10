@@ -38,7 +38,7 @@ export const api = {
   send: (id, text, via) => call(`/api/sessions/${id}/messages`, { method: 'POST', body: via ? { text, via } : { text } }),
   simulateCancel: (id) => call(`/api/sessions/${id}/simulate-cancel`, { method: 'POST', body: {} }),
   setLocation: (id, lat, lng) => call(`/api/sessions/${id}/location`, { method: 'POST', body: { lat, lng } }),
-  photo: (id, image, thumb, text) => call(`/api/sessions/${id}/photo`, { method: 'POST', body: { image, thumb, text } }),
+  photo: (id, image, thumb, text, ocr) => call(`/api/sessions/${id}/photo`, { method: 'POST', body: { image, thumb, text, ocr } }),
   network: (id) => call(`/api/sessions/${id}/network`),
 };
 

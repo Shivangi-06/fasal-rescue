@@ -5,7 +5,8 @@ import { useVoiceInput, speak, stopSpeaking, errorText } from './voice.js';
 import Header from './components/Header.jsx';
 import Composer from './components/Composer.jsx';
 import { preparePhoto } from './photo.js';
-import { translate } from './translate.js';
+import { translate, readPhoto } from './translate.js';
+import CameraSheet from './components/CameraSheet.jsx';
 import { useWisprMode, focusSpeakingBar } from './wisprMode.js';
 import Transcript from './components/Transcript.jsx';
 import Stepper from './components/Stepper.jsx';
@@ -41,6 +42,8 @@ export default function App({ onSwitchRole }) {
   const [notice, setNotice] = useState(null);
   const [photo, setPhoto] = useState(null); // { image, thumb } waiting to be sent
   const fileRef = useRef(null);
+  const [camOpen, setCamOpen] = useState(false);
+  const [reading, setReading] = useState(false);
   const [muted, setMuted] = useState(false);
   const [matching, setMatching] = useState(false);
   const [handsFree, setHandsFree] = useState(false);
@@ -151,18 +154,36 @@ export default function App({ onSwitchRole }) {
     setPhoto(null);
     setSession((s) => ({ ...s, transcript: [...s.transcript, { role: 'user', text: text ? `📷 ${text}` : '📷', photo: shot.thumb, at: Date.now(), pending: true }] }));
     try {
-      const { reply, session: next } = await api.photo(session.id, shot.image, shot.thumb, text);
+      // no AI key on the server: the phone reads the words in the photo itself,
+      // so a bill, notice or scam SMS is still read out and checked
+      let ocr = '';
+      if (!meta?.ai?.enabled) {
+        setReading(true);
+        ocr = await readPhoto(shot.image, session.lang, null, 55).catch(() => '');
+        setReading(false);
+      }
+      const { reply, session: next } = await api.photo(session.id, shot.image, shot.thumb, text, ocr);
       applyReply(prev, reply, next);
     } catch {
       setPhoto(shot);
       setSession((s) => ({ ...s, transcript: s.transcript.filter((m) => !m.pending) }));
       setNotice({ kind: 'error', text: t.serverDown });
     } finally {
+      setReading(false);
       setBusy(false);
     }
-  }, [session, photo, busy, applyReply, t]);
+  }, [session, photo, busy, applyReply, t, meta]);
 
-  const pickPhoto = useCallback(() => fileRef.current?.click(), []);
+  const pickPhoto = useCallback(() => setCamOpen(true), []);
+  const onCameraFile = useCallback(async (file) => {
+    setCamOpen(false);
+    try {
+      setPhoto(await preparePhoto(file));
+      setNotice(null);
+    } catch {
+      setNotice({ kind: 'warn', text: t.photoBad });
+    }
+  }, [t]);
 
   // picture tiles: open a section (insurance claim, application, accounts, health, learning)
   const openSection = useCallback(async (id) => {
@@ -377,10 +398,12 @@ export default function App({ onSwitchRole }) {
         handsFree={handsFree}
         onHandsFree={() => setHandsFree((h) => !h)}
         photo={photo}
+        reading={reading}
         onPickPhoto={pickPhoto}
         onClearPhoto={() => { setPhoto(null); setNotice(null); }}
       />
       <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onPhotoFile} aria-label={t.addPhoto} />
+      {camOpen && <CameraSheet lang={lang} onFile={onCameraFile} onClose={() => setCamOpen(false)} />}
     </div>
   );
 }

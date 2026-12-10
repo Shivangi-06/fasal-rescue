@@ -204,7 +204,8 @@ export function createApp({ storeFile = null, staticDir = null, svc = null, rate
       if (m[2].length > MAX_PHOTO_B64) return res.status(413).json({ error: 'image_too_large' });
       const text = typeof req.body.text === 'string' ? req.body.text.slice(0, 500) : '';
       const thumb = typeof req.body.thumb === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(req.body.thumb) && req.body.thumb.length <= 40000 ? req.body.thumb : null;
-      const { reply, kind } = await respondPhoto(s, { image: { mime: m[1], data: m[2] }, text, thumb }, db, services);
+      const ocr = typeof req.body.ocr === 'string' ? req.body.ocr.slice(0, 2000) : '';
+      const { reply, kind } = await respondPhoto(s, { image: { mime: m[1], data: m[2] }, text, thumb, ocr }, db, services);
       store.save(s);
       res.json({ reply, kind, session: view(s) });
     } catch (err) {

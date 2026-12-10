@@ -66,7 +66,7 @@ export function scriptLang(text) {
 const OCR_LANGS = { hi: 'hin+eng', mr: 'mar+eng', bn: 'ben+eng', ta: 'tam+eng', te: 'tel+eng', kn: 'kan+eng', gu: 'guj+eng', pa: 'pan+eng', or: 'ori+eng', en: 'eng+hin' };
 
 /** Read the text in a photo, in the browser. Downloads the reader the first time. */
-export async function readPhoto(file, lang, onProgress) {
+export async function readPhoto(file, lang, onProgress, minConfidence = 0) {
   const { createWorker } = await import('tesseract.js');
   const langs = OCR_LANGS[lang] || 'hin+eng';
   // the reader and the Hindi + English packs ship with the app (works offline);
@@ -77,6 +77,7 @@ export async function readPhoto(file, lang, onProgress) {
   const worker = await createWorker(langs, 1, opts);
   try {
     const { data } = await worker.recognize(file);
+    if (minConfidence && data.confidence < minConfidence) return ''; // a leaf or a field, not writing
     return data.text.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
   } finally {
     worker.terminate();

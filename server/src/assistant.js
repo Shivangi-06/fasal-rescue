@@ -6,7 +6,7 @@ import { detectLanguage } from './lang/index.js';
 import { T, readbackText } from './i18n.js';
 import { detectTopic, detectSymptom, staticAnswer, weatherAnswer, menuAnswer, aiErrorAnswer, growAnswer, symptomAnswer, photoOfflineAnswer, photoErrorAnswer } from './helpdesk.js';
 import { askAI } from './ai.js';
-import { detectSection, isExit, startSection, sectionStep, SECTION_INFO } from './sections.js';
+import { detectSection, isExit, startSection, sectionStep, SECTION_INFO, scamCheck, priceCheck } from './sections.js';
 
 const HELP_STAGES = ['start', 'collecting', 'review', 'booked'];
 
@@ -159,23 +159,50 @@ const DEFAULT_PHOTO_QUESTION = 'What does this photo show, what is the problem, 
  * @param {string} text   optional spoken/typed question
  * @param {string} thumb  optional small data-URL preview kept in the transcript
  */
-export async function respondPhoto(session, { image, text = '', thumb = null }, db, svc = {}) {
+// Without an AI key the camera still helps: the phone reads the words in the photo (OCR),
+// and we check them for fraud and unfair prices, or answer a spoken crop question offline.
+const PHOTO_SAYS = {
+  hi: (t) => `फ़ोटो में लिखा है: “${t}”।`,
+  en: (t) => `The photo says: "${t}".`,
+};
+function offlinePhoto(question, ocr, lang, db) {
+  const words = (ocr.match(/[\p{L}\p{N}]+/gu) || []);
+  if (words.length >= 4) {
+    const short = ocr.replace(/\s+/g, ' ').trim();
+    const read = short.length > 240 ? `${short.slice(0, 240)}…` : short;
+    const scam = scamCheck(ocr, lang);
+    const price = scam.card.level === 'green' ? priceCheck(ocr, lang, db) : null;
+    const pick = price || scam;
+    const says = (PHOTO_SAYS[lang] || PHOTO_SAYS.hi)(read);
+    return { answer: `${says} ${pick.reply}`, card: pick.card, mode: 'dhokha', kind: 'photo_read' };
+  }
+  const symptom = question ? detectSymptom(tokenize(question)) : null;
+  if (symptom) return { answer: symptomAnswer(symptom, lang), kind: 'photo_symptom' };
+  return { answer: photoOfflineAnswer(lang), kind: 'photo_offline' };
+}
+
+export async function respondPhoto(session, { image, text = '', thumb = null, ocr = '' }, db, svc = {}) {
   const question = String(text || '').trim().slice(0, 500);
   const lang = question ? detectLanguage(question, session.lang, tokenize(question)) : session.lang;
+  const read = String(ocr || '').slice(0, 2000);
   let answer;
   let kind;
+  let extra = null;
   if (svc.ai) {
     try {
       answer = await askAI(question || DEFAULT_PHOTO_QUESTION, { lang, cfg: svc.ai, fetchImpl: svc.fetch, image });
       kind = 'photo_ai';
     } catch (err) {
       logAiError('photo', err);
-      answer = photoErrorAnswer(lang);
-      kind = 'photo_error';
+      const off = offlinePhoto(question, read, lang, db);
+      answer = off.kind === 'photo_offline' ? photoErrorAnswer(lang) : off.answer;
+      extra = off;
+      kind = off.kind === 'photo_offline' ? 'photo_error' : off.kind;
     }
   } else {
-    answer = photoOfflineAnswer(lang);
-    kind = 'photo_offline';
+    extra = offlinePhoto(question, read, lang, db);
+    answer = extra.answer;
+    kind = extra.kind;
   }
   session.lang = lang;
   session.transcript.push({ role: 'user', text: question ? `📷 ${question}` : '📷', photo: thumb || undefined, at: Date.now() });
@@ -183,6 +210,7 @@ export async function respondPhoto(session, { image, text = '', thumb = null }, 
   const withPhoto = session.transcript.filter((m) => m.photo);
   for (const m of withPhoto.slice(0, -4)) delete m.photo;
   const reply = say(session, answer + resumeLine(session, db));
+  if (extra?.card) Object.assign(session.transcript.at(-1), { card: extra.card, mode: extra.mode });
   session.lastAnswer = { kind, at: Date.now() };
   return { session, reply, kind };
 }
