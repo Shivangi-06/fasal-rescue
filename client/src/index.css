@@ -203,3 +203,47 @@ body {
 @keyframes g-bar { from { background-position: 0 0; } to { background-position: 40px 0; } }
 .g-bar { background-image: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%); background-size: 40px 100%; animation: g-bar 1.2s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .g-hop, .g-shake, .g-xp, .g-up, .g-heart, .g-flame, .g-pop, .g-trophy, .g-bar { animation: none; } .g-star { animation: none; opacity: 1; } }
+
+/* /story: each scene plays once when it scrolls into view (.st.in); --d staggers the parts */
+.st .st-up, .st .st-pop, .st .st-left, .st .st-right, .st .st-drive, .st .st-stamp, .st .st-fade, .st .st-drift, .st .st-type { opacity: 0; }
+.st.in .st-up { animation: st-up .7s cubic-bezier(.2,.7,.2,1) var(--d, 0s) both; }
+.st.in .st-pop { animation: st-pop .55s cubic-bezier(.2,.7,.2,1) var(--d, 0s) both; }
+.st.in .st-left { animation: st-left .7s cubic-bezier(.2,.7,.2,1) var(--d, 0s) both; }
+.st.in .st-right { animation: st-right .7s cubic-bezier(.2,.7,.2,1) var(--d, 0s) both; }
+.st.in .st-drive { animation: st-drive 2.2s cubic-bezier(.3,.6,.2,1) var(--d, 0s) both; }
+.st.in .st-stamp { animation: st-stamp .5s cubic-bezier(.2,.9,.3,1.3) var(--d, 0s) both; }
+.st.in .st-fade { animation: st-fade 1s ease var(--d, 0s) both; }
+.st.in .st-drift { animation: st-drift 2.4s ease-out var(--d, 0s) both; }
+.st.in .st-type { animation: st-type 1.6s steps(30) var(--d, 0s) both; }
+.st.in .st-strike { animation: st-strike 1.2s ease var(--d, 0s) both; }
+.st.in .st-ring { animation: st-ring .6s ease-in-out 1.2s 3; }
+.st-sway { transform-origin: bottom center; animation: sway 3s ease-in-out infinite; }
+.st-rain i { position: absolute; top: -20px; width: 2px; height: 26px; background: #cfd8e3; border-radius: 2px; opacity: 0; }
+.st.in .st-rain i { animation: st-fall .8s linear infinite; animation-delay: inherit; }
+.st.in .st-rain { animation: st-fade .4s ease var(--d, 0s) both; }
+.st .st-rain { opacity: 0; }
+.st-flip { perspective: 800px; }
+.st-flip .st-face, .st-flip .st-back { backface-visibility: hidden; transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+.st-flip .st-back { transform: rotateY(180deg); }
+.st.in .st-flip .st-face { transform: rotateY(180deg); transition-delay: .9s; }
+.st.in .st-flip .st-back { transform: rotateY(360deg); transition-delay: .9s; }
+.st-marquee { animation: st-marquee 30s linear infinite; width: max-content; }
+.st-marquee-r { animation-direction: reverse; }
+@keyframes st-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes st-pop { 0% { opacity: 0; transform: scale(.8) translateY(10px); } 70% { opacity: 1; transform: scale(1.04); } 100% { opacity: 1; transform: none; } }
+@keyframes st-left { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+@keyframes st-right { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+@keyframes st-drive { from { opacity: 1; left: -60%; } to { opacity: 1; left: 8%; } }
+@keyframes st-stamp { 0% { opacity: 0; transform: scale(2.2) rotate(-8deg); } 100% { opacity: 1; } }
+@keyframes st-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes st-drift { from { opacity: 0; transform: translateX(-60px); } to { opacity: 1; transform: none; } }
+@keyframes st-type { from { opacity: 1; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+@keyframes st-strike { 0% { text-decoration: none; opacity: 1; } 60% { opacity: 1; } 100% { text-decoration: line-through; opacity: .45; } }
+@keyframes st-ring { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-18deg); } 75% { transform: rotate(18deg); } }
+@keyframes st-fall { from { opacity: .8; transform: translateY(0); } to { opacity: .8; transform: translateY(360px); } }
+@keyframes st-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .st .st-up, .st .st-pop, .st .st-left, .st .st-right, .st .st-drive, .st .st-stamp, .st .st-fade, .st .st-drift, .st .st-type, .st .st-rain { opacity: 1; animation: none !important; }
+  .st-marquee, .st-sway, .st.in .st-rain i { animation: none; }
+}
+@keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
