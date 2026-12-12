@@ -4,6 +4,7 @@ import { handleMessage } from './dialog.js';
 import { extract, tokenize, isResetRequest, isStatusRequest } from './nlu.js';
 import { detectLanguage } from './lang/index.js';
 import { T, readbackText } from './i18n.js';
+import { smallTalk, smallTalkReply, SERVICES_CARD } from './welcome.js';
 import { detectTopic, detectSymptom, staticAnswer, weatherAnswer, menuAnswer, aiErrorAnswer, growAnswer, symptomAnswer, photoOfflineAnswer, photoErrorAnswer } from './helpdesk.js';
 import { askAI, translateAI } from './ai.js';
 import { wisprLang, isSpeakOnly } from './lang/wispr-langs.js';
@@ -88,6 +89,7 @@ export async function respond(session, text, db, svc = {}, { inner = false } = {
 
   let answer = null;
   let kind = null;
+  let card = null;
   if (topic && !isRescue) {
     kind = topic;
     if (topic === 'weather') answer = (await weatherAnswer(tokens, session, db.villages, lang, svc.fetch)).text;
@@ -105,9 +107,19 @@ export async function respond(session, text, db, svc = {}, { inner = false } = {
           answer = offline;
         }
       }
+    } else if (topic === 'loan' && PERSONAL_LOAN.test(clean)) {
+      // KCC money is for farming only: say so, and point to a safe loan for the family need
+      answer = lang === 'en'
+        ? 'A Kisan Credit Card loan is only for farming costs, not for a wedding, a house or treatment. For those, ask your bank about a personal or gold loan, or your self-help group. Avoid moneylenders: their interest can be 3 to 5% a month. For hospital costs, check Ayushman Bharat, which covers up to ₹5 lakh.'
+        : 'किसान क्रेडिट कार्ड का लोन सिर्फ़ खेती के खर्च के लिए है, शादी, घर या इलाज के लिए नहीं। इनके लिए अपने बैंक में पर्सनल लोन या गोल्ड लोन, या अपने स्वयं सहायता समूह से पूछिए। साहूकार से बचिए, उनका ब्याज महीने का 3 से 5% तक होता है। अस्पताल के खर्च के लिए आयुष्मान भारत देखिए, जिसमें ₹5 लाख तक का इलाज मुफ़्त है।';
     } else answer = staticAnswer(topic, lang);
+  } else if (!isRescue && (session.stage === 'start' || session.stage === 'booked') && smallTalk(clean)) {
+    // "hi", "namaste", "what can you do?", "thanks": a warm reply and the services as taps
+    kind = 'welcome';
+    answer = smallTalkReply(smallTalk(clean), lang, session.profile?.name);
+    card = SERVICES_CARD;
   } else if (!isRescue && (session.stage === 'start' || session.stage === 'booked')) {
-    // anything else: optional AI, otherwise explain what we can do
+    // anything else: optional AI, otherwise say plainly what we can do, with the services as taps
     kind = 'general';
     if (svc.ai) {
       try {
@@ -118,7 +130,8 @@ export async function respond(session, text, db, svc = {}, { inner = false } = {
         answer = aiErrorAnswer(lang);
       }
     } else {
-      answer = menuAnswer(lang);
+      answer = smallTalkReply(null, lang);
+      card = SERVICES_CARD;
     }
   }
 
@@ -127,10 +140,12 @@ export async function respond(session, text, db, svc = {}, { inner = false } = {
   session.lang = lang;
   session.transcript.push({ role: 'user', text: clean.slice(0, 500), at: Date.now() });
   const reply = say(session, answer + resumeLine(session, db));
+  if (card) session.transcript.at(-1).card = card;
   session.lastAnswer = { kind, at: Date.now() };
   return { session, reply, kind };
 }
 
+const PERSONAL_LOAN = /(शादी|ब्याह|विवाह|shaadi|shadi|byah|wedding|marriage|घर बनान|मकान|ghar banana|makaan|house|इलाज|ilaaj|ilaj|treatment|hospital|अस्पताल|पढ़ाई|padhai|education|fees|फीस)/i;
 // asking for help ("harvester chahiye"), not just mentioning labour ("mazdoori 800 di")
 const NEED_RE = /(चाहिए|चाहिये|chahiye|chahie|need|bhejo|भेजो|bulao|बुलाओ|book|बुक|मंगवा|mangwa)/i;
 const wantsRescue = (ext, topic, text) => rescueSignal(ext, topic) && NEED_RE.test(text);

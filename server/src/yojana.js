@@ -109,7 +109,8 @@ const NEEDS = [
 ];
 
 // "is there help from the government?" words: open the scheme finder
-const ASK = ['योजना', 'yojana', 'yojna', 'scheme', 'सरकारी मदद', 'sarkari madad', 'सरकार से', 'sarkar se', 'सब्सिडी', 'subsidy', 'अनुदान', 'anudan', 'छूट मिल', 'chhoot mil', 'chhut mil', 'क्या मिलेगा', 'kya milega', 'मिलेगा क्या', 'milega kya', 'मिल सकता', 'mil sakta', 'मिलती है क्या', 'milti hai kya', 'पात्र', 'eligible', 'लाभ', 'labh', 'government help', 'paisa milega', 'पैसा मिलेगा', 'मदद मिल', 'madad mil'];
+const ASK = ['योजना', 'yojana', 'yojna', 'scheme', 'सरकारी मदद', 'sarkari madad', 'सरकार से', 'sarkar se', 'सब्सिडी', 'subsidy', 'अनुदान', 'anudan', 'छूट मिल', 'chhoot mil', 'chhut mil', 'क्या मिलेगा', 'kya milega', 'मिलेगा क्या', 'milega kya', 'मिल सकता', 'mil sakta', 'मिलती है क्या', 'milti hai kya', 'पात्र', 'eligible', 'लाभ', 'labh', 'government help', 'paisa milega', 'पैसा मिलेगा', 'मदद मिल', 'madad mil',
+  'প্রকল্প', 'সরকারি সাহায্য', 'திட்டம்', 'திட்டங்கள்', 'அரசு உதவி', 'పథకం', 'పథకాలు', 'ప్రభుత్వ సహాయం', 'सरकारी योजना', 'ਯੋਜਨਾ', 'ਸਕੀਮ', 'યોજના', 'સરકારી સહાય', 'ಯೋಜನೆ', 'ಸರ್ಕಾರಿ ಸಹಾಯ', 'ଯୋଜନା', 'ସରକାରୀ ସାହାଯ୍ୟ'];
 // complaints go to the application writer, not here
 const COMPLAINT = ['नहीं आई', 'नहीं आया', 'nahi aayi', 'nahi aaya', 'nahin aaya', 'रुक गई', 'ruk gayi', 'बंद हो गई', 'band ho gayi', 'शिकायत', 'shikayat', 'complaint', 'अर्जी', 'arzi', 'अटक', 'atak'];
 

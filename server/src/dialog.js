@@ -1,3 +1,4 @@
+import { SERVICES_CARD } from './welcome.js';
 // Conversation manager: a small state machine that turns one spoken request
 // into a confirmed (simulated) rescue booking.
 //
@@ -31,7 +32,7 @@ export function createSession(lang = DEFAULT_LANG) {
     plan: null,
     booking: null,
     pendingBackup: null,
-    transcript: [{ role: 'assistant', text: T.welcome(l), at: now }],
+    transcript: [{ role: 'assistant', text: T.welcome(l), card: SERVICES_CARD, at: now }],
     createdAt: now,
     updatedAt: now,
   };

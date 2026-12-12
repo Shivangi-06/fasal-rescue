@@ -120,7 +120,8 @@ test('general questions: menu without a key, AI answer with a key, safe fallback
   const s = createSession('en');
   let r = await respond(s, 'how do I improve my soil', db, {});
   assert.equal(r.kind, 'general');
-  assert.match(r.reply, /key is not set/);
+  assert.match(r.reply, /didn't quite get that.*1800-180-1551/);
+  assert.equal(s.transcript.at(-1).card?.type, 'services', 'the services come as taps');
 
   const log = [];
   const gemini = aiConfig({ GEMINI_API_KEY: 'test-key' });

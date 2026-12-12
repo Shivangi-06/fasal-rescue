@@ -406,11 +406,24 @@ const PHOTO = {
   or: { photoCta: 'ଫଟୋ ଯାଞ୍ଚ', photoSub: 'ଫସଲ, ପୋକ କିମ୍ବା କୌଣସି ନୋଟିସ୍: ଫଟୋ ଉଠାଇ ପଚାରନ୍ତୁ', photoAdded: 'ଫଟୋ ଯୋଡ଼ାଗଲା। ଏହା ବିଷୟରେ ପଚାରନ୍ତୁ, କିମ୍ବା ସିଧା ପଠାନ୍ତୁ।', sendPhoto: 'ଫଟୋ ପଠାନ୍ତୁ', removePhoto: 'ଫଟୋ ହଟାନ୍ତୁ', photoBad: 'ଏହି ଫଟୋ ଖୋଲିଲା ନାହିଁ। JPG କିମ୍ବା PNG ଚେଷ୍ଟା କରନ୍ତୁ।', addPhoto: 'ଫଟୋ ଯୋଡ଼ନ୍ତୁ' },
 };
 
+// the greeting and the light sign-in on the home screen
+const WELCOME = {
+  en: { hello: "Namaste", askToday: "What do you need today?", micHint: "Tap the mic and just talk, like \"hello\" or \"which schemes can I get?\"", profileTitle: "New here? Tell us your name and village", profileWhy: "So you're not asked every time. Used only to help you.", profileName: "Your name", profileVillage: "Village or town", profileGo: "Start", profileLater: "Later" },
+  hi: { hello: "नमस्ते", askToday: "आज क्या मदद चाहिए?", micHint: "माइक दबाइए और अपनी बात बोलिए, जैसे \"नमस्ते\" या \"मुझे कौन सी योजना मिलेगी?\"", profileTitle: "पहली बार आए हैं? अपना नाम और गांव बताइए", profileWhy: "ताकि हर बार न पूछें। सिर्फ़ आपकी मदद के लिए।", profileName: "आपका नाम", profileVillage: "गांव या शहर", profileGo: "शुरू करें", profileLater: "बाद में" },
+  bn: { hello: "নমস্কার", askToday: "আজ কী সাহায্য দরকার?", micHint: "মাইক চাপুন আর আপনার কথা বলুন, যেমন \"নমস্কার\" বা \"আমি কোন প্রকল্প পাব?\"", profileTitle: "প্রথমবার? আপনার নাম আর গ্রাম বলুন", profileWhy: "যাতে বারবার জিজ্ঞেস না করি। শুধু আপনার সাহায্যের জন্য।", profileName: "আপনার নাম", profileVillage: "গ্রাম বা শহর", profileGo: "শুরু করুন", profileLater: "পরে" },
+  mr: { hello: "नमस्कार", askToday: "आज काय मदत हवी?", micHint: "माइक दाबा आणि तुमचे बोला, जसे \"नमस्कार\" किंवा \"मला कोणती योजना मिळेल?\"", profileTitle: "पहिल्यांदा आलात? तुमचे नाव आणि गाव सांगा", profileWhy: "प्रत्येक वेळी विचारू नये म्हणून. फक्त तुमच्या मदतीसाठी.", profileName: "तुमचे नाव", profileVillage: "गाव किंवा शहर", profileGo: "सुरू करा", profileLater: "नंतर" },
+  ta: { hello: "வணக்கம்", askToday: "இன்று என்ன உதவி வேண்டும்?", micHint: "மைக்கை அழுத்தி உங்கள் தேவையைச் சொல்லுங்கள், எ.கா. \"வணக்கம்\" அல்லது \"எனக்கு என்ன திட்டம் கிடைக்கும்?\"", profileTitle: "முதல் முறையா? உங்கள் பெயரும் ஊரும் சொல்லுங்கள்", profileWhy: "ஒவ்வொரு முறையும் கேட்காமல் இருக்க. உங்களுக்கு உதவ மட்டுமே.", profileName: "உங்கள் பெயர்", profileVillage: "ஊர் அல்லது நகரம்", profileGo: "தொடங்கு", profileLater: "பிறகு" },
+  te: { hello: "నమస్కారం", askToday: "ఈరోజు ఏ సహాయం కావాలి?", micHint: "మైక్ నొక్కి మీ మాట చెప్పండి, ఉదా. \"నమస్కారం\" లేదా \"నాకు ఏ పథకం వస్తుంది?\"", profileTitle: "మొదటిసారా? మీ పేరు, ఊరు చెప్పండి", profileWhy: "ప్రతిసారీ అడగకుండా ఉండటానికి. మీ సహాయం కోసమే.", profileName: "మీ పేరు", profileVillage: "ఊరు లేదా పట్టణం", profileGo: "ప్రారంభించండి", profileLater: "తర్వాత" },
+  kn: { hello: "ನಮಸ್ಕಾರ", askToday: "ಇಂದು ಏನು ಸಹಾಯ ಬೇಕು?", micHint: "ಮೈಕ್ ಒತ್ತಿ ನಿಮ್ಮ ಮಾತು ಹೇಳಿ, ಉದಾ. \"ನಮಸ್ಕಾರ\" ಅಥವಾ \"ನನಗೆ ಯಾವ ಯೋಜನೆ ಸಿಗುತ್ತದೆ?\"", profileTitle: "ಮೊದಲ ಸಲವೇ? ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಊರು ಹೇಳಿ", profileWhy: "ಪ್ರತಿ ಸಲ ಕೇಳದಿರಲು. ನಿಮ್ಮ ಸಹಾಯಕ್ಕಾಗಿ ಮಾತ್ರ.", profileName: "ನಿಮ್ಮ ಹೆಸರು", profileVillage: "ಊರು ಅಥವಾ ಪಟ್ಟಣ", profileGo: "ಪ್ರಾರಂಭಿಸಿ", profileLater: "ನಂತರ" },
+  gu: { hello: "નમસ્તે", askToday: "આજે શી મદદ જોઈએ?", micHint: "માઇક દબાવો અને તમારી વાત બોલો, જેમ કે \"નમસ્તે\" અથવા \"મને કઈ યોજના મળશે?\"", profileTitle: "પહેલી વાર? તમારું નામ અને ગામ કહો", profileWhy: "જેથી દર વખતે ન પૂછીએ. ફક્ત તમારી મદદ માટે.", profileName: "તમારું નામ", profileVillage: "ગામ અથવા શહેર", profileGo: "શરૂ કરો", profileLater: "પછી" },
+  pa: { hello: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ", askToday: "ਅੱਜ ਕੀ ਮਦਦ ਚਾਹੀਦੀ ਹੈ?", micHint: "ਮਾਈਕ ਦਬਾਓ ਅਤੇ ਆਪਣੀ ਗੱਲ ਬੋਲੋ, ਜਿਵੇਂ \"ਸਤ ਸ੍ਰੀ ਅਕਾਲ\" ਜਾਂ \"ਮੈਨੂੰ ਕਿਹੜੀ ਯੋਜਨਾ ਮਿਲੇਗੀ?\"", profileTitle: "ਪਹਿਲੀ ਵਾਰ? ਆਪਣਾ ਨਾਮ ਅਤੇ ਪਿੰਡ ਦੱਸੋ", profileWhy: "ਤਾਂ ਜੋ ਹਰ ਵਾਰ ਨਾ ਪੁੱਛੀਏ। ਸਿਰਫ਼ ਤੁਹਾਡੀ ਮਦਦ ਲਈ।", profileName: "ਤੁਹਾਡਾ ਨਾਮ", profileVillage: "ਪਿੰਡ ਜਾਂ ਸ਼ਹਿਰ", profileGo: "ਸ਼ੁਰੂ ਕਰੋ", profileLater: "ਬਾਅਦ ਵਿੱਚ" },
+  or: { hello: "ନମସ୍କାର", askToday: "ଆଜି କଣ ସାହାଯ୍ୟ ଦରକାର?", micHint: "ମାଇକ ଦବାନ୍ତୁ ଏବଂ ଆପଣଙ୍କ କଥା କୁହନ୍ତୁ, ଯେପରି \"ନମସ୍କାର\" କିମ୍ବା \"ମୋତେ କେଉଁ ଯୋଜନା ମିଳିବ?\"", profileTitle: "ପ୍ରଥମ ଥର? ଆପଣଙ୍କ ନାମ ଓ ଗାଁ କୁହନ୍ତୁ", profileWhy: "ଯେପରି ପ୍ରତିଥର ପଚାରିବାକୁ ନ ପଡ଼େ। କେବଳ ଆପଣଙ୍କ ସାହାଯ୍ୟ ପାଇଁ।", profileName: "ଆପଣଙ୍କ ନାମ", profileVillage: "ଗାଁ କିମ୍ବା ସହର", profileGo: "ଆରମ୍ଭ କରନ୍ତୁ", profileLater: "ପରେ" },
+};
 const PARTIAL = { en, hi, bn, mr, ta, te, kn, gu, pa, or };
 
 export function getUI(lang) {
   const p = PARTIAL[lang] || {};
-  return { ...en, ...PHOTO.en, ...p, ...PHOTO[lang], fields: { ...en.fields, ...p.fields }, statuses: { ...en.statuses, ...p.statuses } };
+  return { ...en, ...PHOTO.en, ...WELCOME.en, ...p, ...PHOTO[lang], ...WELCOME[lang], fields: { ...en.fields, ...p.fields }, statuses: { ...en.statuses, ...p.statuses } };
 }
 
 /** What the farmer would say, per language — used for demo buttons and quick replies. */

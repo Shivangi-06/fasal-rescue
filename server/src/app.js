@@ -16,6 +16,8 @@ import { topicLabels, uiStrings } from './helpdesk.js';
 import { wisprConfig, wisprStatus, transcribe, checkAudio, dictionaryFor } from './wispr.js';
 import { impactSummary, isDeleteRequest } from './impact.js';
 import { wisprLang, isSpeakOnly } from './lang/wispr-langs.js';
+import { opening, SERVICES_CARD } from './welcome.js';
+import { tokenize, detectVillage } from './nlu.js';
 import { createMitraSessions, mitraCard, confirmMitra } from './mitra.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -161,7 +163,7 @@ export function createApp({ storeFile = null, staticDir = null, svc = null, rate
         s.lang = req.body.lang;
         s.speak = null;
         // before the farmer has spoken, greet them again in the language they picked
-        if (s.stage === 'start') s.transcript = [{ role: 'assistant', text: T.welcome(s.lang), at: Date.now() }];
+        if (s.stage === 'start') s.transcript = [{ role: 'assistant', text: opening(s.lang, s.profile?.name), card: SERVICES_CARD, at: Date.now() }];
       } else if (req.body?.speak && isSpeakOnly(req.body.speak)) {
         // any other Wispr Flow language: screens in its base language, voice in his own
         const l = wisprLang(req.body.speak);
@@ -170,8 +172,20 @@ export function createApp({ storeFile = null, staticDir = null, svc = null, rate
         if (s.stage === 'start') {
           let text = `${T.welcome(s.lang)} (${l.name})`;
           if (services.ai) text = await translateAI(T.welcome(s.lang), l.en, { cfg: services.ai, fetchImpl: services.fetch }).catch(() => text);
-          s.transcript = [{ role: 'assistant', text, lang: l.code, at: Date.now() }];
+          s.transcript = [{ role: 'assistant', text, lang: l.code, card: SERVICES_CARD, at: Date.now() }];
         }
+      }
+      // a light sign-in: his name for a warm greeting, his village so he is not asked again
+      if (req.body?.profile && typeof req.body.profile === 'object') {
+        const clip = (v, n) => (typeof v === 'string' ? v.replace(/[<>]/g, '').trim().slice(0, n) : '');
+        const name = clip(req.body.profile.name, 40);
+        const village = clip(req.body.profile.village, 60);
+        s.profile = { name: name || null, village: village || null };
+        if (village && !s.request.village) {
+          const hit = detectVillage(tokenize(village), db.villages);
+          if (hit.village) s.request.village = hit.village;
+        }
+        if (s.stage === 'start' && s.transcript.length <= 1 && !s.speak) s.transcript = [{ role: 'assistant', text: opening(s.lang, s.profile.name), card: SERVICES_CARD, at: Date.now() }];
       }
       s.updatedAt = Date.now();
       res.json(view(store.save(s)));

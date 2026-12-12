@@ -1,3 +1,4 @@
+import { opening } from './welcome.js';
 // Spoken/displayed replies, composed from the language packs in ./lang.
 import { str, label, fill, pack } from './lang/index.js';
 
@@ -68,7 +69,7 @@ export function itemSpeech(item, lang) {
 }
 
 export const T = {
-  welcome: (lang) => str(lang, 'welcome'),
+  welcome: (lang) => opening(lang),
   empty: (lang) => str(lang, 'empty'),
   ask: (field, lang) => str(lang, `ask_${field}`),
   retry: (field, lang) => str(lang, 'sorry') + str(lang, `ask_${field}`) + ' ' + str(lang, `hint_${field}`),

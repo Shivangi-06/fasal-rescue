@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { sections as sectionApi, api } from './api.js';
 import { getUI } from './i18n.js';
+import { readProfile, storeProfile, profileSkipped, skipProfile } from './profile.js';
 import { useVoiceInput, speak, stopSpeaking, errorText } from './voice.js';
 import Header from './components/Header.jsx';
 import Composer from './components/Composer.jsx';
@@ -38,6 +39,17 @@ function storeSession(id) {
 export default function App({ onSwitchRole }) {
   const [session, setSession] = useState(null);
   const [meta, setMeta] = useState(null);
+  const [profile, setProfile] = useState(() => readProfile());
+  const [profileOff, setProfileOff] = useState(() => profileSkipped());
+  const saveProfile = useCallback(async (p) => {
+    if (!p) { skipProfile(); setProfileOff(true); return; }
+    storeProfile(p);
+    setProfile(p);
+    if (session) {
+      const next = await api.setProfile(session.id, p).catch(() => null);
+      if (next) setSession(next);
+    }
+  }, [session]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null);
   const [photo, setPhoto] = useState(null); // { image, thumb } waiting to be sent
@@ -101,6 +113,9 @@ export default function App({ onSwitchRole }) {
         if (!s) {
           s = await api.createSession('hi');
           storeSession(s.id);
+          // a returning farmer: greet him by name, remember his village
+          const p = readProfile();
+          if (p) s = await api.setProfile(s.id, p).catch(() => s);
         }
         if (!cancelled) setSession(s);
       } catch {
@@ -328,9 +343,10 @@ export default function App({ onSwitchRole }) {
     stopSpeaking();
     voice.stop();
     setHandsFree(false);
-    const s = await api.createSession(lang).catch(() => null);
+    let s = await api.createSession(lang).catch(() => null);
     if (!s) return setNotice({ kind: 'error', text: t.serverDown });
     storeSession(s.id);
+    if (profile) s = await api.setProfile(s.id, profile).catch(() => s);
     setSession(s);
     setMatching(false);
     setNotice(null);
@@ -382,7 +398,7 @@ export default function App({ onSwitchRole }) {
               <button className="ml-auto shrink-0 rounded-full bg-paper-100 px-3 py-1.5 text-sm hover:bg-hara-100" onClick={() => say(lastAssistant.text, lang, null)} aria-label="Replay">🔊</button>
             </div>
           )}
-          {screen === 'home' && <VoiceHome {...common} voice={voice} onMic={toggleMic} onPhoto={pickPhoto} languages={meta?.languages || []} more={meta?.wispr?.languages || []} speakLang={speakLang} onLang={switchLang} onSection={openSection} onSpeak={speakText} onCheckFraud={checkFraud} translated={translated} wispr={wispr} />}
+          {screen === 'home' && <VoiceHome {...common} voice={voice} onMic={toggleMic} onPhoto={pickPhoto} languages={meta?.languages || []} more={meta?.wispr?.languages || []} speakLang={speakLang} onLang={switchLang} onSection={openSection} profile={profile} askProfile={!profile && !profileOff} onProfile={saveProfile} onSpeak={speakText} onCheckFraud={checkFraud} translated={translated} wispr={wispr} />}
           {screen === 'assess' && <Assessment {...common} onMic={toggleMic} onLocation={shareLocation} />}
           {screen === 'matching' && <Matching {...common} />}
           {screen === 'plan' && <RescuePlan {...common} />}

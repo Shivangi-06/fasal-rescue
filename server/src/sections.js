@@ -21,7 +21,10 @@ const any = (text, words) => words.some((w) => text.includes(norm(w)));
 const WORD_SPLIT = /[\s,।.?!'"]+/;
 const anyWord = (text, words) => { const ws = new Set(norm(text).split(WORD_SPLIT)); return words.some((w) => ws.has(norm(w))); };
 const cropLabel = (lang, id) => label(lang === 'en' ? 'en' : 'hi', 'crops', id);
-const inr = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
+const inr = (n) => `${n < 0 ? '-' : ''}₹${Math.abs(Math.round(n)).toLocaleString('en-IN')}`;
+// "बचत ₹-500" reads oddly: a loss is said as a loss
+const netHi = (n) => (n < 0 ? `घाटा ${inr(-n)}` : `बचत ${inr(n)}`);
+const netEn = (n) => (n < 0 ? `loss ${inr(-n)}` : `balance ${inr(n)}`);
 const today = (lang) => new Date().toLocaleDateString(lang === 'en' ? 'en-IN' : 'hi-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'long', year: 'numeric' });
 
 export const SECTION_INFO = {
@@ -332,13 +335,13 @@ function khataStep(st, text, lang, db) {
   if (any(t, UNDO_W) && st.book.length) {
     const gone = st.book.pop();
     const s = khataSummary(st.book);
-    return { reply: L(lang, { hi: `आख़िरी एंट्री हटा दी: ${inr(gone.amount)}। अब बचत ${inr(s.net)}।`, en: `Removed the last entry: ${inr(gone.amount)}. Balance is now ${inr(s.net)}.` }), card: khataCard(st.book, lang) };
+    return { reply: L(lang, { hi: `आख़िरी एंट्री हटा दी: ${inr(gone.amount)}। अब ${netHi(s.net)}।`, en: `Removed the last entry: ${inr(gone.amount)}. Now ${netEn(s.net)}.` }), card: khataCard(st.book, lang) };
   }
   const entries = khataEntries(text, lang, db);
   if (!entries.length) {
     if (st.book.length && (any(t, QUERY_W) || t.split(/\s+/).length <= 3)) {
       const s = khataSummary(st.book);
-      return { reply: L(lang, { hi: `आपका हिसाब: कमाई ${inr(s.sales)}, खर्च ${inr(s.spent)}, बचत ${inr(s.net)}।${s.loan ? ` उधार लिया ${inr(s.loan)}।` : ''}`, en: `Your account: earned ${inr(s.sales)}, spent ${inr(s.spent)}, balance ${inr(s.net)}.${s.loan ? ` Borrowed ${inr(s.loan)}.` : ''}` }), card: khataCard(st.book, lang) };
+      return { reply: L(lang, { hi: `आपका हिसाब: कमाई ${inr(s.sales)}, खर्च ${inr(s.spent)}, ${netHi(s.net)}।${s.loan ? ` उधार लिया ${inr(s.loan)}।` : ''}`, en: `Your account: earned ${inr(s.sales)}, spent ${inr(s.spent)}, ${netEn(s.net)}.${s.loan ? ` Borrowed ${inr(s.loan)}.` : ''}` }), card: khataCard(st.book, lang) };
     }
     return { reply: L(lang, { hi: 'बोलिए क्या बेचा या किस पर खर्च किया, जैसे: "दो क्विंटल धान चार हज़ार दो सौ में बेचा" या "खाद बारह सौ का खरीदा"। गलत हो तो बोलिए "गलत है"।', en: 'Say what you sold or spent, for example: "sold 2 quintal paddy for 4,200" or "bought fertilizer for 1,200". If something is wrong, say "wrong".' }), card: st.book.length ? khataCard(st.book, lang) : null };
   }
@@ -351,7 +354,7 @@ function khataStep(st, text, lang, db) {
     if (e.type === 'lent') return L(lang, { hi: `उधार दिया ${inr(e.amount)}`, en: `lent ${inr(e.amount)}` });
     return L(lang, { hi: `${e.label || 'खर्च'} ${inr(e.amount)}`, en: `${e.label || 'expense'} ${inr(e.amount)}` });
   }).join(lang === 'en' ? ', ' : ', ');
-  return { reply: L(lang, { hi: `लिख लिया: ${said}। कुल कमाई ${inr(s.sales)}, खर्च ${inr(s.spent)}, बचत ${inr(s.net)}।`, en: `Noted: ${said}. Total earned ${inr(s.sales)}, spent ${inr(s.spent)}, balance ${inr(s.net)}.` }), card: khataCard(st.book, lang) };
+  return { reply: L(lang, { hi: `लिख लिया: ${said}। कुल कमाई ${inr(s.sales)}, खर्च ${inr(s.spent)}, ${netHi(s.net)}।`, en: `Noted: ${said}. Total earned ${inr(s.sales)}, spent ${inr(s.spent)}, ${netEn(s.net)}.` }), card: khataCard(st.book, lang) };
 }
 const khataCard = (book, lang) => ({ type: 'khata', entries: book.slice(-12).reverse(), summary: khataSummary(book), lang });
 

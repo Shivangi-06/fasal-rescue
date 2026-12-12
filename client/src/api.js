@@ -34,6 +34,7 @@ export const api = {
   getSession: (id) => call(`/api/sessions/${id}`),
   setLang: (id, lang) => call(`/api/sessions/${id}`, { method: 'PATCH', body: { lang } }),
   setSpeak: (id, speak) => call(`/api/sessions/${id}`, { method: 'PATCH', body: { speak } }),
+  setProfile: (id, profile) => call(`/api/sessions/${id}`, { method: 'PATCH', body: { profile } }),
   translate: (to, items) => call('/api/translate', { method: 'POST', body: { to, items } }),
   impact: () => call('/api/impact'),
   forget: (id) => call(`/api/sessions/${id}`, { method: 'DELETE' }),

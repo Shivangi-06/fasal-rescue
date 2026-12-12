@@ -70,6 +70,40 @@ function SevaTiles({ lang, mode, busy, onSection, onPhoto, onMic, onSpeak, onPad
   );
 }
 
+function ServiceChips({ ids, lang, busy, onPick }) {
+  return (
+    <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {ids.map((id) => SEVA.find((x) => x.id === id)).filter(Boolean).map((x) => (
+        <button key={x.id} type="button" disabled={busy} onClick={() => onPick(x.id)}
+          className="flex items-center gap-2 rounded-2xl bg-paper-100 p-2.5 text-left text-[15px] font-semibold text-mitti-700 ring-1 ring-paper-200 transition hover:ring-hara-500 disabled:opacity-60">
+          <Glyph icon={SECTION_ICON[x.id]} tone={x.tone} size="sm" />{sevaText(x, lang)[0]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// First visit: name and village, both optional; typed or dictated with Wispr Flow
+function ProfileCard({ t, onSave }) {
+  const [name, setName] = useState('');
+  const [village, setVillage] = useState('');
+  const go = (e) => { e.preventDefault(); if (name.trim() || village.trim()) onSave({ name: name.trim(), village: village.trim() }); };
+  return (
+    <form onSubmit={go} className="rise mb-6 w-full max-w-2xl rounded-[24px] bg-white p-4 text-left shadow-sm ring-1 ring-paper-200">
+      <p className="text-[17px] font-semibold text-mitti-700">{t.profileTitle}</p>
+      <p className="text-[14px] text-mitti-500">{t.profileWhy}</p>
+      <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto_auto]">
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.profileName} aria-label={t.profileName} autoComplete="name" maxLength={40}
+          className="rounded-2xl bg-paper-100 px-4 py-3 text-[16px] outline-none ring-1 ring-paper-200 focus:ring-hara-500" />
+        <input value={village} onChange={(e) => setVillage(e.target.value)} placeholder={t.profileVillage} aria-label={t.profileVillage} maxLength={60}
+          className="rounded-2xl bg-paper-100 px-4 py-3 text-[16px] outline-none ring-1 ring-paper-200 focus:ring-hara-500" />
+        <button type="submit" className="rounded-full bg-hara-600 px-5 py-3 text-[16px] font-semibold text-white hover:bg-hara-700">{t.profileGo}</button>
+        <button type="button" onClick={() => onSave(null)} className="rounded-full px-4 py-3 text-[15px] font-medium text-mitti-500 hover:bg-paper-100">{t.profileLater}</button>
+      </div>
+    </form>
+  );
+}
+
 const ICON = {
   harvester: Wheat, tractor: Tractor, labour: HardHat, transport: Truck,
   weather: CloudSunRain, photo: Camera, grow: Sprout, price: TrendingUp, pmkisan: Wallet, insurance: ShieldCheck, loan: Banknote, disease: Leaf, helpline: Phone,
@@ -113,17 +147,23 @@ function Tile({ label, sub, tag, icon, color, size, i, onClick, busy }) {
 }
 
 // "Try saying…": one short phrase at a time, cycling through the languages the app understands.
-const PHRASES = ['hi', 'ta', 'hinglish', 'bn', 'te', 'mr', 'kn', 'gu', 'pa', 'or', 'en'].map((k) => SAMPLES[k].split(/[,،।.]/)[0].trim());
+const MANY = ['hi', 'ta', 'hinglish', 'bn', 'te', 'mr', 'kn', 'gu', 'pa', 'or', 'en'].map((k) => SAMPLES[k].split(/[,،।.]/)[0].trim());
+// everyday asks, not only the rain: a greeting, a scheme, a message, a price, a lesson
+const ASKS = {
+  hi: ['यह मैसेज सही है?', 'कल बारिश है, हार्वेस्टर चाहिए', 'राम राम भाई', 'मुझे कौन सी योजना मिलेगी?', 'गेहूं का सही भाव क्या है?', 'मुझे अंग्रेज़ी सिखाओ', MANY[1], MANY[3]],
+  en: ['Is this message real?', 'Rain tomorrow, I need a harvester', 'Hello', 'Which schemes can I get?', 'What is a fair price for wheat?', 'Teach me Hindi', MANY[1], MANY[0]],
+};
 function TrySaying({ lang }) {
+  const PHRASES = ASKS[lang] || MANY;
   const [i, setI] = useState(0);
   useEffect(() => {
-    const id = setInterval(() => setI((k) => (k + 1) % PHRASES.length), 5000);
+    const id = setInterval(() => setI((k) => (k + 1) % PHRASES.length), 4000);
     return () => clearInterval(id);
-  }, []);
+  }, [PHRASES.length]);
   return (
     <p className="mt-3 h-7 text-[16px] text-mitti-500" aria-hidden>
       {lang === 'en' ? 'Try saying ' : 'जैसे: '}
-      <span key={i} className="say-swap inline-block font-semibold text-hara-700">“{PHRASES[i]}…”</span>
+      <span key={i} className="say-swap inline-block font-semibold text-hara-700">“{PHRASES[i % PHRASES.length]}”</span>
     </p>
   );
 }
@@ -155,7 +195,7 @@ function WisprModeCard({ lang, wispr, onKit }) {
   );
 }
 
-export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhoto, send, busy, languages, more = [], speakLang = null, onLang, onSection, onSpeak, onCheckFraud, translated = {}, wispr }) {
+export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhoto, send, busy, languages, more = [], speakLang = null, onLang, onSection, profile = null, askProfile = false, onProfile, onSpeak, onCheckFraud, translated = {}, wispr }) {
   const [padho, setPadho] = useState(false);
   const [kit, setKit] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -163,6 +203,8 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
   const scrollToPanel = () => requestAnimationFrame(() => document.getElementById('answer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   const last = [...session.transcript].reverse().find((m) => m.role === 'assistant');
   const answered = session.transcript.length > 1 && last !== session.transcript[0];
+  const fresh = session.transcript.length <= 1; // the greeting is the hero; the services are under the mic
+  const name = profile?.name;
   const lastUser = [...session.transcript].reverse().find((m) => m.role === 'user');
   const L = (group, id) => meta?.labels?.[group]?.[id]?.[lang] ?? meta?.labels?.[group]?.[id]?.en ?? id;
   const labelOf = (id) => {
@@ -185,8 +227,12 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
       {/* hero: one sentence, one button */}
       <section className="relative isolate flex flex-col items-center pt-6 text-center sm:pt-10">
         <HeroScene className="pointer-events-none absolute left-1/2 top-0 -z-10 h-full w-screen -translate-x-1/2" />
-        <h2 className="font-display max-w-2xl text-[1.85rem] font-semibold leading-tight text-mitti-700 sm:text-[2.6rem]">{t.tagline}</h2>
-        <p className="mt-1.5 text-[16px] text-mitti-500">{lang === 'en' ? 'Kheti ki har zaroorat, bas ek awaaz par' : 'Every farm need, one voice away'}</p>
+        {askProfile && <ProfileCard t={t} onSave={onProfile} />}
+        <h2 className="font-display max-w-2xl text-[1.85rem] font-semibold leading-tight text-mitti-700 sm:text-[2.6rem]">
+          {t.hello}{name ? `, ${name}${lang === 'hi' ? ' जी' : lang === 'pa' ? ' ਜੀ' : ''}` : ''}
+        </h2>
+        <p className="mt-1 text-[1.2rem] font-medium text-mitti-600 sm:text-[1.35rem]">{t.askToday}</p>
+        <p className="mt-1 text-[15px] text-mitti-500">{t.tagline}</p>
 
         <div className={`relative my-6 grid h-52 w-52 place-items-center sm:h-60 sm:w-60 ${voice.listening ? 'listening' : ''}`}>
           <Crops kind="wheat" className="absolute -left-10 bottom-0 h-24 w-20 sm:-left-20 sm:h-32 sm:w-24" />
@@ -223,9 +269,9 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
         <p className="mt-1 max-w-md text-mitti-500" aria-live="polite">{voice.listening && voice.interim ? `“${voice.interim}”` : t.micHint}</p>
         {!voice.listening && !voice.busy && <TrySaying lang={lang} />}
 
-        {wispr && <WisprModeCard lang={lang} wispr={wispr} onKit={() => { setPadho(false); setKit(true); scrollToPanel(); }} />}
         <SevaTiles lang={lang} mode={padho ? 'padho' : session.mode} busy={busy} onSection={(id) => { setPadho(false); setKit(false); onSection(id); }} onPhoto={onPhoto} onMic={onMic} onSpeak={onSpeak}
           onPadho={() => { setKit(false); setPadho(true); scrollToPanel(); }} />
+        {wispr && <WisprModeCard lang={lang} wispr={wispr} onKit={() => { setPadho(false); setKit(true); scrollToPanel(); }} />}
         <div className="mt-8">
           <FarmerSays lang={lang} />
         </div>
@@ -240,7 +286,7 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
       {padho && !kit && <PadhoLikho lang={lang} meta={meta} onSpeak={onSpeak} onClose={() => setPadho(false)} onCheckFraud={(text) => { setPadho(false); onCheckFraud(text); }} />}
 
       {/* latest reply */}
-      {last && !padho && !kit && (
+      {last && !fresh && !padho && !kit && (
         <div id="answer" key={last.at} className={`rise mx-auto mt-10 scroll-mt-4 rounded-[28px] bg-white p-6 shadow-sm ring-1 ring-paper-200 ${last.card ? 'max-w-3xl' : 'max-w-2xl'}`}>
           {last.mode && (() => {
             const sec = SEVA.find((x) => x.id === last.mode);
@@ -266,7 +312,8 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
             </div>
             <button type="button" className="shrink-0 rounded-full bg-paper-100 px-3 py-1.5 text-sm hover:bg-hara-100" onClick={() => onSpeak(translated[last.at] || last.text, translated[last.at] ? lang : undefined)} aria-label={lang === 'en' ? 'Listen again' : 'फिर से सुनें'}>🔊</button>
           </div>
-          {last.card && <div className="mt-5"><SectionCard card={last.card} lang={lang === 'en' ? 'en' : 'hi'} userLang={speakLang || lang} onSpeak={onSpeak} send={send} /></div>}
+          {last.card?.type === 'services' && <ServiceChips ids={last.card.ids} lang={lang} busy={busy} onPick={(id) => { setPadho(false); setKit(false); onSection(id); }} />}
+          {last.card && last.card.type !== 'services' && <div className="mt-5"><SectionCard card={last.card} lang={lang === 'en' ? 'en' : 'hi'} userLang={speakLang || lang} onSpeak={onSpeak} send={send} /></div>}
           {last.mode && (
             <p className="mt-5 flex items-center gap-2 rounded-2xl bg-hara-100 px-4 py-3 text-[16px] font-semibold text-hara-800">
               <span aria-hidden>🎙️</span>{lang === 'en' ? 'Tap the mic and keep talking.' : 'माइक दबाइए और बोलते रहिए।'}

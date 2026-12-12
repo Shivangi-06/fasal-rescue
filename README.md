@@ -97,6 +97,15 @@ API: `GET /api/provider/roster`, `GET /api/provider/:id/jobs` (polled; marks the
 
 - **Type:** [Anek](https://fonts.google.com/?query=Anek), an Indian type family with versions for all 10 scripts. `prefers-reduced-motion` stops all animation.
 
+## First visit: say hello, or pick a service
+
+The app does not start with an emergency. A new farmer sees "नमस्ते, आज क्या मदद चाहिए?", a big mic and the services right under it.
+
+- **Light sign-in.** Name and village, both optional, typed or dictated with Wispr Flow, kept on the device. He is then greeted by name ("नमस्ते, रमेश जी") and a matched village is filled in for a booking, so he is not asked again. No password, no phone number. "बाद में" skips it.
+- **Small talk works offline, in all 10 languages.** "hi", "नमस्ते", "राम राम भाई", "வணக்கம்", "ਸਤ ਸ੍ਰੀ ਅਕਾਲ" get a warm greeting; "क्या क्या कर सकते हो", "तुम कौन हो", "मदद चाहिए" get the list of services; "धन्यवाद" gets a reply; a bare "हां" or "रुको" asks what he needs. Each comes with the services as taps.
+- **Never a technical message.** Something the app cannot place (with no AI key) gets "यह बात मैं ठीक से समझ नहीं पाया", what it can do, and the free Kisan Call Centre number, not "AI key not set".
+- A greeting with a real need ("नमस्ते, कल बारिश है, हार्वेस्टर चाहिए") goes straight to the need.
+
 ## ❓ Ask anything: farmer help desk
 
 Besides the rescue flow, a farmer can ask everyday questions by voice in any of the 10 languages. A question asked in the middle of a booking is answered, and then the app repeats its pending question.
