@@ -46,8 +46,8 @@ function SignIn({ onPick, onSwitchRole }) {
       <div className="flex items-center gap-3">
         <Mark />
         <div className="min-w-0 flex-1">
-          <h1 className="font-display text-2xl text-mitti-700">Bolo Kisan साथी</h1>
-          <p className="text-[15px] text-mitti-500">Partner app for machine owners and labour groups</p>
+          <h1 className="font-display text-2xl text-mitti-700">सेवा साथी · Seva Saathi</h1>
+          <p className="text-[15px] text-mitti-500">Bolo Kisan for machine owners and labour groups</p>
         </div>
         {onSwitchRole && <button type="button" onClick={onSwitchRole} className="shrink-0 rounded-full px-3 py-1.5 text-[14px] font-semibold text-mitti-600 ring-1 ring-paper-200">← वापस</button>}
       </div>
@@ -217,7 +217,7 @@ export default function ProviderApp({ onSwitchRole }) {
         <span className="grid h-12 w-12 place-items-center rounded-2xl bg-hara-100 text-3xl" aria-hidden>{ICON[me?.type] || '🌾'}</span>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-xl font-semibold text-mitti-700">{me?.name || pid}</h1>
-          <p className="text-[14px] text-mitti-500">Bolo Kisan साथी · {me ? `${TYPE_HI[me.type]} · ${me.villageName}` : ''}</p>
+          <p className="text-[14px] text-mitti-500">सेवा साथी · {me ? `${TYPE_HI[me.type]} · ${me.villageName}` : ''}</p>
         </div>
         <button type="button" onClick={() => { localStorage.removeItem('fr:partner'); setPid(''); setJobs([]); }} className="rounded-full px-3 py-1.5 text-[13px] text-mitti-500 ring-1 ring-paper-200">बदलें</button>
         {onSwitchRole && <button type="button" onClick={onSwitchRole} className="rounded-full px-3 py-1.5 text-[13px] text-mitti-500 ring-1 ring-paper-200" title="भूमिका बदलें">👤</button>}

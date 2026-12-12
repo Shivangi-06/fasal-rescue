@@ -57,12 +57,12 @@ export default function Pillars({ lang, busy, labelOf, active, onSection, onTopi
           const Icon = p.icon;
           const on = open === p.id;
           return (
-            <button key={p.id} type="button" onClick={() => { setOpen(on ? null : p.id); if (!on) onSpeak?.(en ? p.en : p.hi); }} aria-expanded={on}
+            <button key={p.id} type="button" onClick={() => { setOpen(on ? null : p.id); if (!on) onSpeak?.(en ? p.en : p.hi); }} aria-expanded={on} aria-label={en ? p.en : p.hi} aria-describedby={`pil-${p.id}`}
               className={`group flex flex-col items-start gap-2 rounded-[26px] p-4 text-left ring-1 transition duration-200 active:scale-[.98] sm:flex-row sm:items-center sm:gap-4 sm:p-5 ${on ? 'bg-hara-600 text-white ring-hara-600' : 'bg-white text-mitti-700 ring-paper-200 hover:-translate-y-0.5 hover:shadow-md'}`}>
               <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl sm:h-14 sm:w-14 ${on ? 'bg-white/15 text-white' : TONE_BG[p.tone]}`}><Icon size={26} strokeWidth={1.75} aria-hidden /></span>
               <span className="min-w-0">
                 <span className="block text-[20px] font-semibold leading-tight sm:text-[22px]">{en ? p.en : p.hi}</span>
-                <span className={`mt-0.5 block text-[13px] leading-snug sm:text-[14px] ${on ? 'text-white/80' : 'text-mitti-500'}`}>{en ? p.subEn : p.subHi}</span>
+                <span id={`pil-${p.id}`} className={`mt-0.5 block text-[13px] leading-snug sm:text-[14px] ${on ? 'text-white/80' : 'text-mitti-500'}`}>{en ? p.subEn : p.subHi}</span>
               </span>
             </button>
           );

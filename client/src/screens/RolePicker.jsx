@@ -19,7 +19,7 @@ function useInstall() {
 
 const CHOICES = [
   { id: 'farmer', icon: '🧑‍🌾', hi: ['मैं किसान हूं', 'फसल बचानी है, सवाल पूछना है, कोई भी काम'], en: ["I'm a farmer", 'Save my harvest, ask anything, get things done'], tone: 'hara', big: true },
-  { id: 'provider', icon: '🚜', hi: ['मशीन या मज़दूर वाला', 'काम लेना है, कमाई करनी है'], en: ['Machine or labour provider', 'Get jobs, earn money'], tone: 'genda' },
+  { id: 'provider', icon: '🚜', hi: ['सेवा साथी', 'मशीन या मज़दूर वाला: काम लेना, कमाई करना'], en: ['Seva Saathi', 'Machine or labour provider: get jobs, earn'], tone: 'genda' },
   { id: 'mitra', icon: '🗣️', hi: ['किसान मित्र', 'कई किसानों की मदद करता हूं'], en: ['Kisan Mitra', 'I help many farmers'], tone: 'lilac' },
 ];
 

@@ -62,7 +62,7 @@ const Wheat = ({ n = 18, storm = false }) => (
 
 const CAST = [
   { who: 'Sunil', role: 'Farmer · 2 acres of wheat', line: 'Speaks Hindi. Types slowly. Has one evening before the rain.', fig: <FarmerFigure size={96} /> },
-  { who: 'Ramesh Mahto', role: 'Harvester owner', line: 'Looking for work nearby. Answers jobs by voice.', fig: <FarmerFigure size={96} turban={['#5d8fb0', '#8fb3cc']} gamcha="#d9a441" kurta="#e7eef2" /> },
+  { who: 'Ramesh Mahto', role: 'Seva Saathi · harvester owner', line: 'Looking for work nearby. Answers jobs by voice.', fig: <FarmerFigure size={96} turban={['#5d8fb0', '#8fb3cc']} gamcha="#d9a441" kurta="#e7eef2" /> },
   { who: 'Meena', role: 'Kisan Mitra · village helper', line: 'Helps forty families with bookings, letters and schemes.', fig: <MitraFigure size={96} /> },
 ];
 
@@ -171,7 +171,7 @@ export default function Story() {
       <Scene id="s5" time="6:08 PM · Ramesh's phone rings" title="The harvester owner says yes by voice." tint="bg-genda-100"
         art={(
           <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Phone label="Ramesh · provider app" className="st-left">
+            <Phone label="Ramesh · Seva Saathi app" className="st-left">
               <div className="st-pop rounded-2xl bg-white p-3 ring-1 ring-paper-200" style={d(0.4)}>
                 <p className="text-[11px] font-bold text-kumkum-600">नया काम · 1.2 km</p>
                 <p className="text-[15px] font-semibold">गेहूं · 2 एकड़ · कांके</p>
@@ -301,8 +301,8 @@ export default function Story() {
         </div>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <a href="/start" className="rounded-full bg-hara-600 px-6 py-3.5 text-[17px] font-semibold text-white shadow-lg shadow-hara-900/10 hover:bg-hara-700">Try it as Sunil</a>
-          <a href="/?role=provider" className="rounded-full bg-white px-6 py-3.5 text-[17px] font-semibold ring-1 ring-paper-200 hover:ring-hara-500">Be Ramesh</a>
-          <a href="/?role=mitra" className="rounded-full bg-white px-6 py-3.5 text-[17px] font-semibold ring-1 ring-paper-200 hover:ring-hara-500">Be Meena</a>
+          <a href="/?role=provider" className="rounded-full bg-white px-6 py-3.5 text-[17px] font-semibold ring-1 ring-paper-200 hover:ring-hara-500">Be Ramesh · Seva Saathi</a>
+          <a href="/?role=mitra" className="rounded-full bg-white px-6 py-3.5 text-[17px] font-semibold ring-1 ring-paper-200 hover:ring-hara-500">Be Meena · Kisan Mitra</a>
         </div>
         <p className="mt-6 text-[15px]"><a href={VIDEO} className="font-semibold text-hara-700 underline underline-offset-4">Watch the demo</a> · <a href={GITHUB} className="font-semibold text-hara-700 underline underline-offset-4">Code on GitHub</a></p>
         <p className="mx-auto mt-8 max-w-2xl text-[13px] text-mitti-500">Sunil, Ramesh and Meena are story characters. Providers, prices and bookings in the demo are simulated; scheme amounts and support prices are from official sources.</p>

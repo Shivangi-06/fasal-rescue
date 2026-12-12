@@ -111,6 +111,31 @@ Then the home greets him by name ("नमस्ते, रमेश जी · �
 - **Never a technical message.** Something the app cannot place (with no AI key) gets "यह बात मैं ठीक से समझ नहीं पाया", what it can do, and the free Kisan Call Centre number, not "AI key not set".
 - A greeting with a real need ("नमस्ते, कल बारिश है, हार्वेस्टर चाहिए") goes straight to the need.
 
+## How the app is organised
+
+**Bolo Kisan** · *Your language. Your voice. Your solution.* · आपकी भाषा। आपकी आवाज़। आपका समाधान।
+
+One companion, three roles, four pillars. The farmer never has to pick a category: whatever he says is routed by the server. The pillars are only for someone who would rather tap.
+
+| Role | Where | What it is |
+|---|---|---|
+| **Kisan** (farmer) | `/` | Bottom nav: **Home · My Tasks · Camera · Profile** |
+| **Seva Saathi** (machine or labour provider) | `/provider` | Jobs arrive on their phone; accept or decline by voice or a tap |
+| **Kisan Mitra** (village helper) | `/mitra` | Bookings for many farmers in one sentence; applications |
+
+**Farmer home:** greeting by name with the tagline · today's weather for his village (read-only, from the same Open-Meteo forecast as the help desk; it says plainly when it can't be fetched) · the big voice button · **Device mic | Wispr Flow** · urgent harvest help ("बारिश, ओले या आंधी आने वाली है?") · the four pillars:
+
+| Pillar | Services (all existing) |
+|---|---|
+| **Fasal** · crops | Harvest rescue (harvester, machines, labour) · weather · crop guide · crop disease · crop photo · insurance claim · insurance information |
+| **Paisa** · money | Mandi prices and MSP · fraud check · account book |
+| **Sahayata** · support | Yojana Mitra · PM-Kisan · KCC loan · applications · health · Kisan helpline |
+| **Seekho** · learn | Play and learn · learn English or Hindi from your language · read and write |
+
+**My Tasks:** the running rescue (stage, booking, open it) and recent questions with replay. **Profile:** name and village, language (and the 87 more through Wispr Flow), voice mode, Wispr Flow kit, tour, story, switch role, delete my data, log out.
+
+Visual system: forest green `#204B35`, warm cream `#FAF8EF`, harvest gold `#D5A54A`, sage `#A9C39A`, earthy brown `#493D30`; Anek type for every Indian script; lilac only for the Wispr Flow mark, red only for urgency and fraud.
+
 ## Log out, and a demo link that starts at login
 
 - The person icon in the header opens a small profile menu: name and village, **भूमिका बदलें** (switch role) and **लॉग आउट** (with a one-tap confirm). Log out forgets this device's sign-in and returns to the first screen. The conversation on the server still expires on its own, or with "मेरा डेटा मिटाओ".
