@@ -34,7 +34,7 @@ Open Profile → **Voice** for each language, or the first screen in a private w
 
 | ✓ | Step | Expected | What happened |
 |---|---|---|---|
-| ☐ | Private window, open the app | First screen greets in many scripts; **nothing is spoken** until you tap a speaker | |
+| ☐ | Private window, open the app | One greeting rotating through the languages; **nothing is spoken** until you tap a speaker | |
 | ☐ | Tap 🔊 beside বাংলা | Bengali sentence heard **or** the button shows 🔇 and nothing Hindi is heard | |
 | ☐ | Repeat for every language (hi en bn mr ta te kn gu pa or) | Write per browser: heard / silent with 🔇 / wrong voice (should never happen) | |
 | ☐ | Pick বাংলা, go through onboarding | Every screen in Bengali; read aloud if a Bengali voice exists, otherwise a Bengali note says there is no voice | |

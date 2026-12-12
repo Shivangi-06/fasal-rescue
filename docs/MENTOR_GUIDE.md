@@ -36,7 +36,7 @@ Open: `http://localhost:3000/start` (farmer) · `/?role=provider&id=P01` (Ramesh
 ## Numbers
 
 - 10 languages plus Hinglish, with no key.
-- 140 automated tests.
+- 145 automated tests.
 - 38 off-script requests plus 13 safety questions, with first-run failures published (`docs/OFFSCRIPT.md`).
 - Three apps on one engine.
 - Helplines verified against official sources.

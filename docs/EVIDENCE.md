@@ -60,7 +60,7 @@ Session state lives on the server (`store.js`), so a refresh, a second device or
 
 ## 3. Tests
 
-**140 automated tests, all passing** (`cd server && npm test`, node:test, under a minute). Selected:
+**145 automated tests, all passing** (`cd server && npm test`, node:test, under a minute). Selected:
 
 | File | Covers |
 |---|---|
@@ -124,7 +124,7 @@ docker compose up --build
 # Without Docker
 cd client && npm install && npm run build
 cd ../server && npm install && npm start
-cd server && npm test        # 140 tests
+cd server && npm test        # 145 tests
 ```
 
 The Docker image could not be pulled in the build environment (Docker Hub blocked), so the Dockerfile's steps were run by hand on a clean copy instead. A production start with an empty environment returned `keysRequired: false`, and `/`, `/start` and `/story` returned 200. Run `docker compose up --build` once on the demo laptop to be sure.

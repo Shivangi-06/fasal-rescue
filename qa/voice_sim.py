@@ -9,8 +9,8 @@ def fresh_server():
     time.sleep(0.6)
     store = '/tmp/vstore.json'
     if os.path.exists(store): os.remove(store)
-    subprocess.Popen(['node', '-e', f"import('./src/app.js').then(({{createApp}})=>createApp({{staticDir:'../client/dist',storeFile:'{store}'}}).listen(8790))"],
-                     cwd=os.path.join(ROOT, 'server'), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    env = dict(os.environ, PORT='8790', SESSION_STORE_FILE=store)
+    subprocess.Popen(['node', 'src/index.js'], cwd=os.path.join(ROOT, 'server'), env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for _ in range(40):
         try: urllib.request.urlopen('http://localhost:8790/api/health', timeout=1); return
         except Exception: time.sleep(0.25)

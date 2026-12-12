@@ -11,7 +11,7 @@ import { Check, ChevronDown, CloudRain, Pause, Play, Square, Volume2, VolumeX, S
 const GITHUB = 'https://github.com/Shivangi-06/fasal-rescue';
 const VIDEO = 'https://youtu.be/7CPKVCHoaFg';
 // verified against the repository on 12 Dec 2026 (server/src/lang, `npm test`)
-const FACTS = { languages: 10, tests: 140, roles: 3, more: 86 };
+const FACTS = { languages: 10, tests: 145, roles: 3, more: 86 };
 
 const CHAPTERS = [
   { id: 'people', title: 'Meet the people' },
@@ -175,14 +175,14 @@ function Chapter({ id, n, title, children, tone = 'cream', wide = false }) {
 
 const Bubble = ({ me = false, children, label, className = '' }) => (
   <div className={`max-w-[22rem] ${me ? 'ml-auto' : ''} ${className}`}>
-    {label && <p className={`mb-1 text-[12px] font-semibold text-mitti-500 ${me ? 'text-right' : ''}`}>{label}</p>}
+    {label && <p className={`mb-1 text-[12px] lg:text-[14px] lg:text-[16px] font-semibold text-mitti-500 ${me ? 'text-right' : ''}`}>{label}</p>}
     <p className={`rounded-2xl px-4 py-2.5 text-[16px] leading-snug ${me ? 'rounded-br-md bg-hara-600 text-white' : 'rounded-bl-md bg-white text-mitti-700 ring-1 ring-paper-200'}`}>{children}</p>
   </div>
 );
 
 const Tag = ({ tone = 'paper', children }) => {
   const t = { paper: 'bg-paper-100 text-mitti-600', sim: 'bg-genda-100 text-mitti-700', live: 'bg-hara-100 text-hara-800', wispr: 'bg-lilac-100 text-lilac-600', warn: 'bg-kumkum-100 text-kumkum-600' }[tone];
-  return <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${t}`}>{children}</span>;
+  return <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] lg:text-[14px] lg:text-[16px] font-semibold ${t}`}>{children}</span>;
 };
 
 // ---------------------------------------------------------------- narration
@@ -259,36 +259,36 @@ function SentenceDemo({ start, reduced }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1.05fr]">
       <div className="space-y-4">
-        <ol className="flex flex-wrap gap-2 text-[14px] font-semibold" aria-label="Stages">
+        <ol className="flex flex-wrap gap-2 text-[14px] lg:text-[16px] font-semibold" aria-label="Stages">
           {['Sunil speaks', 'Wispr Flow writes', 'Bolo Kisan understands'].map((s, i) => (
             <li key={s} className={`rounded-full px-3 py-1.5 ring-1 transition ${stage > i ? (i === 1 ? 'bg-lilac-600 text-white ring-lilac-600' : 'bg-hara-600 text-white ring-hara-600') : 'bg-white text-mitti-500 ring-paper-200'}`}>{i + 1}. {s}</li>
           ))}
         </ol>
 
         <figure className="rounded-[26px] bg-white p-5 ring-1 ring-paper-200">
-          <figcaption className="mb-2 flex flex-wrap items-center gap-2 text-[13px] font-semibold text-mitti-500">How he actually talks <Tag tone="sim">illustrative</Tag></figcaption>
+          <figcaption className="mb-2 flex flex-wrap items-center gap-2 text-[13px] lg:text-[15px] font-semibold text-mitti-500">How he actually talks <Tag tone="sim">illustrative</Tag></figcaption>
           <p className="text-[19px] leading-relaxed text-mitti-600" lang="hi">
             {MESSY.map((m, i) => <span key={i} className={m.k === 'filler' ? 'text-mitti-500/70 italic' : ''}>{m.t}</span>)}
           </p>
-          <p className="mt-2 text-[13px] text-mitti-500">Pauses, fillers, Hindi and English mixed, a self-correction halfway.</p>
+          <p className="mt-2 text-[13px] lg:text-[15px] text-mitti-500">Pauses, fillers, Hindi and English mixed, a self-correction halfway.</p>
         </figure>
 
         <figure className={`rounded-[26px] p-5 ring-1 transition duration-500 ${n >= 2 ? 'bg-lilac-100 ring-lilac-600/30' : 'bg-white/60 opacity-50 ring-paper-200'}`}>
-          <figcaption className="mb-2 flex flex-wrap items-center gap-2 text-[13px] font-semibold text-lilac-600">Wispr Flow: voice → clean text <Tag tone="sim">illustrative, not a recorded transcript</Tag></figcaption>
+          <figcaption className="mb-2 flex flex-wrap items-center gap-2 text-[13px] lg:text-[15px] font-semibold text-lilac-600">Wispr Flow: voice → clean text <Tag tone="sim">illustrative, not a recorded transcript</Tag></figcaption>
           <p className="text-[19px] font-medium leading-relaxed text-mitti-700" lang="hi">{CLEAN}</p>
-          <p className="mt-2 text-[13px] text-mitti-500">Wispr Flow types into the app's speaking bar like a keyboard. In the app, a message gets the 🟣 Wispr Flow badge only when the server matches it to a real Wispr Flow transcript.</p>
+          <p className="mt-2 text-[13px] lg:text-[15px] text-mitti-500">Wispr Flow types into the app's speaking bar like a keyboard. In the app, a message gets the 🟣 Wispr Flow badge only when the server matches it to a real Wispr Flow transcript.</p>
         </figure>
       </div>
 
       <div className="rounded-[30px] bg-hara-600 p-5 text-paper-50 sm:p-7">
-        <p className="text-[13px] font-semibold text-paper-50/75">Bolo Kisan: text → a structured request · own rules, 10 languages, no AI key</p>
+        <p className="text-[13px] lg:text-[15px] font-semibold text-paper-50/75">Bolo Kisan: text → a structured request · own rules, 10 languages, no AI key</p>
         <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3" aria-live="polite">
           {FIELDS.map(([id, en, hi, v], i) => {
             const show = i < fieldsShown;
             const value = id === 'acres' && corrected ? '3 एकड़' : v;
             return (
               <div key={id} className={`rounded-2xl p-3 transition ${show ? 'bk-chip bg-paper-50 text-mitti-700' : 'bg-white/10 text-transparent'} ${id === 'acres' && corrected ? 'bk-flash ring-2 ring-genda-500' : ''}`}>
-                <p className={`text-[12px] font-semibold ${show ? 'text-mitti-500' : 'text-paper-50/40'}`}>{en} · {hi}</p>
+                <p className={`text-[12px] lg:text-[14px] lg:text-[16px] font-semibold ${show ? 'text-mitti-500' : 'text-paper-50/40'}`}>{en} · {hi}</p>
                 <p className="mt-0.5 text-[20px] font-semibold" lang="hi">{show ? value : '—'}</p>
               </div>
             );
@@ -300,7 +300,7 @@ function SentenceDemo({ start, reduced }) {
           {n >= 11 && <div className="bk-chip"><Bubble label="Only that field changes"><span lang="hi">ठीक है, बदल दिया: 3 एकड़। सही है?</span></Bubble></div>}
           {n >= 12 && <div className="bk-chip"><Bubble me label="Nothing is booked until he says yes"><span lang="hi">हां, सही है</span></Bubble></div>}
         </div>
-        <button type="button" onClick={replay} className="mt-5 rounded-full bg-white/15 px-4 py-2 text-[14px] font-semibold hover:bg-white/25">↺ Replay</button>
+        <button type="button" onClick={replay} className="mt-5 rounded-full bg-white/15 px-4 py-2 text-[14px] lg:text-[16px] font-semibold hover:bg-white/25">↺ Replay</button>
       </div>
     </div>
   );
@@ -337,7 +337,7 @@ function LiveRun() {
       <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-[18px] font-semibold">Run it on the real engine</p>
-          <p className="text-[14px] text-mitti-500">Sends the clean sentence, the correction and “हां” to Bolo Kisan's live server in a separate, throwaway session. It stops at the plan (nothing is booked, no provider is held) and the session is deleted at once.</p>
+          <p className="text-[14px] lg:text-[16px] text-mitti-500">Sends the clean sentence, the correction and “हां” to Bolo Kisan's live server in a separate, throwaway session. It stops at the plan (nothing is booked, no provider is held) and the session is deleted at once.</p>
         </div>
         <button type="button" onClick={run} disabled={state === 'running'} className="shrink-0 rounded-full bg-hara-600 px-5 py-3 text-[16px] font-semibold text-white hover:bg-hara-700 disabled:opacity-50">{state === 'running' ? 'Running…' : state === 'done' ? 'Run again' : 'Run it live'}</button>
       </div>
@@ -345,7 +345,7 @@ function LiveRun() {
       {state === 'done' && req && (
         <div className="mt-5 grid gap-4 md:grid-cols-2">
           <div>
-            <p className="mb-2 flex items-center gap-2 text-[13px] font-semibold text-mitti-500"><Tag tone="live">live result</Tag> what the engine understood</p>
+            <p className="mb-2 flex items-center gap-2 text-[13px] lg:text-[15px] font-semibold text-mitti-500"><Tag tone="live">live result</Tag> what the engine understood</p>
             <dl className="grid grid-cols-2 gap-2 text-[15px]">
               {[
                 ['Crop', CROP_HI[req.crop] || req.crop],
@@ -354,20 +354,20 @@ function LiveRun() {
                 ['Machine', (req.machinery || []).map((m) => MACHINE_HI[m] || m).join(', ')],
                 ['Workers', req.labour],
                 ['Village', req.village],
-              ].map(([k, v]) => <div key={k} className="rounded-xl bg-paper-100 px-3 py-2"><dt className="text-[12px] text-mitti-500">{k}</dt><dd className="font-semibold" lang="hi">{String(v ?? '—')}</dd></div>)}
+              ].map(([k, v]) => <div key={k} className="rounded-xl bg-paper-100 px-3 py-2"><dt className="text-[12px] lg:text-[14px] lg:text-[16px] text-mitti-500">{k}</dt><dd className="font-semibold" lang="hi">{String(v ?? '—')}</dd></div>)}
             </dl>
           </div>
           <div>
-            <p className="mb-2 flex items-center gap-2 text-[13px] font-semibold text-mitti-500"><Tag tone="live">live result</Tag> the plan it made (stopped before booking)</p>
+            <p className="mb-2 flex items-center gap-2 text-[13px] lg:text-[15px] font-semibold text-mitti-500"><Tag tone="live">live result</Tag> the plan it made (stopped before booking)</p>
             <ul className="space-y-2 text-[15px]">
               {out.plan?.items?.map((i) => (
                 <li key={i.providerId} className="rounded-xl bg-paper-100 px-3 py-2">
                   <span className="font-semibold">{i.name}</span> · {i.type === 'labour' ? `${i.workers} मज़दूर` : MACHINE_HI[i.type]} · {i.etaMinutes} min · ₹{i.cost.toLocaleString('en-IN')}
-                  {i.why && <span className="block text-[13px] text-mitti-500">why: {[i.why.onTime && 'in time', i.why.nearest && `nearest (${i.distanceKm} km)`, i.why.online && 'app open now', i.why.considered > 1 && `of ${i.why.considered} checked`, i.why.busy && `${i.why.busy} busy elsewhere`].filter(Boolean).join(' · ')}</span>}
+                  {i.why && <span className="block text-[13px] lg:text-[15px] text-mitti-500">why: {[i.why.onTime && 'in time', i.why.nearest && `nearest (${i.distanceKm} km)`, i.why.online && 'app open now', i.why.considered > 1 && `of ${i.why.considered} checked`, i.why.busy && `${i.why.busy} busy elsewhere`].filter(Boolean).join(' · ')}</span>}
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-[13px] text-mitti-500">Stage: {out.stage} · session deleted · providers and prices are the simulated pilot data.</p>
+            <p className="mt-2 text-[13px] lg:text-[15px] text-mitti-500">Stage: {out.stage} · session deleted · providers and prices are the simulated pilot data.</p>
           </div>
         </div>
       )}
@@ -391,7 +391,7 @@ function MatchLedger({ start, reduced }) {
     <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
       <div>
         <div className="overflow-hidden rounded-[26px] bg-white ring-1 ring-paper-200">
-          <div className="flex items-center justify-between gap-2 border-b border-paper-200 px-5 py-3 text-[13px] font-semibold text-mitti-500">
+          <div className="flex items-center justify-between gap-2 border-b border-paper-200 px-5 py-3 text-[13px] lg:text-[15px] font-semibold text-mitti-500">
             <span>Harvesters near Kanke · 3 acres wheat · rain in 16 h</span>
             <Tag tone="sim">snapshot · simulated providers</Tag>
           </div>
@@ -402,12 +402,12 @@ function MatchLedger({ start, reduced }) {
               return (
                 <li key={c.id} className={`grid grid-cols-[1fr_auto] items-center gap-3 border-b border-paper-200 px-5 py-3.5 transition duration-500 last:border-0 ${show ? 'opacity-100' : 'opacity-0'} ${settled && c.pick ? 'bg-hara-100' : ''} ${settled && c.busy ? 'bg-paper-100' : ''}`}>
                   <div className="min-w-0">
-                    <p className={`text-[17px] font-semibold ${settled && c.busy ? 'text-mitti-500 line-through decoration-2' : ''}`}>{c.name} <span className="text-[14px] font-normal text-mitti-500">· {c.from} · {c.km} km</span></p>
-                    <p className="text-[14px] text-mitti-500">arrives {c.eta} · done {c.done} · <span className={c.busy ? 'font-semibold text-kumkum-600' : c.pick ? 'font-semibold text-hara-700' : ''}>{c.note}</span></p>
+                    <p className={`text-[17px] font-semibold ${settled && c.busy ? 'text-mitti-500 line-through decoration-2' : ''}`}>{c.name} <span className="text-[14px] lg:text-[16px] font-normal text-mitti-500">· {c.from} · {c.km} km</span></p>
+                    <p className="text-[14px] lg:text-[16px] text-mitti-500">arrives {c.eta} · done {c.done} · <span className={c.busy ? 'font-semibold text-kumkum-600' : c.pick ? 'font-semibold text-hara-700' : ''}>{c.note}</span></p>
                   </div>
                   <div className="text-right">
                     {c.cost ? <p className="text-[17px] font-semibold">₹{c.cost.toLocaleString('en-IN')}</p> : <X size={18} className="ml-auto text-kumkum-600" aria-label="skipped" />}
-                    {settled && c.pick && <span className="bk-chip mt-1 inline-flex items-center gap-1 rounded-full bg-hara-600 px-2.5 py-0.5 text-[12px] font-bold text-white"><Check size={13} /> chosen</span>}
+                    {settled && c.pick && <span className="bk-chip mt-1 inline-flex items-center gap-1 rounded-full bg-hara-600 px-2.5 py-0.5 text-[12px] lg:text-[14px] lg:text-[16px] font-bold text-white"><Check size={13} /> chosen</span>}
                   </div>
                 </li>
               );
@@ -416,7 +416,7 @@ function MatchLedger({ start, reduced }) {
         </div>
         {n >= 6 && (
           <div className="bk-chip mt-4 rounded-[22px] bg-white p-4 ring-1 ring-paper-200">
-            <p className="text-[13px] font-semibold text-mitti-500">Said out loud, and shown on the card</p>
+            <p className="text-[13px] lg:text-[15px] font-semibold text-mitti-500">Said out loud, and shown on the card</p>
             <p className="mt-1 text-[18px] font-medium" lang="hi">Ramesh Mahto को चुना: समय पर पहुंचेंगे, सबसे नज़दीक (3 km), अभी ऐप पर उपलब्ध। 1 और अभी दूसरे किसान के काम पर हैं।</p>
           </div>
         )}
@@ -426,7 +426,7 @@ function MatchLedger({ start, reduced }) {
             <p className="text-[15px] text-mitti-600">If Ramesh was booked by another farmer a moment earlier, Sunil hears “माफ़ कीजिए… मैंने नई योजना बनाई है” and a new plan. Never a double booking. Tested with eight farmers and a Kisan Mitra confirming at the same instant.</p>
           </div>
         )}
-        <button type="button" onClick={replay} className="mt-4 rounded-full bg-white px-4 py-2 text-[14px] font-semibold ring-1 ring-paper-200 hover:ring-hara-500">↺ Replay</button>
+        <button type="button" onClick={replay} className="mt-4 rounded-full bg-white px-4 py-2 text-[14px] lg:text-[16px] font-semibold ring-1 ring-paper-200 hover:ring-hara-500">↺ Replay</button>
       </div>
 
       <div className="space-y-5">
@@ -473,9 +473,9 @@ function WrongDemo({ start, reduced }) {
             <li key={i} className={`bk-chip flex gap-3 ${w.who === 'farmer' ? 'flex-row-reverse text-right' : ''}`}>
               <div className="shrink-0">{w.who === 'ramesh' ? <FarmerFigure size={46} {...RAMESH} /> : <FarmerFigure size={46} />}</div>
               <div className="min-w-0">
-                <p className="text-[12px] font-semibold text-paper-50/60">{w.t} · {w.who === 'ramesh' ? 'Ramesh (Seva Saathi)' : w.who === 'sunil' ? 'Bolo Kisan to Sunil' : 'Sunil'}</p>
+                <p className="text-[12px] lg:text-[14px] lg:text-[16px] font-semibold text-paper-50/60">{w.t} · {w.who === 'ramesh' ? 'Ramesh (Seva Saathi)' : w.who === 'sunil' ? 'Bolo Kisan to Sunil' : 'Sunil'}</p>
                 <p className={`mt-1 inline-block rounded-2xl px-4 py-2.5 text-[16px] leading-snug ${w.who === 'farmer' ? 'bg-genda-500 text-mitti-700' : 'bg-white text-mitti-700'}`} lang="hi">{w.say}</p>
-                <p className="mt-1 text-[13px] text-paper-50/70">{w.note}</p>
+                <p className="mt-1 text-[13px] lg:text-[15px] text-paper-50/70">{w.note}</p>
               </div>
             </li>
           ))}
@@ -484,16 +484,16 @@ function WrongDemo({ start, reduced }) {
           {!done && <button type="button" onClick={() => setStep((s) => s + 1)} className="rounded-full bg-genda-500 px-5 py-3 text-[16px] font-semibold text-mitti-700 hover:bg-genda-400">{step === 0 ? 'Start' : 'Next →'}</button>}
           {step > 0 && <button type="button" onClick={() => setStep(0)} className="rounded-full bg-white/10 px-4 py-3 text-[15px] font-semibold hover:bg-white/20">↺ Restart</button>}
         </div>
-        <p className="mt-4 text-[13px] text-paper-50/60">An illustration of the real two-sided flow (tested end to end in <code>engine.test.js</code> and in a three-browser run). Times follow the engine's estimates.</p>
+        <p className="mt-4 text-[13px] lg:text-[15px] text-paper-50/60">An illustration of the real two-sided flow (tested end to end in <code>engine.test.js</code> and in a three-browser run). Times follow the engine's estimates.</p>
       </div>
 
       <figure className={`relative overflow-hidden rounded-[30px] transition duration-1000 ${done ? 'opacity-100' : 'opacity-40'}`}>
         <Landscape mood="night" sacks={done} className="h-full min-h-[320px] w-full" />
         <div className="absolute inset-x-0 top-0 p-5">
-          <p className="text-[13px] font-semibold text-paper-50/80">11:30 PM · Kanke</p>
+          <p className="text-[13px] lg:text-[15px] font-semibold text-paper-50/80">11:30 PM · Kanke</p>
           <p className="mt-1 max-w-xs text-[22px] font-semibold leading-tight text-paper-50">{done ? 'The wheat is cut and covered before midnight.' : 'Waiting for a harvester…'}</p>
         </div>
-        {done && <span className="bk-chip absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[14px] font-semibold text-mitti-700"><Tractor size={16} className="text-hara-700" /> Anil Munda's harvester, under headlights</span>}
+        {done && <span className="bk-chip absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[14px] lg:text-[16px] font-semibold text-mitti-700"><Tractor size={16} className="text-hara-700" /> Anil Munda's harvester, under headlights</span>}
         <figcaption className="absolute bottom-4 right-4"><Tag tone="sim">illustration · fictional outcome</Tag></figcaption>
       </figure>
     </div>
@@ -529,7 +529,7 @@ function DayTimeline() {
           </div>
         </div>
         <aside className="self-start rounded-[26px] bg-white p-5 ring-1 ring-paper-200">
-          <p className="text-[13px] font-semibold text-mitti-500">In the app</p>
+          <p className="text-[13px] lg:text-[15px] font-semibold text-mitti-500">In the app</p>
           <p className="mt-1 text-[20px] font-semibold">{d.preview.title}</p>
           <ul className="mt-3 space-y-2 text-[15px] text-mitti-600">
             {d.preview.lines.map((l) => <li key={l} className="flex gap-2"><Check size={17} className="mt-0.5 shrink-0 text-hara-700" />{l}</li>)}
@@ -608,18 +608,18 @@ export default function Story() {
       <nav aria-label="Chapters" className="sticky top-0 z-30 border-b border-paper-200/70 bg-paper-100/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2">
           <a href="/" className="flex shrink-0 items-center gap-2 font-semibold"><Mark size={26} /><span className="hidden sm:inline">Bolo Kisan</span></a>
-          <ol className="flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none]">
+          <ol className="flex min-w-0 flex-1 gap-0.5 overflow-x-auto [scrollbar-width:none] sm:gap-1">
             {CHAPTERS.map((c, i) => (
               <li key={c.id} className="shrink-0">
                 <a href={`#${c.id}`} aria-current={active === c.id ? 'step' : undefined}
-                  className={`block rounded-full px-3 py-1.5 text-[13px] font-semibold transition ${active === c.id ? 'bg-hara-600 text-white' : 'text-mitti-500 hover:bg-white hover:text-mitti-700'}`}>
+                  className={`block rounded-full px-2.5 py-1.5 text-[13px] font-semibold transition sm:px-3 ${active === c.id ? 'bg-hara-600 text-white' : 'text-mitti-500 hover:bg-white hover:text-mitti-700'}`}>
                   <span className="tabular-nums">{i + 1}</span>{active === c.id && <span className="hidden md:inline"> · {c.title}</span>}
                 </a>
               </li>
             ))}
           </ol>
           <Narrator active={active} />
-          <a href="/start" className="shrink-0 rounded-full bg-hara-600 px-3.5 py-1.5 text-[14px] font-semibold text-white hover:bg-hara-700">Try it</a>
+          <a href="/start" className="hidden shrink-0 rounded-full bg-hara-600 px-3.5 py-1.5 text-[14px] font-semibold text-white hover:bg-hara-700 sm:inline-block">Try it</a>
         </div>
         <div className="h-[3px] bg-paper-200"><div className="bk-progress h-full bg-genda-500" style={{ transform: `scaleX(${progress})` }} /></div>
       </nav>
@@ -642,7 +642,7 @@ export default function Story() {
           <div className="bk-line mt-10 flex flex-wrap items-center gap-3" style={{ '--d': '3s' }}>
             <a href="#people" className="rounded-full bg-hara-600 px-6 py-3.5 text-[17px] font-semibold text-white shadow-lg shadow-hara-900/15 hover:bg-hara-700">Watch the story ↓</a>
             <a href="/start" className="rounded-full bg-white/85 px-6 py-3.5 text-[17px] font-semibold ring-1 ring-paper-200 hover:ring-hara-500">Try the app</a>
-            <p className="w-full rounded-full bg-paper-100/85 px-3 py-1 text-[14px] text-mitti-700 sm:w-auto">About 3 minutes · a story with fictional people, and the real product</p>
+            <p className="w-full rounded-full bg-paper-100/85 px-3 py-1 text-[14px] lg:text-[16px] text-mitti-700 sm:w-auto">About 3 minutes · a story with fictional people, and the real product</p>
           </div>
         </div>
       </header>
@@ -651,13 +651,13 @@ export default function Story() {
       <Chapter id="people" n={1} title="Three people, one village in Jharkhand.">
         <div className="grid gap-10 md:grid-cols-3">
           {[
-            { who: 'Sunil', role: 'Farmer', fig: <FarmerFigure size={120} />, line: 'Two acres of wheat in Kanke. Speaks Hindi, mixes in English, types slowly.' },
-            { who: 'Ramesh Mahto', role: 'Seva Saathi · harvester owner', fig: <FarmerFigure size={120} {...RAMESH} />, line: 'Owns a combine harvester. Wants work close to home, answers jobs by voice.' },
-            { who: 'Meena', role: 'Kisan Mitra · village helper', fig: <MitraFigure size={120} />, line: 'Helps forty families with bookings, applications and schemes.' },
+            { who: 'Sunil', role: 'Farmer', fig: <FarmerFigure size={190} />, line: 'Two acres of wheat in Kanke. Speaks Hindi, mixes in English, types slowly.' },
+            { who: 'Ramesh Mahto', role: 'Seva Saathi · harvester owner', fig: <FarmerFigure size={190} {...RAMESH} />, line: 'Owns a combine harvester. Wants work close to home, answers jobs by voice.' },
+            { who: 'Meena', role: 'Kisan Mitra · village helper', fig: <MitraFigure size={190} />, line: 'Helps forty families with bookings, applications and schemes.' },
           ].map((p, i) => (
-            <figure key={p.who} className="bk-reveal" style={{ '--d': `${0.15 + i * 0.12}s` }}>
-              <div className="grid h-52 place-items-end justify-center rounded-[28px] bg-gradient-to-b from-[#eef3ea] to-paper-200/60">{p.fig}</div>
-              <figcaption className="mt-4">
+            <figure key={p.who} className="bk-reveal grid grid-cols-[7.5rem_1fr] items-end gap-4 md:block" style={{ '--d': `${0.15 + i * 0.12}s` }}>
+              <div className="grid h-40 place-items-end justify-center overflow-hidden rounded-[22px] bg-gradient-to-b from-[#eef3ea] to-[#dfe8d5] md:h-64 md:rounded-[28px] [&>svg]:h-[150px] [&>svg]:w-auto md:[&>svg]:h-[240px]">{p.fig}</div>
+              <figcaption className="md:mt-4">
                 <p className="text-[1.6rem] font-semibold leading-tight">{p.who}</p>
                 <p className="text-[15px] font-semibold text-hara-700">{p.role}</p>
                 <p className="mt-2 text-[17px] leading-relaxed text-mitti-600">{p.line}</p>
@@ -665,7 +665,7 @@ export default function Story() {
             </figure>
           ))}
         </div>
-        <p className="bk-reveal mt-10 text-[14px] text-mitti-500" style={{ '--d': '.5s' }}>Sunil, Ramesh and Meena are story characters. The app, its logic and its screens are real.</p>
+        <p className="bk-reveal mt-10 text-[14px] lg:text-[16px] text-mitti-500" style={{ '--d': '.5s' }}>Sunil, Ramesh and Meena are story characters. The app, its logic and its screens are real.</p>
       </Chapter>
 
       {/* 2 */}
@@ -676,17 +676,17 @@ export default function Story() {
           <p className="text-[15px] font-semibold text-paper-50/75">Chapter 2 of 7</p>
           <h2 id="rain-h" className="mt-2 max-w-3xl text-balance text-[2.2rem] font-semibold leading-[1.05] tracking-tight sm:text-[3.4rem]">The race against rain.</h2>
           <div className="mt-10 grid gap-4 sm:grid-cols-3">
-            {[['2 acres', 'of standing wheat'], ['4 months', 'of work in the field'], ['1 night', 'to find a harvester']].map(([big, small]) => (
-              <div key={big} className="rounded-[24px] bg-white/10 p-5 ring-1 ring-white/20 backdrop-blur-sm">
-                <p className="text-[2.6rem] font-semibold leading-none">{big}</p>
+            {[['2 acres', 'of standing wheat'], ['4 months', 'of work in the field'], ['16 hours', 'until the rain, to find a harvester']].map(([big, small], k) => (
+              <div key={big} className={`rounded-[24px] p-5 ring-1 backdrop-blur-sm ${k === 2 ? 'bg-kumkum-600/85 ring-kumkum-600' : 'bg-white/10 ring-white/20'}`}>
+                <p className="text-[2.6rem] font-semibold leading-none sm:text-[3.2rem]">{big}</p>
                 <p className="mt-2 text-[17px] text-paper-50/85">{small}</p>
               </div>
             ))}
           </div>
           <div className="mt-10 grid gap-8 md:grid-cols-[auto_1fr] md:items-start">
             <div className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 text-mitti-700 shadow-lg">
-              <CloudRain size={26} className="text-kumkum-600" aria-hidden />
-              <div><p className="text-[12px] font-bold text-kumkum-600">6:00 PM · forecast</p><p className="text-[18px] font-semibold" lang="hi">कल सुबह 10 बजे से भारी बारिश</p></div>
+              <span className="relative grid h-11 w-11 place-items-center rounded-full bg-kumkum-100"><span className="absolute inset-0 animate-ping rounded-full bg-kumkum-600/25 motion-reduce:hidden" aria-hidden /><CloudRain size={24} className="relative text-kumkum-600" aria-hidden /></span>
+              <div><p className="text-[12px] lg:text-[14px] lg:text-[16px] font-bold text-kumkum-600">6:00 PM · forecast</p><p className="text-[18px] font-semibold" lang="hi">कल सुबह 10 बजे से भारी बारिश</p></div>
             </div>
             <div className="space-y-3 text-[19px] leading-relaxed text-paper-50/90">
               <p>The harvester owners are in the next villages, not in his phone book.</p>
@@ -744,7 +744,7 @@ export default function Story() {
             </div>
           ))}
         </div>
-        <p className="mt-3 text-[13px] text-paper-50/65">Prototype evidence, verified against the repository on 12 Dec 2026. No real farmers have used it yet; no real harvest has been saved by it yet.</p>
+        <p className="mt-3 text-[13px] lg:text-[15px] text-paper-50/65">Prototype evidence, verified against the repository on 12 Dec 2026. No real farmers have used it yet; no real harvest has been saved by it yet.</p>
 
         <div className="mt-12">
           <p className="mb-3 text-[15px] font-semibold text-paper-50/80">Technical evidence</p>
@@ -760,7 +760,7 @@ export default function Story() {
             <a href="/?role=mitra" className="rounded-full bg-white px-6 py-3.5 text-[17px] font-semibold text-hara-800 hover:bg-paper-100">Experience as a Kisan Mitra</a>
           </div>
           <p className="mt-6 text-[16px]"><a href={VIDEO} className="font-semibold text-paper-50 underline underline-offset-4">Watch the demo</a><span className="mx-3 text-paper-50/50">·</span><a href={GITHUB} className="font-semibold text-paper-50 underline underline-offset-4">View on GitHub</a></p>
-          <p className="mx-auto mt-10 max-w-2xl text-[13px] text-paper-50/60"><ShieldAlert size={14} className="mr-1 inline" aria-hidden />Characters, bookings and the harvest are fictional. Providers, prices and bookings in the app are simulated. Illustrative dictation is marked as such; in the app, only text that Wispr Flow really transcribed carries the Wispr Flow badge.</p>
+          <p className="mx-auto mt-10 max-w-2xl text-[13px] lg:text-[15px] text-paper-50/60"><ShieldAlert size={14} className="mr-1 inline" aria-hidden />Characters, bookings and the harvest are fictional. Providers, prices and bookings in the app are simulated. Illustrative dictation is marked as such; in the app, only text that Wispr Flow really transcribed carries the Wispr Flow badge.</p>
         </div>
       </Chapter>
 

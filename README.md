@@ -41,17 +41,28 @@ cd ../server && npm install && npm start     # http://localhost:3000
 ```
 
 ### Voice output in every language
-Browsers speak only the languages their device has voices for. Chrome on Windows usually has Hindi and English only; Edge and Android Chrome usually have more. Bolo Kisan checks which voice exists, never reads one language with another's voice, and tells the farmer in his language when there is none. To have all 10 languages spoken everywhere, add an optional key to `server/.env` (the key stays on the server):
+Browsers speak only the languages their device has voices for (Chrome on Windows: usually Hindi and English). Bolo Kisan speaks each sentence through layers:
+1. **Bundled clips:** the language previews and the walk-in, recorded once with Sarvam and committed.
+2. **The device's own voice** for that exact language.
+3. **The optional server voice.**
+4. **Otherwise a note in the farmer's language.** It never reads one language with another's voice.
+
+`npm start` reads optional keys from `server/.env`. Keys stay on the server, and their values are never printed.
 ```
-SARVAM_API_KEY=your-key   # Sarvam Bulbul text-to-speech, optional
+SARVAM_API_KEY=your-key            # optional: Sarvam Bulbul voice for all 10 languages
+node scripts/pregen-audio.mjs --dry   # 119 fixed sentences, about Rs 21, nothing sent
+node scripts/pregen-audio.mjs         # writes client/public/audio/*.mp3 (commit them)
 ```
-Details and an honest per-language table: [`docs/LANGUAGE_VOICE_MATRIX.md`](docs/LANGUAGE_VOICE_MATRIX.md). Simulated-browser voice checks: `python3 qa/voice_sim.py` (needs Playwright and a server on :8790).
+More detail:
+- What works per language, provider costs and what was not verified: [`docs/LANGUAGE_VOICE_MATRIX.md`](docs/LANGUAGE_VOICE_MATRIX.md)
+- Real-device rehearsal: [`docs/REHEARSAL_CHECKLIST.md`](docs/REHEARSAL_CHECKLIST.md)
+- Simulated-browser voice checks: `python3 qa/voice_sim.py` (Playwright; starts its own server on :8790)
 
 ### Tests
 ```bash
 cd server && npm install && npm test
 ```
-140 automated tests cover:
+145 automated tests cover:
 - the newest spoken lines in all 10 languages, and distress/emergency recognition in all 10
 - booking conflicts: two farmers never get the same provider; availability re-checked on "हां" with an honest re-plan
 - why each provider was chosen; voice cancel with a confirmation; a provider who accepted and then cannot come, with a backup
@@ -72,6 +83,8 @@ cd server && npm install && npm test
 - fraud and price checks (scam signs, MSP, short bills), the reading lesson, Wispr Flow language detection
 - the farmer's sections: insurance claim (72-hour clock), applications, account book with spoken amounts, health triage with 108 first, voice quizzes, and that rescue requests and quick questions still work
 - the optional server voice (no key → off; request shape; Odia sent as `od-IN`; key never returned; provider errors)
+- `.env` loading (never overrides the environment, never prints values) and one bundled clip per fixed sentence, per language, in its own script
+- every pilot village recognised from its name in each language's own script
 - the HTTP API
 
 ---
