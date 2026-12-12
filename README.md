@@ -96,11 +96,17 @@ API: `GET /api/provider/roster`, `GET /api/provider/:id/jobs` (polled; marks the
 
 - **Type:** [Anek](https://fonts.google.com/?query=Anek), an Indian type family with versions for all 10 scripts. `prefers-reduced-motion` stops all animation.
 
-## First visit: say hello, or pick a service
+## First visit: a spoken walk-in, then hello
 
-The app does not start with an emergency. A new farmer sees "नमस्ते, आज क्या मदद चाहिए?", a big mic and the services right under it.
+The first time the app opens, a calm full-screen walk-in reads each step aloud in the chosen language (with a mute button), with big targets and a progress bar:
 
-- **Light sign-in.** Name and village, both optional, typed or dictated with Wispr Flow, kept on the device. He is then greeted by name ("नमस्ते, रमेश जी") and a matched village is filled in for a booking, so he is not asked again. No password, no phone number. "बाद में" skips it.
+1. **Your language**: 10 Indian languages by their own names (87 more through Wispr Flow inside the app).
+2. **Who are you**: farmer, machine or labour provider, or Kisan Mitra. Providers and Mitras go straight to their own screens.
+3. **Sign in**: name and village, both optional, typed, dictated with Wispr Flow or filled with the mic button beside each field. No password, no phone number; kept on the device. "बाद में" skips it.
+4. **A four-card tour**: just speak (big mic), or tap a picture (no reading needed), we check before we act, and how you'll speak: **Mic** or **Wispr Flow**.
+
+Then the home greets him by name ("नमस्ते, रमेश जी · आज क्या मदद चाहिए?"), with the mic and the services right under it. "ऐप कैसे चलाएं?" at the bottom replays the tour any time.
+
 - **Small talk works offline, in all 10 languages.** "hi", "नमस्ते", "राम राम भाई", "வணக்கம்", "ਸਤ ਸ੍ਰੀ ਅਕਾਲ" get a warm greeting; "क्या क्या कर सकते हो", "तुम कौन हो", "मदद चाहिए" get the list of services; "धन्यवाद" gets a reply; a bare "हां" or "रुको" asks what he needs. Each comes with the services as taps.
 - **Never a technical message.** Something the app cannot place (with no AI key) gets "यह बात मैं ठीक से समझ नहीं पाया", what it can do, and the free Kisan Call Centre number, not "AI key not set".
 - A greeting with a real need ("नमस्ते, कल बारिश है, हार्वेस्टर चाहिए") goes straight to the need.
@@ -187,7 +193,7 @@ Fasal Rescue is **one app at one address**. The first screen asks **"आप क�
 
 Inside सीखो, two big doors: **🇬🇧 English** and **🇮🇳 हिंदी**. A farmer learns from whichever of the 10 app languages he speaks: a Tamil farmer can learn Hindi or English, a Hindi farmer learns English, and an English speaker learns Hindi. He can also just say "मुझे इंग्लिश सिखाओ" or "ஆங்கிலம் கற்றுக்கொள்ள வேண்டும்".
 - **54 words and sentences for real farm problems**, from easy to the hard ones he rarely hears: crops and vegetables (potato to okra, paddy), farm work (seed, pesticide, irrigation, yield, drought), the mandi (price, receipt, profit, procurement), the bank (account, loan, interest, signature), the government office (form, application, subsidy, land record, deadline), the doctor (fever, medicine, ambulance, snake bite), and must-know sentences ("Please help me", "How much is this?", "My money has not come").
-- **Five Duolingo-style games**: meet the new word (picture, sound, slow sound), pick the word, listen and pick, match the pairs, and say it out loud (the phone's speech recognition checks it; "can't speak now" skips with no penalty).
+- **Five short games**: meet the new word (picture, sound, slow sound), pick the word, listen and pick, match the pairs, and say it out loud (the phone's speech recognition checks it; "can't speak now" skips with no penalty).
 - **Say it in your own script**: "potato" shows as पोटैटो, পোটৈটো or போடைடோ, and Hindi "आलू" as ஆலூ for a Tamil learner (`client/src/learn/translit.js`).
 - Hearts, XP, streak and daily goal are shared with the farm lessons; each lesson earns up to 3 stars. Progress stays on the phone.
 
@@ -199,7 +205,7 @@ The farmer asks in his own words, in any language: "सोलर पंप क�
 - Each scheme card shows what he gets, why he qualifies, the papers to take, where to go, the helpline or website, a "listen" button and "write an application".
 - 11 schemes: PM-Kisan, PMFBY, KCC, KCC for animals and fish, PM-KUSUM, SMAM, PMKSY Per Drop More Crop, PM Kisan Maandhan, Ayushman Bharat PM-JAY, Soil Health Card. Amounts were checked on official sites (PIB, ministry portals, RBI, myScheme) on 10 Dec 2026; the date is shown on every card (`server/src/yojana.js`).
 
-## Seekho, Duolingo style
+## Seekho: play and learn
 
 A lesson path in three units (learn to read, safe on the farm, money and rights) with XP, a daily goal of 30 XP, a day streak, 3 hearts per lesson, combo streaks, instant green/red feedback, and a celebration with accuracy at the end. Running out of hearts restarts the lesson kindly. The reading lesson shows a big word and picture answers (the answers are not read aloud, so the farmer actually reads). Every answer can be tapped or spoken.
 

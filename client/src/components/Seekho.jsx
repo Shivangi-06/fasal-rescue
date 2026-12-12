@@ -1,4 +1,4 @@
-// Seekho, Duolingo style: a path of lessons, XP, a daily goal, a streak, hearts, and a
+// Seekho, play and learn: a path of lessons, XP, a daily goal, a streak, hearts, and a
 // celebration at the end of each lesson. Every answer can be tapped or spoken.
 // Lifetime XP and the streak live on this phone (localStorage); the lesson itself runs on the server.
 import { useEffect, useState } from 'react';

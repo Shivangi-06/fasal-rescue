@@ -32,7 +32,7 @@ export const SECTION_INFO = {
   arzi: { icon: '📝', name: { hi: 'अर्ज़ी लिखवाओ', en: 'Write my application' } },
   khata: { icon: '📒', name: { hi: 'हिसाब किताब', en: 'Account book' } },
   sehat: { icon: '❤️', name: { hi: 'सेहत', en: 'Health' } },
-  seekho: { icon: '🎓', name: { hi: 'सीखो', en: 'Learn' } },
+  seekho: { icon: '🎓', name: { hi: 'खेलो और सीखो', en: 'Play & learn' } },
   dhokha: { icon: '🔒', name: { hi: 'धोखा जांच', en: 'Fraud check' } },
   yojana: { icon: '🏛️', name: { hi: 'योजना मित्र', en: 'Scheme finder' } },
 };
@@ -559,7 +559,7 @@ LESSONS.push({ id: 'yojana', icon: '🏛️', title: { hi: 'अपने हक�
     { q: { hi: 'मानधन में 60 के बाद हर महीने कितनी पेंशन?', en: 'How much pension a month after 60 under Maandhan?' }, opts: { hi: ['300 रुपये', '3,000 रुपये', '30,000 रुपये'], en: ['₹300', '₹3,000', '₹30,000'] }, vals: [300, 3000, 30000], a: 1 },
     { q: { hi: 'मिट्टी की जांच के कितने पैसे लगते हैं?', en: 'What does a soil test cost?' }, opts: { hi: ['मुफ़्त', '500 रुपये', '5,000 रुपये'], en: ['Free', '₹500', '₹5,000'] }, vals: [0, 500, 5000], a: 0 },
   ] });
-// the path, Duolingo style: spray safety before insurance, money matters last
+// the path: spray safety before insurance, money matters last
 const ORDER = ['ginti', 'akshar', 'spray', 'bima', 'fraud', 'pmkisan', 'yojana'];
 LESSONS.sort((x, y) => ORDER.indexOf(x.id) - ORDER.indexOf(y.id));
 const UNITS = [

@@ -1,6 +1,7 @@
 import { StrictMode, Suspense, lazy, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import RolePicker from './screens/RolePicker.jsx';
+import Welcome, { isOnboarded } from './screens/Welcome.jsx';
 import BuiltWith from './ui/BuiltWith.jsx';
 // each screen loads only when opened, so a farmer's phone downloads less on a weak network
 const App = lazy(() => import('./App.jsx'));
@@ -21,11 +22,16 @@ function OneApp() {
     if (fromUrl.role && fromUrl.save) saveRole(fromUrl.role);
     // keep the address simple; the farmer screen still needs ?session= to open that rescue
     const keep = new URLSearchParams(window.location.search).get('session');
-    if (window.location.pathname !== '/' || (window.location.search && !keep)) window.history.replaceState(null, '', keep ? `/?session=${keep}` : '/');
+    if (!new URLSearchParams(window.location.search).has('tour') && (window.location.pathname !== '/' || (window.location.search && !keep))) window.history.replaceState(null, '', keep ? `/?session=${keep}` : '/');
     return fromUrl.role || getRole();
   });
+  // first run: language, who you are, name and village, then a short spoken tour
+  const [welcome, setWelcome] = useState(() => (!role && !isOnboarded() ? 'full' : new URLSearchParams(window.location.search).has('tour') ? 'tour' : null));
   const pick = (r) => { saveRole(r); setRole(r); window.scrollTo(0, 0); };
   const switchRole = () => { saveRole(null); setRole(null); window.scrollTo(0, 0); };
+  if (welcome) {
+    return <Welcome tourOnly={welcome === 'tour'} onDone={(r) => { setWelcome(null); window.history.replaceState(null, '', '/'); pick(role && welcome === 'tour' ? role : r); }} />;
+  }
   if (!role) return <RolePicker onPick={pick} />;
   if (role === 'provider') return <ProviderApp onSwitchRole={switchRole} />;
   if (role === 'mitra') return <MitraDesk onSwitchRole={switchRole} />;

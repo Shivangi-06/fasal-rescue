@@ -32,7 +32,7 @@ const SEVA = [
   { id: 'khata', icon: '📒', tone: 'genda', hi: ['हिसाब किताब', 'बिक्री और खर्च'], en: ['Account book', 'Sales and costs'] },
   { id: 'dhokha', icon: '🔒', tone: 'kumkum', hi: ['धोखा जांच', 'कॉल, मैसेज, भाव, बिल'], en: ['Fraud check', 'Calls, messages, prices, bills'] },
   { id: 'sehat', icon: '❤️', tone: 'blush', hi: ['सेहत', 'बीमारी, चोट, 108'], en: ['Health', 'Illness, injury, 108'] },
-  { id: 'seekho', icon: '🎓', tone: 'lilac', hi: ['सीखो', 'सुनो और जीतो'], en: ['Learn', 'Listen and win'] },
+  { id: 'seekho', icon: '🎓', tone: 'lilac', hi: ['खेलो और सीखो', 'खेल, नए शब्द, इनाम'], en: ['Play & learn', 'Games, new words, rewards'] },
   { id: 'padho', icon: '📖', tone: 'sky', hi: ['पढ़ो-लिखो', 'पढ़कर सुनाओ, लिखकर दो'], en: ['Read & write', 'Read it to me, write it for me'] },
   { id: 'photo', icon: '📷', tone: 'paper', hi: ['फोटो दिखाओ', 'फसल या नोटिस'], en: ['Show a photo', 'Crop or notice'] },
   { id: 'ask', icon: '💬', tone: 'paper', hi: ['कुछ भी पूछो', 'मौसम, भाव, सलाह'], en: ['Ask anything', 'Weather, prices, advice'] },
@@ -422,6 +422,8 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
       </section>
 
       <p className="mt-10 text-center text-[15px]">
+        <a href="/?tour=1" className="font-semibold text-hara-700 underline underline-offset-4 hover:text-hara-900">{lang === 'en' ? 'How to use the app' : 'ऐप कैसे चलाएं? गाइड देखें'}</a>
+        <span className="mx-2 text-mitti-500" aria-hidden>·</span>
         <a href="/story" className="font-semibold text-hara-700 underline underline-offset-4 hover:text-hara-900">{lang === 'en' ? 'How Fasal Rescue grew into Bolo Kisan' : 'फसल रेस्क्यू से बोलो किसान तक: कहानी देखें'}</a>
       </p>
       <p className="mt-3 text-center text-[13px] text-mitti-500">Weather data: Open-Meteo.com (CC BY 4.0)</p>

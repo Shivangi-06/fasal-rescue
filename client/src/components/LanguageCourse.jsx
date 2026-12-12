@@ -1,4 +1,4 @@
-// Learn English or Hindi from your own language, Duolingo style, with the words a farmer
+// Learn English or Hindi from your own language, as games, with the words a farmer
 // needs at the mandi, bank, government office and doctor. Five games: meet the new word,
 // pick the word, listen and pick, match the pairs, and say it out loud.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';

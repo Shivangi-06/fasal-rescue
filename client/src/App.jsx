@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { sections as sectionApi, api } from './api.js';
 import { getUI } from './i18n.js';
 import { readProfile, storeProfile, profileSkipped, skipProfile } from './profile.js';
+import { readUiLang } from './screens/Welcome.jsx';
 import { useVoiceInput, speak, stopSpeaking, errorText } from './voice.js';
 import Header from './components/Header.jsx';
 import Composer from './components/Composer.jsx';
@@ -111,7 +112,7 @@ export default function App({ onSwitchRole }) {
         let s = null;
         if (stored) s = await api.getSession(stored).catch(() => null);
         if (!s) {
-          s = await api.createSession('hi');
+          s = await api.createSession(readUiLang() || 'hi');
           storeSession(s.id);
           // a returning farmer: greet him by name, remember his village
           const p = readProfile();
