@@ -7,7 +7,8 @@ import { ArrowLeft } from 'lucide-react';
 import BottomNav from './shell/BottomNav.jsx';
 import Tasks from './shell/Tasks.jsx';
 import Profile from './shell/Profile.jsx';
-import { useVoiceInput, speak, stopSpeaking, errorText } from './voice.js';
+import { useVoiceInput, speak, stopSpeaking, errorText, useSpeaking } from './voice.js';
+import { voiceStatus, statusWords } from './shell/voiceStatus.js';
 import Header from './components/Header.jsx';
 import Composer from './components/Composer.jsx';
 import { preparePhoto } from './photo.js';
@@ -90,6 +91,16 @@ export default function App({ onSwitchRole, onLogout }) {
   handsFreeRef.current = handsFree;
   const noVoiceWarned = useRef(new Set());
   const voiceRef = useRef(null);
+  const speaking = useSpeaking();
+  // network: say plainly when the connection drops, and when it is back
+  const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine !== false));
+  useEffect(() => {
+    const up = () => setOnline(true);
+    const down = () => { setOnline(false); stopSpeaking(); voiceRef.current?.stop?.(); };
+    window.addEventListener('online', up);
+    window.addEventListener('offline', down);
+    return () => { window.removeEventListener('online', up); window.removeEventListener('offline', down); };
+  }, []);
 
   const lang = session?.lang || 'hi';
   const t = getUI(lang);
@@ -107,6 +118,11 @@ export default function App({ onSwitchRole, onLogout }) {
       if (handsFreeRef.current && LISTEN_STAGES.includes(stage)) setTimeout(() => voiceRef.current?.start(), 350);
     };
     if (mutedRef.current) return reopen();
+    // the farmer is talking (mic open): never read over him, the mic would hear the app's own voice
+    if (voiceRef.current?.listening) {
+      setNotice({ kind: 'info', text: statusWords(l).heldBack });
+      return;
+    }
     // an answer in Malayalam or Urdu (heard through Wispr Flow) is read in that language
     if (/[\u0D00-\u0D7F]/.test(text)) l = 'ml';
     else if (/[\u0600-\u06FF]/.test(text)) l = 'ur';
@@ -273,9 +289,11 @@ export default function App({ onSwitchRole, onLogout }) {
   const send = useCallback(async (text, how) => {
     if (photo) return sendPhoto(text?.trim() || '');
     if (!session || !text?.trim() || busy) return;
-    // a phrase that landed all at once while Wispr Flow mode is on was spoken through Wispr Flow
-    const via = how === 'burst' && wispr.on ? 'wispr' : undefined;
-    if (via) wispr.bump();
+    // how the words arrived. "Wispr Flow" only for the built-in Wispr Flow mic (the server checks it
+    // against what Wispr Flow really transcribed); a phrase that lands in the box all at once may be
+    // Wispr Flow dictation or a paste, so it is marked as exactly that
+    const via = how === 'wispr' ? 'wispr' : how === 'mic' ? 'mic' : how === 'burst' ? 'burst' : undefined;
+    if (via === 'wispr') wispr.bump();
     const tile = how === 'tile'; // a tapped tile: a fresh choice, not an answer to the last question
     setBusy(true);
     setNotice(null);
@@ -292,12 +310,13 @@ export default function App({ onSwitchRole, onLogout }) {
       }
       applyReply(prev, res.reply, res.session);
     } catch {
+      // nothing was sent: keep his words so one tap sends them again
       setSession((s) => ({ ...s, transcript: s.transcript.filter((m) => !m.pending) }));
-      setNotice({ kind: 'error', text: t.serverDown });
+      setNotice({ kind: 'error', text: navigator.onLine === false ? statusWords(lang).offline : t.serverDown, resend: text });
     } finally {
       setBusy(false);
     }
-  }, [session, busy, applyReply, t, photo, sendPhoto, wispr, say]);
+  }, [session, busy, applyReply, t, photo, sendPhoto, wispr, say, lang]);
 
   const onVoiceError = useCallback((code) => {
     setHandsFree(false);
@@ -417,6 +436,7 @@ export default function App({ onSwitchRole, onLogout }) {
     setTimeout(() => setToast(null), 3500);
   };
   const H = homeWords(lang);
+  const status = voiceStatus({ lang, online, voice, speaking, busy, matching, stage: session.stage, pendingField: session.pendingField });
   const lastAssistant = [...session.transcript].reverse().find((m) => m.role === 'assistant');
   const common = { session, meta, t, lang, send, busy };
 
@@ -458,7 +478,7 @@ export default function App({ onSwitchRole, onLogout }) {
               <button className="ml-auto shrink-0 rounded-full bg-paper-100 px-3 py-1.5 text-sm hover:bg-hara-100" onClick={() => say(lastAssistant.text, lang, null)} aria-label="Replay">🔊</button>
             </div>
           )}
-          {screen === 'home' && <VoiceHome {...common} voice={voice} onMic={toggleMic} onPhoto={pickPhoto} languages={meta?.languages || []} more={meta?.wispr?.languages || []} speakLang={speakLang} onLang={switchLang} onSection={openSection} rescue={stageScreen !== 'home' ? { stage: session.stage, booking: session.booking?.id, onOpen: backToRescue, words: H } : null} profile={profile} askProfile={!profile && !profileOff} onProfile={saveProfile} onSpeak={speakText} onCheckFraud={checkFraud} translated={translated} wispr={wispr} />}
+          {screen === 'home' && <VoiceHome {...common} status={status} voice={voice} onMic={toggleMic} onPhoto={pickPhoto} languages={meta?.languages || []} more={meta?.wispr?.languages || []} speakLang={speakLang} onLang={switchLang} onSection={openSection} rescue={stageScreen !== 'home' ? { stage: session.stage, booking: session.booking?.id, onOpen: backToRescue, words: H } : null} profile={profile} askProfile={!profile && !profileOff} onProfile={saveProfile} onSpeak={speakText} onCheckFraud={checkFraud} translated={translated} wispr={wispr} />}
           {screen === 'assess' && <Assessment {...common} onMic={toggleMic} onLocation={shareLocation} />}
           {screen === 'matching' && <Matching {...common} />}
           {screen === 'plan' && <RescuePlan {...common} />}
@@ -485,6 +505,10 @@ export default function App({ onSwitchRole, onLogout }) {
         onDismiss={() => setNotice(null)}
         handsFree={handsFree}
         onHandsFree={() => setHandsFree((h) => !h)}
+        status={screen === 'home' ? null : status}
+        onStopSpeaking={stopSpeaking}
+        stopWord={statusWords(lang).stop}
+        resendWord={statusWords(lang).resend}
         photo={photo}
         reading={reading}
         onPickPhoto={pickPhoto}

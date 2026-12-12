@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
+import { stopSpeaking } from '../voice.js';
 import Pillars from '../components/Pillars.jsx';
 import { TAGLINE } from '../ui/tagline.js';
 import { SAMPLES } from '../i18n.js';
@@ -246,7 +247,7 @@ function VoiceMode({ lang, wispr, voice, onKit }) {
   );
 }
 
-export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhoto, send, busy, languages, more = [], speakLang = null, onLang, onSection, profile = null, askProfile = false, onProfile, rescue = null, onSpeak, onCheckFraud, translated = {}, wispr }) {
+export default function VoiceHome({ status, t, lang, session, meta, voice, onMic, onPhoto, send, busy, languages, more = [], speakLang = null, onLang, onSection, profile = null, askProfile = false, onProfile, rescue = null, onSpeak, onCheckFraud, translated = {}, wispr }) {
   const [padho, setPadho] = useState(false);
   const [kit, setKit] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -318,7 +319,11 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
           </button>
         </div>
 
-        <p className="text-xl font-semibold text-mitti-700">{voice.busy ? t.wisprWriting : voice.listening ? (voice.engine === 'wispr' ? t.wisprListening : t.micListening) : wispr?.on ? (lang === 'en' ? 'Speak with Wispr Flow' : 'Wispr Flow से बोलिए') : t.micCta}</p>
+        <p className="flex items-center gap-3 text-xl font-semibold text-mitti-700" role="status" aria-live="polite">
+          {status?.tone === 'work' && <span className="h-4 w-4 animate-spin rounded-full border-2 border-hara-200 border-t-hara-600" aria-hidden />}
+          <span>{status && status.id !== 'ready' && status.id !== 'listening' ? status.text : voice.listening ? (voice.engine === 'wispr' ? t.wisprListening : t.micListening) : wispr?.on ? (lang === 'en' ? 'Speak with Wispr Flow' : 'Wispr Flow से बोलिए') : t.micCta}</span>
+          {status?.id === 'speaking' && <button type="button" onClick={stopSpeaking} className="rounded-full bg-hara-600 px-3 py-1 text-[15px] font-bold text-white">■ {lang === 'en' ? 'Stop' : 'रोकें'}</button>}
+        </p>
         {voice.listening && voice.interim && <p className="mt-1 max-w-md text-mitti-600" aria-live="polite">“{voice.interim}”</p>}
         {!voice.listening && !voice.busy && <TrySaying lang={lang} />}
         {wispr && <VoiceSwitch lang={lang} wispr={wispr} voice={voice} />}
@@ -369,7 +374,7 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
             <div className="mb-3 flex items-center gap-3">
               {lastUser.photo && <img src={lastUser.photo} alt="" className="h-16 w-16 rounded-2xl object-cover" />}
               {lastUser.text !== '📷' && <p className="text-[15px] font-medium text-mitti-500">“{lastUser.text}”</p>}
-              {lastUser.via === 'wispr' && <span className="shrink-0 rounded-full bg-lilac-600 px-2.5 py-0.5 text-[12px] font-bold text-white">🟣 Wispr Flow</span>}
+              <InputBadge via={lastUser.via} lang={lang} />
             </div>
           )}
           <div className="flex items-start gap-3">
@@ -398,4 +403,13 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
       <p className="mt-3 text-center text-[13px] text-mitti-500">Weather data: Open-Meteo.com (CC BY 4.0)</p>
     </div>
   );
+}
+
+/** How the farmer's words arrived, said only as far as it is known (the server checks Wispr Flow). */
+function InputBadge({ via, lang }) {
+  const en = lang === 'en';
+  if (via === 'wispr') return <span className="shrink-0 rounded-full bg-lilac-600 px-2.5 py-0.5 text-[12px] font-bold text-white" title={en ? 'Transcribed by the Wispr Flow API' : 'Wispr Flow API ने लिखा'}>🟣 Wispr Flow</span>;
+  if (via === 'mic') return <span className="shrink-0 rounded-full bg-paper-100 px-2.5 py-0.5 text-[12px] font-semibold text-mitti-600">🎙️ {en ? 'device mic' : 'फ़ोन का माइक'}</span>;
+  if (via === 'burst') return <span className="shrink-0 rounded-full bg-paper-100 px-2.5 py-0.5 text-[12px] font-semibold text-mitti-600" title={en ? 'Arrived all at once: Wispr Flow dictation or a paste' : 'एक साथ आया: Wispr Flow से बोला या चिपकाया'}>{en ? 'dictated or pasted' : 'बोलकर लिखा या चिपकाया'}</span>;
+  return null;
 }

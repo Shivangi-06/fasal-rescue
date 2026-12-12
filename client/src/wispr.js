@@ -110,7 +110,7 @@ export function useWisprMic({ lang, app = 'farmer', onFinal, onError }) {
     try {
       const text = (await wisprTranscribe(encodeWav(downsample(chunks, rate)), cb.current.lang, cb.current.app)).trim();
       setPhase('idle');
-      if (text) cb.current.onFinal?.(text);
+      if (text) cb.current.onFinal?.(text, 'wispr'); // transcribed by the Wispr Flow API (the server checks this)
       else cb.current.onError?.('no-speech');
     } catch (err) {
       setPhase('idle');

@@ -121,3 +121,22 @@ test('Kisan Mitra desk: bookings, confirm on the farmers\' behalf, and a follow-
     srv.close();
   }
 });
+
+test('a message is marked "Wispr Flow" only when Wispr Flow really transcribed it; otherwise mic or dictated/pasted', async () => {
+  const said = 'Kanke mein do acre dhaan, harvester chahiye kal tak';
+  const fakeFetch = async () => ({ ok: true, status: 200, json: async () => ({ id: 'x', text: said, detected_language: 'hi', total_time: 300 }) });
+  const { srv, call } = server({ fetch: fakeFetch, wispr: { key: 'test-key', url: WISPR_URL } });
+  try {
+    const s = (await call('/api/sessions', { lang: 'hi' })).body;
+    // claimed Wispr Flow, but never transcribed by it: stored as a dictated/pasted burst
+    await call(`/api/sessions/${s.id}/messages`, { text: 'namkum mein gehun', via: 'wispr' });
+    // really transcribed by Wispr Flow first
+    assert.equal((await call('/api/voice/transcribe', { audio: WAV, lang: 'hi' })).body.text, said);
+    await call(`/api/sessions/${s.id}/messages`, { text: said, via: 'wispr' });
+    await call(`/api/sessions/${s.id}/messages`, { text: 'haan', via: 'mic' });
+    const mine = (await call(`/api/sessions/${s.id}`)).body.transcript.filter((m) => m.role === 'user');
+    assert.deepEqual(mine.map((m) => m.via), ['burst', 'wispr', 'mic']);
+  } finally {
+    srv.close();
+  }
+});

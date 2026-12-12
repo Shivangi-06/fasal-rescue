@@ -87,6 +87,20 @@ export function createApp({ storeFile = null, staticDir = null, svc = null, rate
     return s;
   };
 
+  // text Wispr Flow really transcribed (built-in mic), kept briefly so a message can be
+  // marked "spoken through Wispr Flow" only when that is established, never on the client's word
+  const wisprHeard = new Map();
+  const heardKey = (t) => String(t || '').normalize('NFC').trim().toLowerCase();
+  const rememberWispr = (text) => {
+    const now = Date.now();
+    for (const [k, at] of wisprHeard) if (now - at > 120000) wisprHeard.delete(k);
+    if (text) wisprHeard.set(heardKey(text), now);
+  };
+  const inputMethod = (claimed, text) => {
+    if (claimed === 'wispr') return wisprHeard.has(heardKey(text)) ? 'wispr' : 'burst';
+    return ['mic', 'burst'].includes(claimed) ? claimed : undefined;
+  };
+
   // a provider booked by one farmer is not offered to another until the job is done
   db.busyFor = (sessionId) => busyProviders(store.all(), sessionId);
 
@@ -235,10 +249,11 @@ export function createApp({ storeFile = null, staticDir = null, svc = null, rate
       }
       const before = s.transcript.length;
       const { reply, kind } = await respond(s, text, db, services, { tile: req.body?.tile === true });
-      // spoken through Wispr Flow (Wispr Flow mode): mark the farmer's message
-      if (req.body?.via === 'wispr') {
+      // how the words arrived: Wispr Flow (verified above), the device mic, or a dictated/pasted burst
+      const via = inputMethod(req.body?.via, text);
+      if (via) {
         const mine = s.transcript.slice(before).find((m) => m.role === 'user');
-        if (mine) mine.via = 'wispr';
+        if (mine) mine.via = via;
       }
       live.sync(s);
       store.save(s);
@@ -328,6 +343,7 @@ export function createApp({ storeFile = null, staticDir = null, svc = null, rate
     const lang = isLang(req.body?.lang) || wisprLang(req.body?.lang) ? req.body.lang : 'hi'; // any Wispr Flow language
     try {
       const out = await transcribe(wispr, services.fetch, { audio: req.body.audio, lang, dictionary, appName: req.body?.app === 'mitra' ? 'Bolo Kisan · Kisan Mitra desk' : 'Bolo Kisan' });
+      rememberWispr(out.text);
       res.json({ ...out, engine: 'wispr-flow' });
     } catch (err) {
       console.error('[wispr] transcription failed:', err.message);

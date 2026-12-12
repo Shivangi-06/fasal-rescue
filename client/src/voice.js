@@ -34,7 +34,7 @@ export function useSpeechRecognition({ speechLang, onFinal, onError }) {
       cbRef.current.onError?.('unsupported');
       return;
     }
-    stopSpeaking();
+    stopSpeaking(); // never listen while the app is talking: its own voice would be heard as the farmer's
     // an old session still closing: detach it so its late "end" can't cut the new one short
     const old = recRef.current;
     if (old) { old.onend = null; old.onerror = null; old.onresult = null; try { old.abort(); } catch { /* already closed */ } }
@@ -68,7 +68,7 @@ export function useSpeechRecognition({ speechLang, onFinal, onError }) {
         setListening(false);
         setInterim('');
         const text = (finalRef.current || heard).trim();
-        if (text) cbRef.current.onFinal?.(text);
+        if (text) cbRef.current.onFinal?.(text, 'mic'); // heard by the device's own recogniser
       };
       recRef.current = rec;
       try {
@@ -98,8 +98,25 @@ export function useVoiceInput({ wispr, lang, speechLang, app, onFinal, onError }
 }
 
 // ---------------------------------------------------------------- text-to-speech
+// who is listening for "the app started / stopped talking" (the status line, the stop button)
+const speakingSubs = new Set();
+let speakingNow = false;
+function setSpeaking(v) {
+  if (speakingNow === v) return;
+  speakingNow = v;
+  speakingSubs.forEach((fn) => fn(v));
+}
+export const isSpeaking = () => speakingNow;
+/** True while the app is reading a reply aloud. */
+export function useSpeaking() {
+  const [v, setV] = useState(speakingNow);
+  useEffect(() => { speakingSubs.add(setV); return () => speakingSubs.delete(setV); }, []);
+  return v;
+}
+
 export function stopSpeaking() {
   if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel();
+  setSpeaking(false);
 }
 
 // Marathi text reads well with a Hindi voice (same script); no other fallbacks.
@@ -132,10 +149,20 @@ export function speak(text, lang, speechCode, { onEnd } = {}) {
   u.lang = voice?.lang || speechCode || 'hi-IN';
   if (voice) u.voice = voice;
   u.rate = lang === 'en' ? 1 : 0.95;
-  if (onEnd) {
-    u.onend = onEnd;
-    u.onerror = onEnd;
-  }
+  // some browsers never fire "end" on long replies: a watchdog calls it once speech has really stopped
+  let ended = false;
+  const done = () => {
+    if (ended) return;
+    ended = true;
+    clearInterval(watch);
+    setSpeaking(false);
+    onEnd?.();
+  };
+  u.onstart = () => setSpeaking(true);
+  u.onend = done;
+  u.onerror = done;
+  const watch = setInterval(() => { if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) done(); }, 700);
+  setSpeaking(true);
   window.speechSynthesis.speak(u);
   return true;
 }

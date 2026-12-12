@@ -22,7 +22,7 @@ const PHOTO_Q = {
   or: ['ଏହା କଣ?', 'ଏହି ଫସଲରେ କି ରୋଗ ହୋଇଛି?', 'ଏଥିରେ କଣ ଲେଖାଅଛି?', 'ଏହା ଠକେଇ କି?'],
 };
 
-export default function Composer({ t, voice, onMic, onSend, busy, notice, onDismiss, handsFree, onHandsFree, photo, onPickPhoto, onClearPhoto, wisprOn = false, lang = 'hi', reading = false, lift = false }) {
+export default function Composer({ t, voice, onMic, onSend, busy, notice, onDismiss, handsFree, onHandsFree, photo, onPickPhoto, onClearPhoto, wisprOn = false, lang = 'hi', reading = false, lift = false, status = null, onStopSpeaking, stopWord = 'Stop', resendWord = null }) {
   const [text, setText] = useState('');
   const [autoSending, setAutoSending] = useState(false);
   const timer = useRef(null);
@@ -62,6 +62,7 @@ export default function Composer({ t, voice, onMic, onSend, busy, notice, onDism
           <div role="alert" className={`rise mb-2 flex items-center gap-3 rounded-2xl px-4 py-2.5 text-[15px] shadow-lg ${noticeTone}`}>
             <span>{notice.text}</span>
             {notice.retry && <button className="font-bold underline" onClick={onMic}>{t.retry}</button>}
+            {notice.resend && <button className="shrink-0 rounded-full bg-white/20 px-3 py-1 font-bold" onClick={() => { onDismiss(); onSend(notice.resend); }}>{resendWord || t.retry}</button>}
             <button className="ml-auto" onClick={onDismiss} aria-label="Dismiss">✕</button>
           </div>
         )}
@@ -85,6 +86,7 @@ export default function Composer({ t, voice, onMic, onSend, busy, notice, onDism
             <span className="h-2 w-2 animate-pulse rounded-full bg-hara-600" aria-hidden />{lang === 'en' ? 'Reading the photo…' : 'फोटो पढ़ रहा हूं…'}
           </p>
         )}
+        {status && !notice && <StatusLine status={status} onStop={onStopSpeaking} stopWord={stopWord} />}
         {wisprOn && (
           <p className="mb-1.5 ml-3 inline-flex items-center gap-2 rounded-full bg-lilac-600 px-3 py-1 text-[13px] font-semibold text-white shadow-md">
             <span className="h-2 w-2 animate-pulse rounded-full bg-white" aria-hidden />Wispr Flow · {wisprKey(lang)}
@@ -175,6 +177,28 @@ export default function Composer({ t, voice, onMic, onSend, busy, notice, onDism
           </button>
         </form>
       </div>
+    </div>
+  );
+}
+
+const TONE = {
+  live: 'bg-genda-100 text-hara-900',
+  work: 'bg-white text-mitti-700',
+  wait: 'bg-white text-mitti-700',
+  done: 'bg-hara-100 text-hara-800',
+  off: 'bg-kumkum-600 text-paper-50',
+};
+/** What the conversation is doing now, and what the farmer can say next. */
+export function StatusLine({ status, onStop, stopWord }) {
+  return (
+    <div role="status" aria-live="polite" className={`mb-2 ml-1 inline-flex max-w-full items-center gap-2 rounded-full py-1.5 pl-3 pr-1.5 text-[15px] font-semibold shadow ring-1 ring-paper-200 ${TONE[status.tone]}`}>
+      {status.tone === 'work' ? <span className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-hara-200 border-t-hara-600" aria-hidden />
+        : status.id === 'speaking' || status.id === 'listening' ? <span className="wave h-3.5 shrink-0" aria-hidden><span /><span /><span /></span>
+        : <span className={`h-2 w-2 shrink-0 rounded-full ${status.tone === 'done' ? 'bg-hara-600' : status.tone === 'off' ? 'bg-paper-50' : 'bg-genda-500'}`} aria-hidden />}
+      <span className="truncate pr-1.5">{status.text}</span>
+      {status.id === 'speaking' && onStop && (
+        <button type="button" onClick={onStop} className="shrink-0 rounded-full bg-hara-600 px-3 py-1 text-[14px] font-bold text-white">■ {stopWord}</button>
+      )}
     </div>
   );
 }
