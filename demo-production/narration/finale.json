@@ -1,0 +1,90 @@
+{
+ "voices": {
+  "narrator": [
+   "hf_alpha",
+   "en-us"
+  ],
+  "sunil": [
+   "hm_omega",
+   "hi"
+  ],
+  "ramesh": [
+   "hm_psi",
+   "hi"
+  ],
+  "meena": [
+   "hf_beta",
+   "hi"
+  ]
+ },
+ "lines": {
+  "n_open": [
+   "narrator",
+   "Four months of hard work. One night to save it. For Sunil, a farmer in Jharkhand, an approaching storm could put an entire season's income at risk. He doesn't need another complicated application. He needs someone to listen, understand, and act. Meet Bolo Kisan."
+  ],
+  "n_begin": [
+   "narrator",
+   "Bolo Kisan began as Fasal Rescue, one button for a harvest emergency, and grew to connect farmers, machine owners and village helpers. It starts silent, in ten Indian languages."
+  ],
+  "c_s1": [
+   "sunil",
+   "कल सुबह भारी बारिश है, मेरा दो एकड़ गेहूं कांके में खड़ा है, हार्वेस्टर चाहिए कल तक।"
+  ],
+  "n_s1": [
+   "narrator",
+   "Wispr Flow turns speech into text. Bolo Kisan turns that text into action: crop, land, village, machine and deadline, read back before anything happens."
+  ],
+  "c_s2": [
+   "sunil",
+   "दो नहीं, तीन एकड़ है।"
+  ],
+  "n_s2": [
+   "narrator",
+   "One field changes, by voice. Nothing is retyped."
+  ],
+  "c_s3": [
+   "sunil",
+   "हां, सही है।"
+  ],
+  "n_s3": [
+   "narrator",
+   "Now it checks every harvester, in order. Can they finish before the rain? Are they available right now? Who arrives first? Only then, who is cheapest. And it says why it chose Ramesh."
+  ],
+  "c_s4": [
+   "sunil",
+   "हां, कन्फर्म कर दो।"
+  ],
+  "c_r1": [
+   "ramesh",
+   "हां, आ रहा हूं।"
+  ],
+  "n_s4": [
+   "narrator",
+   "Ramesh gets the job on his phone, and answers by voice. Sunil sees it at once."
+  ],
+  "c_m1": [
+   "meena",
+   "रामू जी, कांके, धान तीन एकड़, कल तक हार्वेस्टर चाहिए।"
+  ],
+  "n_m1": [
+   "narrator",
+   "Meena, a Kisan Mitra, books for another farmer from her desk. Ramesh is already taken, so he is never offered twice."
+  ],
+  "n_rec": [
+   "narrator",
+   "Real life doesn't always follow a plan. When a provider cancels, Bolo Kisan finds another available option, explains the change, and asks the farmer before proceeding."
+  ],
+  "c_s6": [
+   "sunil",
+   "हां, बैकअप भेज दो।"
+  ],
+  "n_evid": [
+   "narrator",
+   "Underneath is our own language engine, with deadline-aware matching and recovery, checked by a hundred and forty-five automated tests. The core rescue needs no paid A.I."
+  ],
+  "n_close": [
+   "narrator",
+   "We started with one farmer, one storm and one urgent request. Today, Bolo Kisan brings farmers, service providers and village helpers together through something they already know how to use: their voice. Because India doesn't need to learn how to use technology. Technology needs to learn how to listen to India."
+  ]
+ }
+}

@@ -30,7 +30,7 @@
 | Farmer | Sunil, Kanke (Jharkhand), wheat, says 2 acres then corrects to **3** |
 | Rain | Tomorrow 10 AM (forecast at 6 PM: 16 hours) |
 | Picked | **Ramesh Mahto**, Kanke, 3 km, arrives ~40 min, ₹6,600, open on the app |
-| Backup after cancel | **Anil Munda**, Ormanjhi, ~99 min, ₹7,200 |
+| Backup after cancel | The next harvester that still beats the rain, picked live: **Anil Munda** (Ormanjhi, ~99 min, ₹7,200) or **Suresh Oraon** (Bero, ~188 min, ₹6,000) depending on timing. Read the name off the screen. |
 | Meena's farmer | Ramu ji, Kanke, paddy 3 acres: gets a different harvester, never Ramesh |
 
 **Sentences** (also usable as typed fallbacks; copy them into Notepad beforehand):
@@ -51,7 +51,7 @@
 | **1:00–1:30** | *(as Sunil)* Sentence 3. "It checked every harvester: can they finish before the rain, are they online now, who arrives first, and only then who's cheapest. And it says why." | Point at **क्यों चुना** and the deadline strip. | Plan: Ramesh Mahto, 3 km, on time, ₹6,600, with reasons. |
 | **1:30–1:50** | *(as Sunil)* Sentence 4. "Ramesh is a real person on the other side, and he answers by voice too." | Hold up the phone; tap **हां, आ रहा हूं** (or say it). | Phone buzzes and reads the job aloud; Sunil's screen shows **बुक हो गया** and the tracker. |
 | **1:50–2:15** | "Meena helps forty families. She dictates for another farmer, and the system will never give her Ramesh, because Ramesh is already booked." | Tab 2: Wispr Flow sentence 5 → **बुकिंग बनाएं** → **सबकी बुकिंग पक्की करें**. | Ramu ji booked with a **different** harvester. |
-| **2:15–2:45** | "Now the worst case: Ramesh's machine breaks at night." *(on phone)* Then *(as Sunil)* sentence 6. "It didn't just say sorry. It found the next harvester that still beats the rain, and booked it when Sunil said yes." | Phone: **✕ नहीं आ पाऊंगा**. Back on tab 1, say sentence 6. | Sunil hears: *Ramesh Mahto ने बुकिंग रद्द कर दी। बैकअप मिला: Anil Munda…*; tracker shows Ramesh crossed out, Anil booked. |
+| **2:15–2:45** | "Now the worst case: Ramesh's machine breaks at night." *(on phone)* Then *(as Sunil)* sentence 6. "It didn't just say sorry. It found the next harvester that still beats the rain, and booked it when Sunil said yes." | Phone: **✕ नहीं आ पाऊंगा**. Back on tab 1, say sentence 6. | Sunil hears: *Ramesh Mahto ने बुकिंग रद्द कर दी। बैकअप मिला: …* (name read live); tracker shows Ramesh crossed out, the backup booked. |
 | **2:45–3:00** | "Ten Indian languages understood directly, a farmer, a machine owner and a village helper on one engine, 145 automated tests, and no AI key required. Bolo Kisan: बस बोलिए, काम हो जाएगा." | *(Optional, only if Bengali was heard in rehearsal: tap the header language → বাংলা and let one line play.)* | Final screen. |
 
 **If you're behind at 2:15:** skip Meena and go straight to the cancellation. It is the strongest moment.

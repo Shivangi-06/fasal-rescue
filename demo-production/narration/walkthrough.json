@@ -1,0 +1,150 @@
+{
+ "voices": {
+  "narrator": [
+   "hf_alpha",
+   "en-us"
+  ],
+  "sunil": [
+   "hm_omega",
+   "hi"
+  ],
+  "ramesh": [
+   "hm_psi",
+   "hi"
+  ],
+  "meena": [
+   "hf_beta",
+   "hi"
+  ]
+ },
+ "lines": {
+  "n_open": [
+   "narrator",
+   "Four months of hard work. One night to save it. For Sunil, a farmer in Jharkhand, an approaching storm could put an entire season's income at risk. He doesn't need another complicated application. He needs someone to listen, understand, and act. Meet Bolo Kisan."
+  ],
+  "c_s4": [
+   "sunil",
+   "हां, कन्फर्म कर दो।"
+  ],
+  "c_r1": [
+   "ramesh",
+   "हां, आ रहा हूं।"
+  ],
+  "c_m1": [
+   "meena",
+   "रामू जी, कांके, धान तीन एकड़, कल तक हार्वेस्टर चाहिए।"
+  ],
+  "n_rec": [
+   "narrator",
+   "Real life doesn't always follow a plan. When a provider cancels, Bolo Kisan finds another available option, explains the change, and asks the farmer before proceeding."
+  ],
+  "c_s6": [
+   "sunil",
+   "हां, बैकअप भेज दो।"
+  ],
+  "n_close": [
+   "narrator",
+   "We started with one farmer, one storm and one urgent request. Today, Bolo Kisan brings farmers, service providers and village helpers together through something they already know how to use: their voice. Because India doesn't need to learn how to use technology. Technology needs to learn how to listen to India."
+  ],
+  "n_w_onboard": [
+   "narrator",
+   "The first screen stays silent. One greeting rotates through the languages, and any language can be heard before it is chosen. Then three roles: the farmer, the Seva Saathi who provides machines or labour, and the Kisan Mitra, a village helper. A name and a village, with no password and no phone number, a short tour, and the home screen greets Sunil by name."
+  ],
+  "n_w_desk": [
+   "narrator",
+   "On a laptop or a projector, the layout changes: a menu on the left, voice on one side, and the rescue and four services on the other."
+  ],
+  "c_hing": [
+   "sunil",
+   "अम्म, कल सुबह बारिश होने वाली है, मेरे दो एकड़, नहीं नहीं, तीन एकड़ गेहूं हैं, हार्वेस्टर चाहिए और चार मज़दूर भी, कांके में।"
+  ],
+  "n_w_wispr": [
+   "narrator",
+   "This is how a farmer really talks: a filler, and a correction halfway through. Wispr Flow is built to clean that up, so the text says three acres. Wispr Flow turns speech into text. Bolo Kisan turns that text into action."
+  ],
+  "n_w_rescue": [
+   "narrator",
+   "Bolo Kisan reads it back: wheat, three acres, Kanke, a harvester and four labourers, by tomorrow. After a yes, it builds one plan across providers, with arrival, finishing time, reasons and cost: eleven thousand four hundred rupees in all, simulated. Nothing is booked until Sunil confirms, and My Tasks keeps the running request."
+  ],
+  "n_w_rank": [
+   "narrator",
+   "Every option is ranked by four questions, in order. Can they finish before the deadline? Are they available now? Who arrives first? Only then, the price. The cheapest harvester in our sample data would arrive hours later, so it is not chosen."
+  ],
+  "n_w_vcancel": [
+   "narrator",
+   "He can cancel by voice too. Bolo Kisan asks once, then releases every provider."
+  ],
+  "n_w_seva": [
+   "narrator",
+   "On the other side, Ramesh's Seva Saathi app shows the job: village, crop, acres and his earnings. He accepts by voice, and Sunil's screen updates at once."
+  ],
+  "n_w_nodouble": [
+   "narrator",
+   "When Meena books for another farmer, availability is checked again at the moment of yes. Ramesh is taken, so a different harvester is offered. There is no double booking."
+  ],
+  "n_w_mitra": [
+   "narrator",
+   "Meena can also dictate for several farmers at once. Bolo Kisan separates them, Geeta Devi in Bero and Mohan ji in Ormanjhi, and books each one. One helper can bring this to families who cannot use a smartphone themselves."
+  ],
+  "n_w_yojana": [
+   "narrator",
+   "Yojana Mitra asks at most two short questions, land and age, then lists schemes that may fit, with the documents needed and where to apply. It never promises eligibility or approval."
+  ],
+  "n_w_fraud": [
+   "narrator",
+   "A message asking for an O.T.P. is flagged at once as a scam, explained in plain words, with the nineteen thirty cyber-crime helpline."
+  ],
+  "n_w_msp": [
+   "narrator",
+   "A trader offers two thousand rupees for wheat. Bolo Kisan compares it with the official support price for this season, two thousand five hundred and eighty-five, and shows the gap. Market prices are not live here; it points to e-NAM and Agmarknet."
+  ],
+  "n_w_camera": [
+   "narrator",
+   "The camera assistant reads a photo of a message on the phone itself. This sample scam text is read and checked, and the same warning appears."
+  ],
+  "n_w_claim": [
+   "narrator",
+   "For crop insurance, it gathers the crop, the date and the area, explains the seventy-two hour reporting rule, and prepares a claim letter to print or share. It does not file a real claim."
+  ],
+  "n_w_arzi": [
+   "narrator",
+   "The application writer turns a spoken complaint into a formal letter to the right office, here the electricity sub-division, ready to copy, print, share, or change by voice."
+  ],
+  "n_w_khata": [
+   "narrator",
+   "The account book records spending and income by voice, and keeps the running total: fifteen thousand earned, twelve hundred spent, thirteen thousand eight hundred saved."
+  ],
+  "n_w_sehat": [
+   "narrator",
+   "For an emergency like pesticide poisoning, it gives safe first steps and the one-oh-eight and one-one-two helplines, and says clearly that it is not a doctor."
+  ],
+  "n_w_crop": [
+   "narrator",
+   "Crop questions get practical first guidance, and a pointer to the Krishi Vigyan Kendra and the Kisan Call Centre."
+  ],
+  "n_w_kcc": [
+   "narrator",
+   "Kisan Credit Card: the interest rate, the collateral-free limit, the documents, and where to go."
+  ],
+  "n_w_learn": [
+   "narrator",
+   "Play and learn: short lessons on fraud, insurance and safety, and a language course with pictures, listening and matching, with X.P., hearts and streaks. A wrong answer is corrected, gently."
+  ],
+  "n_w_lang": [
+   "narrator",
+   "Every screen follows the chosen language. In Bengali, the screen, the understanding and the reply are all Bengali. Speech is layered: bundled clips for fixed sentences, the device's own voice, the optional Sarvam voice, and otherwise a clear note. Never Hindi in place of Bengali. Voice settings show what this device can speak, with test, replay, stop and speed."
+  ],
+  "n_w_profile": [
+   "narrator",
+   "The profile also has role switching, the guide, and delete my data, which removes the conversation from the server."
+  ],
+  "n_w_pages": [
+   "narrator",
+   "There is an impact view that counts conversations on this server, and today, as it says itself, those are demo and test conversations. There is also a page with codes to open the app on a phone, and the interactive story."
+  ],
+  "n_w_evid": [
+   "narrator",
+   "Under the hood: one hundred and forty-five automated server tests, and fifty-four browser checks of voice routing using a simulated speech engine. That is not the same as listening; audible checks happen on real devices. Three connected roles, ten core languages, our own language engine, deadline-aware matching, no double booking, and recovery from cancellations. The core rescue needs no paid A.I.; the Sarvam voice, A.I. translation and the Wispr Flow key are optional."
+  ]
+ }
+}

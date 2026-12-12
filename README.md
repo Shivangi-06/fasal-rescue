@@ -58,6 +58,9 @@ More detail:
 - Real-device rehearsal: [`docs/REHEARSAL_CHECKLIST.md`](docs/REHEARSAL_CHECKLIST.md)
 - Simulated-browser voice checks: `python3 qa/voice_sim.py` (Playwright; starts its own server on :8790)
 
+### Demo videos
+A 3-minute finale video and a 9-minute walkthrough, both recorded from the real app with AI narration, are in [`demo-production/`](demo-production/README.md), with the scripts to regenerate them.
+
 ### Tests
 ```bash
 cd server && npm install && npm test

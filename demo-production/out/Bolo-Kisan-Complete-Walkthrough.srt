@@ -1,0 +1,496 @@
+1
+00:00:04,000 --> 00:00:05,612
+Four months of hard work.
+
+2
+00:00:05,662 --> 00:00:07,009
+One night to save it.
+
+3
+00:00:07,059 --> 00:00:09,203
+For Sunil, a farmer in Jharkhand,
+
+4
+00:00:09,253 --> 00:00:13,526
+an approaching storm could put an entire season's income at risk.
+
+5
+00:00:13,576 --> 00:00:16,718
+He doesn't need another complicated application.
+
+6
+00:00:16,768 --> 00:00:19,910
+He needs someone to listen, understand, and act.
+
+7
+00:00:19,960 --> 00:00:20,974
+Meet Bolo Kisan.
+
+8
+00:00:22,224 --> 00:00:23,999
+The first screen stays silent.
+
+9
+00:00:24,049 --> 00:00:26,616
+One greeting rotates through the languages,
+
+10
+00:00:26,666 --> 00:00:29,658
+and any language can be heard before it is chosen.
+
+11
+00:00:29,708 --> 00:00:30,693
+Then three roles:
+
+12
+00:00:30,743 --> 00:00:34,344
+the farmer, the Seva Saathi who provides machines or labour,
+
+13
+00:00:34,394 --> 00:00:36,656
+and the Kisan Mitra, a village helper.
+
+14
+00:00:36,706 --> 00:00:41,098
+A name and a village, with no password and no phone number, a short tour,
+
+15
+00:00:41,148 --> 00:00:43,593
+and the home screen greets Sunil by name.
+
+16
+00:00:52,786 --> 00:00:55,958
+On a laptop or a projector, the layout changes:
+
+17
+00:00:56,008 --> 00:00:58,564
+a menu on the left, voice on one side,
+
+18
+00:00:58,614 --> 00:01:01,717
+and the rescue and four services on the other.
+
+19
+00:01:03,167 --> 00:01:12,397
+Sunil: अम्म, कल सुबह बारिश होने वाली है, मेरे दो एकड़, नहीं नहीं, तीन एकड़ गेहूं हैं, हार्वेस्टर चाहिए और चार मज़दूर भी, कांके में।
+Umm, heavy rain tomorrow morning, my two acres, no no, three acres of wheat, need a harvester and four labourers too, in Kanke.
+
+20
+00:01:12,767 --> 00:01:14,970
+This is how a farmer really talks:
+
+21
+00:01:15,020 --> 00:01:17,819
+a filler, and a correction halfway through.
+
+22
+00:01:17,869 --> 00:01:22,259
+Wispr Flow is built to clean that up, so the text says three acres.
+
+23
+00:01:22,309 --> 00:01:24,512
+Wispr Flow turns speech into text.
+
+24
+00:01:24,562 --> 00:01:27,096
+Bolo Kisan turns that text into action.
+
+25
+00:01:31,146 --> 00:01:32,750
+Bolo Kisan reads it back:
+
+26
+00:01:32,800 --> 00:01:37,449
+wheat, three acres, Kanke, a harvester and four labourers, by tomorrow.
+
+27
+00:01:37,499 --> 00:01:41,617
+After a yes, it builds one plan across providers, with arrival,
+
+28
+00:01:41,667 --> 00:01:43,801
+finishing time, reasons and cost:
+
+29
+00:01:43,851 --> 00:01:47,374
+eleven thousand four hundred rupees in all, simulated.
+
+30
+00:01:47,424 --> 00:01:49,955
+Nothing is booked until Sunil confirms,
+
+31
+00:01:50,005 --> 00:01:52,536
+and My Tasks keeps the running request.
+
+32
+00:01:53,786 --> 00:01:57,000
+Every option is ranked by four questions, in order.
+
+33
+00:01:57,050 --> 00:01:59,304
+Can they finish before the deadline?
+
+34
+00:01:59,354 --> 00:02:00,776
+Are they available now?
+
+35
+00:02:00,826 --> 00:02:01,928
+Who arrives first?
+
+36
+00:02:01,978 --> 00:02:03,272
+Only then, the price.
+
+37
+00:02:03,322 --> 00:02:07,560
+The cheapest harvester in our sample data would arrive hours later,
+
+38
+00:02:07,610 --> 00:02:08,840
+so it is not chosen.
+
+39
+00:02:11,990 --> 00:02:13,956
+He can cancel by voice too.
+
+40
+00:02:14,006 --> 00:02:17,764
+Bolo Kisan asks once, then releases every provider.
+
+41
+00:02:19,694 --> 00:02:21,180
+Sunil: हां, कन्फर्म कर दो।
+Yes, confirm it.
+
+42
+00:02:29,006 --> 00:02:30,236
+Ramesh: हां, आ रहा हूं।
+Yes, I am coming.
+
+43
+00:02:30,986 --> 00:02:34,990
+On the other side, Ramesh's Seva Saathi app shows the job:
+
+44
+00:02:35,040 --> 00:02:37,646
+village, crop, acres and his earnings.
+
+45
+00:02:37,696 --> 00:02:41,560
+He accepts by voice, and Sunil's screen updates at once.
+
+46
+00:02:42,810 --> 00:02:46,643
+Meena: रामू जी, कांके, धान तीन एकड़, कल तक हार्वेस्टर चाहिए।
+Ramu ji, Kanke, three acres of paddy, needs a harvester by tomorrow.
+
+47
+00:02:49,894 --> 00:02:52,116
+When Meena books for another farmer,
+
+48
+00:02:52,166 --> 00:02:55,334
+availability is checked again at the moment of yes.
+
+49
+00:02:55,384 --> 00:02:58,679
+Ramesh is taken, so a different harvester is offered.
+
+50
+00:02:58,729 --> 00:03:00,383
+There is no double booking.
+
+51
+00:03:10,971 --> 00:03:12,564
+Sunil: हां, बैकअप भेज दो।
+Yes, send the backup.
+
+52
+00:03:13,714 --> 00:03:16,397
+Real life doesn't always follow a plan.
+
+53
+00:03:16,447 --> 00:03:21,092
+When a provider cancels, Bolo Kisan finds another available option,
+
+54
+00:03:21,142 --> 00:03:25,227
+explains the change, and asks the farmer before proceeding.
+
+55
+00:03:27,377 --> 00:03:30,835
+Meena can also dictate for several farmers at once.
+
+56
+00:03:30,885 --> 00:03:35,720
+Bolo Kisan separates them, Geeta Devi in Bero and Mohan ji in Ormanjhi,
+
+57
+00:03:35,770 --> 00:03:37,027
+and books each one.
+
+58
+00:03:37,077 --> 00:03:42,324
+One helper can bring this to families who cannot use a smartphone themselves.
+
+59
+00:03:45,474 --> 00:03:49,570
+Yojana Mitra asks at most two short questions, land and age,
+
+60
+00:03:49,620 --> 00:03:54,959
+then lists schemes that may fit, with the documents needed and where to apply.
+
+61
+00:03:55,009 --> 00:03:57,861
+It never promises eligibility or approval.
+
+62
+00:04:16,308 --> 00:04:18,500
+A message asking for an O.T.P.
+
+63
+00:04:18,550 --> 00:04:22,611
+is flagged at once as a scam, explained in plain words,
+
+64
+00:04:22,661 --> 00:04:26,050
+with the nineteen thirty cyber-crime helpline.
+
+65
+00:04:29,200 --> 00:04:32,154
+A trader offers two thousand rupees for wheat.
+
+66
+00:04:32,204 --> 00:04:36,791
+Bolo Kisan compares it with the official support price for this season,
+
+67
+00:04:36,841 --> 00:04:40,775
+two thousand five hundred and eighty-five, and shows the gap.
+
+68
+00:04:40,825 --> 00:04:45,086
+Market prices are not live here; it points to e-NAM and Agmarknet.
+
+69
+00:04:49,036 --> 00:04:53,317
+The camera assistant reads a photo of a message on the phone itself.
+
+70
+00:04:53,367 --> 00:04:57,903
+This sample scam text is read and checked, and the same warning appears.
+
+71
+00:05:09,430 --> 00:05:13,470
+For crop insurance, it gathers the crop, the date and the area,
+
+72
+00:05:13,520 --> 00:05:16,392
+explains the seventy-two hour reporting rule,
+
+73
+00:05:16,442 --> 00:05:19,379
+and prepares a claim letter to print or share.
+
+74
+00:05:19,429 --> 00:05:21,327
+It does not file a real claim.
+
+75
+00:05:38,789 --> 00:05:43,782
+The application writer turns a spoken complaint into a formal letter to the
+
+76
+00:05:43,832 --> 00:05:48,960
+right office, here the electricity sub-division, ready to copy, print, share,
+
+77
+00:05:49,010 --> 00:05:50,237
+or change by voice.
+
+78
+00:06:00,172 --> 00:06:03,502
+The account book records spending and income by voice,
+
+79
+00:06:03,552 --> 00:06:05,254
+and keeps the running total:
+
+80
+00:06:05,304 --> 00:06:08,133
+fifteen thousand earned, twelve hundred spent,
+
+81
+00:06:08,183 --> 00:06:10,512
+thirteen thousand eight hundred saved.
+
+82
+00:06:20,820 --> 00:06:23,423
+For an emergency like pesticide poisoning,
+
+83
+00:06:23,473 --> 00:06:28,035
+it gives safe first steps and the one-oh-eight and one-one-two helplines,
+
+84
+00:06:28,085 --> 00:06:30,626
+and says clearly that it is not a doctor.
+
+85
+00:06:34,533 --> 00:06:37,375
+Crop questions get practical first guidance,
+
+86
+00:06:37,425 --> 00:06:41,843
+and a pointer to the Krishi Vigyan Kendra and the Kisan Call Centre.
+
+87
+00:06:47,052 --> 00:06:48,141
+Kisan Credit Card:
+
+88
+00:06:48,191 --> 00:06:53,018
+the interest rate, the collateral-free limit, the documents, and where to go.
+
+89
+00:06:58,510 --> 00:06:59,477
+Play and learn:
+
+90
+00:06:59,527 --> 00:07:02,527
+short lessons on fraud, insurance and safety,
+
+91
+00:07:02,577 --> 00:07:07,340
+and a language course with pictures, listening and matching, with X.P.,
+
+92
+00:07:07,390 --> 00:07:08,628
+hearts and streaks.
+
+93
+00:07:08,678 --> 00:07:11,068
+A wrong answer is corrected, gently.
+
+94
+00:07:23,425 --> 00:07:26,008
+Every screen follows the chosen language.
+
+95
+00:07:26,058 --> 00:07:30,634
+In Bengali, the screen, the understanding and the reply are all Bengali.
+
+96
+00:07:30,684 --> 00:07:31,790
+Speech is layered:
+
+97
+00:07:31,840 --> 00:07:35,516
+bundled clips for fixed sentences, the device's own voice,
+
+98
+00:07:35,566 --> 00:07:38,985
+the optional Sarvam voice, and otherwise a clear note.
+
+99
+00:07:39,035 --> 00:07:41,040
+Never Hindi in place of Bengali.
+
+100
+00:07:41,090 --> 00:07:45,280
+Voice settings show what this device can speak, with test, replay,
+
+101
+00:07:45,330 --> 00:07:46,244
+stop and speed.
+
+102
+00:07:47,294 --> 00:07:51,632
+The profile also has role switching, the guide, and delete my data,
+
+103
+00:07:51,682 --> 00:07:54,711
+which removes the conversation from the server.
+
+104
+00:07:55,661 --> 00:08:00,541
+There is an impact view that counts conversations on this server, and today,
+
+105
+00:08:00,591 --> 00:08:04,240
+as it says itself, those are demo and test conversations.
+
+106
+00:08:04,290 --> 00:08:08,068
+There is also a page with codes to open the app on a phone,
+
+107
+00:08:08,118 --> 00:08:09,755
+and the interactive story.
+
+108
+00:08:10,705 --> 00:08:11,677
+Under the hood:
+
+109
+00:08:11,727 --> 00:08:15,085
+one hundred and forty-five automated server tests,
+
+110
+00:08:15,135 --> 00:08:19,925
+and fifty-four browser checks of voice routing using a simulated speech
+
+111
+00:08:19,975 --> 00:08:20,402
+engine.
+
+112
+00:08:20,452 --> 00:08:25,377
+That is not the same as listening; audible checks happen on real devices.
+
+113
+00:08:25,427 --> 00:08:29,944
+Three connected roles, ten core languages, our own language engine,
+
+114
+00:08:29,994 --> 00:08:35,125
+deadline-aware matching, no double booking, and recovery from cancellations.
+
+115
+00:08:35,175 --> 00:08:39,078
+The core rescue needs no paid A.I.; the Sarvam voice, A.I.
+
+116
+00:08:39,128 --> 00:08:42,350
+translation and the Wispr Flow key are optional.
+
+117
+00:08:43,600 --> 00:08:47,416
+We started with one farmer, one storm and one urgent request.
+
+118
+00:08:47,466 --> 00:08:49,507
+Today, Bolo Kisan brings farmers,
+
+119
+00:08:49,557 --> 00:08:54,387
+service providers and village helpers together through something they already
+
+120
+00:08:54,437 --> 00:08:55,401
+know how to use:
+
+121
+00:08:55,451 --> 00:08:56,161
+their voice.
+
+122
+00:08:56,211 --> 00:08:59,837
+Because India doesn't need to learn how to use technology.
+
+123
+00:08:59,887 --> 00:09:02,942
+Technology needs to learn how to listen to India.

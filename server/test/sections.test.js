@@ -152,6 +152,12 @@ test('HTTP: picture tiles open sections; Kisan Mitra dictates an application', a
     assert.equal((await post(`/api/sessions/${s.id}/section`, { section: 'nope' })).status, 400);
     const said = await post(`/api/sessions/${s.id}/messages`, { text: 'तीन क्विंटल गेहूं छह हज़ार में बेचा' });
     assert.equal(said.body.session.transcript.at(-1).card.summary.sales, 6000);
+    // income said with "कमाई"/"मिले" after a comma is income, not an expense
+    const sold = await post(`/api/sessions/${s.id}/messages`, { text: 'धान बेचा, 15000 रुपये कमाई हुई' });
+    assert.equal(sold.body.session.transcript.at(-1).card.summary.sales, 21000);
+    assert.equal(sold.body.session.transcript.at(-1).card.summary.spent, 0);
+    const spent = await post(`/api/sessions/${s.id}/messages`, { text: 'आज खाद पर 1200 रुपये खर्च किए' });
+    assert.equal(spent.body.session.transcript.at(-1).card.summary.spent, 1200);
     const home = await post(`/api/sessions/${s.id}/section`, { section: 'home' });
     assert.equal(home.body.session.mode ?? null, null);
 

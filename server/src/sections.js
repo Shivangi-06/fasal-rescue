@@ -288,7 +288,7 @@ const KHATA_CATS = [
   { id: 'rent', w: ['किराया', 'kiraya', 'rent', 'harvester', 'हार्वेस्टर', 'tractor', 'ट्रैक्टर'], hi: 'किराया', en: 'Machine rent' },
   { id: 'power', w: ['बिजली', 'bijli', 'electricity'], hi: 'बिजली', en: 'Electricity' },
 ];
-const SALE_W = ['बेचा', 'बेची', 'बेचे', 'becha', 'bechi', 'beche', 'sold', 'बिका', 'bika', 'बिकी', 'mila', 'मिला', 'मिले', 'kamaya', 'कमाया', 'earned', 'got'];
+const SALE_W = ['बेचा', 'बेची', 'बेचे', 'becha', 'bechi', 'beche', 'sold', 'बिका', 'bika', 'बिकी', 'mila', 'मिला', 'मिले', 'kamaya', 'कमाया', 'earned', 'got', 'कमाई', 'kamai', 'kamaai', 'आमदनी', 'aamdani', 'income'];
 const SPEND_W = ['खरीदा', 'खरीदी', 'खरीदे', 'kharida', 'kharidi', 'kharide', 'bought', 'खर्च', 'kharch', 'spent', 'दिया', 'दी', 'diya', 'di ', 'diye', 'दिए', 'paid', 'लगा', 'laga', 'लगाया', 'lagaya', 'भरा', 'bhara'];
 const UDHAAR_W = ['उधार', 'udhaar', 'udhar', 'loan', 'कर्ज', 'karz', 'karj'];
 const QUERY_W = ['कितना', 'kitna', 'kitne', 'how much', 'हिसाब बताओ', 'hisaab batao', 'hisab batao', 'total', 'टोटल', 'मुनाफा', 'munafa', 'profit', 'बचत', 'bachat', 'summary'];
@@ -298,6 +298,8 @@ const QTY_RE = /(\d+(?:\.\d+)?|[\p{L}\p{M}]+)\s*(क्विंटल|quintal|k
 function khataEntries(text, lang, db) {
   const clauses = text.replace(/(\d),(\d)/g, '$1$2').split(/\s+(?:और|aur|and|फिर|phir)\s+|[,;।]/i).map((c) => c.trim()).filter(Boolean);
   const entries = [];
+  const whole = norm(text); // "धान बेचा, 15000 मिले": the amount's clause inherits the sentence's "sold"
+  const saleSentence = any(whole, SALE_W) && !any(whole, SPEND_W);
   for (const c of clauses) {
     const t = norm(c);
     const nums = amounts(c);
@@ -314,7 +316,7 @@ function khataEntries(text, lang, db) {
     if (!amount) continue;
     const ext = extract(c, { villages: db.villages, lang });
     const cat = KHATA_CATS.find((k) => any(t, k.w));
-    let type = any(t, UDHAAR_W) ? 'loan' : any(t, SALE_W) && !cat ? 'sale' : any(t, SPEND_W) || cat ? 'expense' : ext.crop ? 'sale' : 'expense';
+    let type = any(t, UDHAAR_W) ? 'loan' : any(t, SALE_W) && !cat ? 'sale' : any(t, SPEND_W) || cat ? 'expense' : ext.crop || saleSentence ? 'sale' : 'expense';
     if (type === 'loan' && any(t, ['दिया', 'diya', 'gave', 'lent'])) type = 'lent';
     const item = type === 'sale' ? (ext.crop || c.split(/\s+/).find((w) => /\p{L}/u.test(w)) || '') : cat ? cat.id : '';
     entries.push({ type, amount, qty, unit, item, crop: ext.crop || null, label: cat ? L(lang, cat) : null, text: c.slice(0, 80), at: Date.now() });
