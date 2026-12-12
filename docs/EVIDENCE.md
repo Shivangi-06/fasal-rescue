@@ -60,11 +60,12 @@ Session state lives on the server (`store.js`), so a refresh, a second device or
 
 ## 3. Tests
 
-**115 automated tests, all passing** (`cd server && npm test`, node:test, under a minute). Selected:
+**135 automated tests, all passing** (`cd server && npm test`, node:test, under a minute). Selected:
 
 | File | Covers |
 |---|---|
-| `engine.test.js` | why-chosen fields and sentence; two farmers never get the same harvester; re-plan when a provider is taken between plan and confirm; voice cancel with yes / no; two needs in one sentence; a provider who accepted then withdraws → backup → accepted by voice |
+| `localisation.test.js` | the newest spoken lines in all 10 languages; each cancel prompt's own yes/no phrase works; distress, snake bite and poisoning in 8 more languages; look-alike words don't trigger |
+| `engine.test.js` | simultaneous confirmations never share a provider; why-chosen fields and sentence; two farmers never get the same harvester; re-plan when a provider is taken between plan and confirm; voice cancel with yes / no; two needs in one sentence; a provider who accepted then withdraws → backup → accepted by voice |
 | `offscript.test.js` | every gap found in the off-script run: fractions, Bengali/Tamil villages, harvest verbs, backing out, no-booking status and cancel, missing machines, outside-pilot labelling, finish-time honesty, crop loss → claim, distress, poisoning, wounds, middleman fraud |
 | `wispr-mitra.test.js` | Wispr Flow API call shape and dictionary; no key → 503 and device-mic fallback; **"Wispr Flow" label only for real Wispr Flow transcripts**; Kisan Mitra multi-farmer booking |
 | `welcome.test.js`, `trust.test.js`, others | walk-in, help topics, sections, the impact page without personal data, delete-my-data, rate limits, bad input |
@@ -107,10 +108,10 @@ Session state lives on the server (`store.js`), so a refresh, a second device or
 1. **Live microphone and Wispr Flow were not tested from the build environment.** All testing used the same text path the mic feeds. Rehearse on a real laptop (checklist in `DEMO_SCRIPT.md`).
 2. A browser cannot tell Wispr Flow desktop dictation from a paste, so that input is labelled "dictated or pasted". Only the built-in Wispr Flow mic (API key) gets the verified Wispr Flow label.
 3. A job too big for one harvester is reported honestly but **not split across two machines** automatically.
-4. Some new spoken lines (why-chosen, re-plan apology, cancel prompts, no-booking answers, distress) are in Hindi and English only. Other languages fall back to Hindi for those lines, while the screens show the reasons in all 10.
+4. Since the release round, every spoken line is in all 10 languages, and distress and emergencies are recognised in all 10. The newest translations have **not yet been reviewed by native speakers**, and detailed health and fraud cards are still Hindi/English, with a short spoken reply in the other 8 languages.
 5. Livestock and veterinary questions are not covered; the app offers the Kisan Call Centre.
 6. Keyword understanding can miss unusual phrasing (see #27 in the off-script run). The app then asks again rather than guessing.
-7. Sessions are a JSON file on one server. Fine for a pilot, not for scale (the next step is a database).
+7. Sessions are a JSON file on one server. Conflict checks are atomic within that one process (tested with 8 + 1 simultaneous confirmations); running several server copies would need a shared database and lock.
 
 ## 7. Run it without keys
 
@@ -123,7 +124,7 @@ docker compose up --build
 # Without Docker
 cd client && npm install && npm run build
 cd ../server && npm install && npm start
-cd server && npm test        # 115 tests
+cd server && npm test        # 135 tests
 ```
 
 The Docker image could not be pulled in the build environment (Docker Hub blocked), so the Dockerfile's steps were run by hand on a clean copy instead. A production start with an empty environment returned `keysRequired: false`, and `/`, `/start` and `/story` returned 200. Run `docker compose up --build` once on the demo laptop to be sure.

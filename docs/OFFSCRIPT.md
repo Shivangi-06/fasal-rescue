@@ -74,3 +74,12 @@
 Helpline numbers were checked against official sources on 12 Dec 2026: Tele-MANAS 14416 (Ministry of Health), AIIMS National Poisons Information Centre 1800-116-117, PM-Kisan registration free on pmkisan.gov.in.
 
 **Review of the remaining wording:** no answer promises a payout, eligibility, a cure or a guaranteed booking. Health cards say "यह डॉक्टर की सलाह नहीं है". Scheme answers say "पात्र किसान" (eligible farmers), not "you will get".
+
+## Release round (12 Dec 2026, evening): what changed after this table
+
+Recorded separately so the results above stay as they were.
+
+- **Localisation.** Several replies added during the fixes (why-chosen, re-plan apology, cancel prompts, backing out, no-booking answers, missing machines, late finish, outside-pilot note, distress) were Hindi/English only, and other languages heard Hindi. They are now in all 10 languages. A test checks that each cancel prompt's own "yes, cancel" / "no" phrase is understood in that language. The translations are not yet native-speaker reviewed.
+- **Emergencies in 8 more languages.** The distress and medical triggers above only knew Hindi and English: a Tamil "அப்பாவை பாம்பு கடித்தது" (snake bite) got no emergency reply. Distress, snake bite, poisoning and collapse are now recognised in Bengali, Marathi, Tamil, Telugu, Kannada, Gujarati, Punjabi and Odia, with a short reply in that language. The first version of these triggers falsely matched everyday words (বিষয় "subject", সাপ্তাহিক "weekly", विषय, ವಿಷಯ, ବିଷୟ); this was caught and fixed before release, and there is a test for it.
+- **112 fallback.** A strike by 108 ambulance workers was reported in Jharkhand on 21 Nov 2026, so emergency replies now add "108 न लगे तो 112".
+- **Helplines re-verified** against official sources: 108, 112, Tele-MANAS 14416, AIIMS poison 1800-116-117, cyber fraud 1930, PM-Kisan 155261 / 011-24300606, crop insurance (Krishi Rakshak) 14447, Kisan Call Centre 1800-180-1551 (6 AM–10 PM, 22 languages), Ayushman Bharat 14555.

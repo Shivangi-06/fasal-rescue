@@ -11,7 +11,7 @@ Every outcome below comes from the real engine. Nothing is scripted or hard-code
 | Second laptop tab | `http://localhost:3000/?role=mitra` | Meena, the Kisan Mitra |
 
 - Open Ramesh's screen **first** and leave it open. While it is open he is "online", and the matcher prefers online providers who can finish in time.
-- Start from a clean server (`npm start` fresh) so no earlier demo booking is holding Ramesh.
+- Start from a clean server (`npm start` fresh). A rehearsal leaves Ramesh busy on that job for about 5 minutes of demo time: that is the no-double-booking rule working.
 - Wispr Flow: in Sunil's **Profile → बोलने का तरीका**, choose **Wispr Flow**. The cursor sits in the speaking bar; hold **Ctrl + Win** (Windows) or **fn** (Mac), speak, let go. The sentence is sent by itself.
 - Honest label: text typed by the Wispr Flow desktop app shows **"बोलकर लिखा या चिपकाया"** (dictated or pasted), because a browser cannot tell dictation from a paste. With `WISPR_API_KEY` set, the built-in Wispr Flow mic is used instead and the message shows **🟣 Wispr Flow**, which the server confirms against the real Wispr Flow transcript.
 
@@ -67,7 +67,7 @@ Optional close: Sunil can also cancel by voice, **"बुकिंग रद्�
 
 ## 7 · Why it lasts (3:40–4:00)
 
-"No AI key is needed for any of this. The understanding, matching, conflict checks and backup logic are our own code, tested with 115 automated tests and 38 off-script requests. Next: one district pilot in the 2027 wheat harvest."
+"No AI key is needed for any of this. The understanding, matching, conflict checks and backup logic are our own code, tested with 135 automated tests and 38 off-script requests. Next: one district pilot in the 2027 wheat harvest."
 
 ## If something breaks
 
