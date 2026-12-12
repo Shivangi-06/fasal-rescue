@@ -76,6 +76,16 @@ Providers who are not online keep the simulated timeline, so the app still demos
 
 API: `GET /api/provider/roster`, `GET /api/provider/:id/jobs` (polled; marks the provider online), `POST /api/provider/:id/jobs/:jobId` with `{ "text": "haan, aa raha hoon" }` or `{ "action": "accept" | "decline" }`.
 
+### How the rescue engine decides (and stays honest)
+
+- **Why this provider.** Every pick carries its reasons, read aloud and shown on the card: "क्यों चुना: समय पर पहुंचेंगे · सबसे नज़दीक (3 km) · 5 में सबसे सस्ता", plus how many were skipped because they are busy.
+- **No double booking.** A provider on another farmer's active job is left out until that work is done. Two farmers in Kanke asking for a harvester at once get two different harvesters.
+- **Re-checked on confirm.** If a provider is taken between the plan and the farmer's "हां", the app does not book anyway. It says "माफ़ कीजिए, … बुक हो गए", builds a new plan and asks again.
+- **Cancel by voice.** "बुकिंग रद्द करो" (or "cancel booking", in any of the 10 languages) asks once, then cancels every item. The provider's job closes and that provider is free for the next farmer.
+- **Two needs in one sentence.** "…हार्वेस्टर चाहिए, और मेरी पीएम किसान की किस्त भी नहीं आई": the rescue comes first, the app says it will answer the other question after booking, and then it does.
+
+These are covered by `server/test/engine.test.js`.
+
 ## 🎨 Design
 
 **Calm and minimal, made for the farmer:** one sentence, one big mic in the middle, then a Pinterest-style board of pastel tiles. Every service is one tap or one sentence away.

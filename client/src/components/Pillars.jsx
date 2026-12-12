@@ -51,7 +51,7 @@ export default function Pillars({ lang, busy, labelOf, active, onSection, onTopi
     return onPadho();
   };
   return (
-    <section className="mt-8 w-full max-w-3xl" aria-label={en ? 'Services' : 'सेवाएं'}>
+    <section className="mt-2 w-full max-w-3xl" aria-label={en ? 'Services' : 'सेवाएं'}>
       <div className="grid grid-cols-2 gap-3">
         {PILLARS.map((p) => {
           const Icon = p.icon;

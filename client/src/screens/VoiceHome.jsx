@@ -189,7 +189,7 @@ function UrgentRescue({ lang, heavy, busy, onGo }) {
   const en = lang === 'en';
   return (
     <button type="button" onClick={onGo} disabled={busy}
-      className={`mt-6 flex w-full max-w-3xl items-center gap-4 rounded-[26px] p-4 text-left shadow-sm transition hover:-translate-y-0.5 active:scale-[.99] sm:p-5 ${heavy ? 'bg-genda-500 text-mitti-700' : 'bg-hara-600 text-white'}`}>
+      className={`mt-2 flex w-full max-w-3xl items-center gap-4 rounded-[26px] p-4 text-left shadow-sm transition hover:-translate-y-0.5 active:scale-[.99] sm:p-5 ${heavy ? 'bg-genda-500 text-mitti-700' : 'bg-hara-600 text-white'}`}>
       <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl ${heavy ? 'bg-white/40' : 'bg-white/15'}`}><Tractor size={28} strokeWidth={1.75} aria-hidden /></span>
       <span className="min-w-0 flex-1">
         <span className="block text-[18px] font-semibold leading-tight sm:text-[20px]">{en ? 'Rain, hail or storm coming?' : 'बारिश, ओले या आंधी आने वाली है?'}</span>
@@ -324,8 +324,9 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
         {wispr && <VoiceSwitch lang={lang} wispr={wispr} voice={voice} />}
 
         {/* urgent harvest help comes first; a running request takes its place */}
+        <p className="mt-7 w-full max-w-3xl text-left text-[13px] font-semibold text-mitti-500">Fasal Rescue · {lang === 'en' ? 'urgent help' : 'तुरंत मदद'}</p>
         {rescue && (
-          <button type="button" onClick={rescue.onOpen} className="rise mt-6 flex w-full max-w-xl items-center gap-3 rounded-[24px] bg-hara-600 p-4 text-left text-white shadow-lg shadow-hara-900/10">
+          <button type="button" onClick={rescue.onOpen} className="rise mt-2 flex w-full max-w-3xl items-center gap-3 rounded-[24px] bg-hara-600 p-4 text-left text-white shadow-lg shadow-hara-900/10">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/20"><Wheat size={22} strokeWidth={1.75} aria-hidden /></span>
             <span className="min-w-0 flex-1">
               <span className="block text-[16px] font-semibold leading-tight">{rescue.words.running}</span>
@@ -336,6 +337,7 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
         )}
         {!rescue && <UrgentRescue lang={lang} heavy={weather?.heavy} busy={busy} onGo={() => goSection('rescue')} />}
 
+        <p className="mt-7 w-full max-w-3xl text-left text-[13px] font-semibold text-mitti-500">Kisan Companion · {lang === 'en' ? 'everyday help, learning and growth' : 'रोज़ की मदद, सीखना और आगे बढ़ना'}</p>
         <Pillars lang={lang} busy={busy} labelOf={labelOf} active={padho ? 'padho' : session.mode} onSpeak={onSpeak}
           onSection={goSection} onTopic={(id) => showAnswer(send(labelOf(id), 'tile'))} onPhoto={onPhoto}
           onPadho={() => { setKit(false); setPadho(true); scrollToPanel(); }}

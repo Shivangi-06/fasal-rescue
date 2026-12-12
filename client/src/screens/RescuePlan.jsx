@@ -36,7 +36,29 @@ export function ProviderCard({ item, meta, t, lang, children, tone = 'default' }
         )}
         {children}
       </div>
+      {item.why && !['cancelled', 'dropped'].includes(item.status) && <WhyChosen why={item.why} km={item.distanceKm} lang={lang} />}
     </div>
+  );
+}
+
+const WHY = {
+  hi: { title: 'क्यों चुना', onTime: 'समय पर पहुंचेंगे', nearest: (km) => `सबसे नज़दीक (${km} km)`, cheapest: (n) => `${n} में सबसे सस्ता`, online: 'ऐप पर अभी उपलब्ध', rating: (r) => `रेटिंग ${r}`, busy: (n) => `${n} और अभी दूसरे किसान के काम पर`, of: (n) => `${n} प्रदाताओं में से` },
+  en: { title: 'Why this one', onTime: 'arrives in time', nearest: (km) => `nearest (${km} km)`, cheapest: (n) => `cheapest of ${n}`, online: 'app open now', rating: (r) => `rated ${r}`, busy: (n) => `${n} busy on another farmer's job`, of: (n) => `out of ${n}` },
+};
+/** The ranking's own reasons, in plain words: so the farmer can trust the pick. */
+function WhyChosen({ why, km, lang }) {
+  const w = WHY[lang === 'en' ? 'en' : 'hi'];
+  const r = [];
+  if (why.onTime) r.push(w.onTime);
+  if (why.nearest) r.push(w.nearest(km));
+  if (why.cheapest && why.considered > 1) r.push(w.cheapest(why.considered));
+  if (why.online) r.push(w.online);
+  if (why.rating) r.push(w.rating(why.rating));
+  return (
+    <p className="mt-3 rounded-xl bg-paper-100 px-3 py-2 text-[14px] text-mitti-600">
+      <span className="font-semibold text-hara-700">{w.title}:</span> {r.join(' · ')}{why.considered > 1 ? ` · ${w.of(why.considered)}` : ''}
+      {why.busy > 0 && <span className="block text-[13px] text-mitti-500">{w.busy(why.busy)}</span>}
+    </p>
   );
 }
 
