@@ -60,7 +60,7 @@ Session state lives on the server (`store.js`), so a refresh, a second device or
 
 ## 3. Tests
 
-**136 automated tests, all passing** (`cd server && npm test`, node:test, under a minute). Selected:
+**140 automated tests, all passing** (`cd server && npm test`, node:test, under a minute). Selected:
 
 | File | Covers |
 |---|---|
@@ -85,7 +85,7 @@ Session state lives on the server (`store.js`), so a refresh, a second device or
 | No AI key | Everything above works. Open crop questions get vetted offline facts; languages beyond the 10 say plainly that they need the key. |
 | No Wispr Flow API key | Device speech recognition. Wispr Flow desktop/phone dictation still types into the speaking bar and is sent by itself. |
 | Mic blocked, or no speech recognition | Plain message with what to do instead (Wispr Flow or typing). |
-| Device has no voice for the language | Text only, never read with the wrong voice. |
+| Device has no voice for the language | A note in the farmer's own language with a **Listen again** button; never read with another language's voice. With `SARVAM_API_KEY`, the server voice reads it instead. See `LANGUAGE_VOICE_MATRIX.md`. |
 | App talking while the farmer speaks | Speech is not started while the mic is open. A **■ रोकें** button stops speech; tapping the mic interrupts. |
 | Network drop | Status line says so; a failed message keeps the words with **फिर भेजें**. |
 | Refresh or second device | State restored from the server. |
@@ -124,7 +124,7 @@ docker compose up --build
 # Without Docker
 cd client && npm install && npm run build
 cd ../server && npm install && npm start
-cd server && npm test        # 136 tests
+cd server && npm test        # 140 tests
 ```
 
 The Docker image could not be pulled in the build environment (Docker Hub blocked), so the Dockerfile's steps were run by hand on a clean copy instead. A production start with an empty environment returned `keysRequired: false`, and `/`, `/start` and `/story` returned 200. Run `docker compose up --build` once on the demo laptop to be sure.

@@ -3,6 +3,7 @@
 // focused, so the composer's text box is the Wispr Flow entry point — no API key needed.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useWisprMic } from './wispr.js';
+import { stopSpeaking } from './speech.js';
 
 const Recognition = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
 
@@ -98,76 +99,5 @@ export function useVoiceInput({ wispr, lang, speechLang, app, onFinal, onError }
 }
 
 // ---------------------------------------------------------------- text-to-speech
-// who is listening for "the app started / stopped talking" (the status line, the stop button)
-const speakingSubs = new Set();
-let speakingNow = false;
-function setSpeaking(v) {
-  if (speakingNow === v) return;
-  speakingNow = v;
-  speakingSubs.forEach((fn) => fn(v));
-}
-export const isSpeaking = () => speakingNow;
-/** True while the app is reading a reply aloud. */
-export function useSpeaking() {
-  const [v, setV] = useState(speakingNow);
-  useEffect(() => { speakingSubs.add(setV); return () => speakingSubs.delete(setV); }, []);
-  return v;
-}
-
-export function stopSpeaking() {
-  if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel();
-  setSpeaking(false);
-}
-
-// Marathi text reads well with a Hindi voice (same script); no other fallbacks.
-const VOICE_FALLBACK = { mr: 'hi' };
-
-function pickVoice(lang) {
-  const voices = window.speechSynthesis?.getVoices?.() || [];
-  const find = (code) => {
-    const want = code === 'en' ? 'en-in' : code;
-    return (
-      voices.find((v) => v.lang?.toLowerCase().replace('_', '-').startsWith(want) && /google|natural|online/i.test(v.name)) ||
-      voices.find((v) => v.lang?.toLowerCase().replace('_', '-').startsWith(want)) ||
-      (code === 'en' ? voices.find((v) => v.lang?.toLowerCase().startsWith('en')) : null)
-    );
-  };
-  return { voice: find(lang) || (VOICE_FALLBACK[lang] ? find(VOICE_FALLBACK[lang]) : null), known: voices.length > 0 };
-}
-
-/**
- * Speak a reply. Returns false when this device has no voice for the language
- * (we never read Tamil text with an English voice) — the caller shows text only.
- */
-export function speak(text, lang, speechCode, { onEnd } = {}) {
-  if (!window.speechSynthesis || !text) return false;
-  stopSpeaking();
-  const { voice, known } = pickVoice(lang);
-  if (known && !voice) return false;
-  const clean = text.replace(/[()"“”]/g, '').replace(/₹/g, ' ');
-  const u = new SpeechSynthesisUtterance(clean);
-  u.lang = voice?.lang || speechCode || 'hi-IN';
-  if (voice) u.voice = voice;
-  u.rate = lang === 'en' ? 1 : 0.95;
-  // some browsers never fire "end" on long replies: a watchdog calls it once speech has really stopped
-  let ended = false;
-  const done = () => {
-    if (ended) return;
-    ended = true;
-    clearInterval(watch);
-    setSpeaking(false);
-    onEnd?.();
-  };
-  u.onstart = () => setSpeaking(true);
-  u.onend = done;
-  u.onerror = done;
-  const watch = setInterval(() => { if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) done(); }, 700);
-  setSpeaking(true);
-  window.speechSynthesis.speak(u);
-  return true;
-}
-
-// Some browsers load voices asynchronously.
-if (typeof window !== 'undefined' && window.speechSynthesis) {
-  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-}
+// lives in speech.js (one service for the whole app); re-exported here for existing imports
+export { speak, stopSpeaking, useSpeaking, isSpeaking } from './speech.js';

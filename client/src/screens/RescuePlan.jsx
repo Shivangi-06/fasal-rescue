@@ -99,10 +99,18 @@ function Decision({ plan, request, meta, lang, t }) {
 const WHY = {
   hi: { title: 'क्यों चुना', onTime: 'समय पर पहुंचेंगे', nearest: (km) => `सबसे नज़दीक (${km} km)`, cheapest: (n) => `${n} में सबसे सस्ता`, online: 'ऐप पर अभी उपलब्ध', rating: (r) => `रेटिंग ${r}`, busy: (n) => `${n} और अभी दूसरे किसान के काम पर`, of: (n) => `${n} प्रदाताओं में से` },
   en: { title: 'Why this one', onTime: 'arrives in time', nearest: (km) => `nearest (${km} km)`, cheapest: (n) => `cheapest of ${n}`, online: 'app open now', rating: (r) => `rated ${r}`, busy: (n) => `${n} busy on another farmer's job`, of: (n) => `out of ${n}` },
+  bn: { title: 'কেন এটি', onTime: 'সময়মতো পৌঁছাবে', nearest: (km) => `সবচেয়ে কাছে (${km} km)`, cheapest: (n) => `${n}-এর মধ্যে সবচেয়ে সস্তা`, online: 'এখন অ্যাপে আছে', rating: (r) => `রেটিং ${r}`, busy: (n) => `${n} জন অন্য কৃষকের কাজে ব্যস্ত`, of: (n) => `${n} জনের মধ্যে` },
+  mr: { title: 'हा का निवडला', onTime: 'वेळेत पोहोचेल', nearest: (km) => `सर्वात जवळ (${km} km)`, cheapest: (n) => `${n} मध्ये सर्वात स्वस्त`, online: 'आता ॲपवर उपलब्ध', rating: (r) => `रेटिंग ${r}`, busy: (n) => `${n} दुसऱ्या शेतकऱ्याच्या कामात`, of: (n) => `${n} पैकी` },
+  ta: { title: 'ஏன் இது', onTime: 'நேரத்தில் வரும்', nearest: (km) => `மிக அருகில் (${km} km)`, cheapest: (n) => `${n} இல் மலிவானது`, online: 'இப்போது செயலியில் உள்ளார்', rating: (r) => `மதிப்பீடு ${r}`, busy: (n) => `${n} பேர் வேறு விவசாயி வேலையில்`, of: (n) => `${n} பேரில்` },
+  te: { title: 'ఇది ఎందుకు', onTime: 'సమయానికి వస్తారు', nearest: (km) => `అతి దగ్గర (${km} km)`, cheapest: (n) => `${n}లో చౌకైనది`, online: 'ఇప్పుడు యాప్‌లో ఉన్నారు', rating: (r) => `రేటింగ్ ${r}`, busy: (n) => `${n} మంది వేరే రైతు పనిలో`, of: (n) => `${n} మందిలో` },
+  kn: { title: 'ಇದೇ ಯಾಕೆ', onTime: 'ಸಮಯಕ್ಕೆ ಬರುತ್ತಾರೆ', nearest: (km) => `ಅತಿ ಹತ್ತಿರ (${km} km)`, cheapest: (n) => `${n} ರಲ್ಲಿ ಅಗ್ಗ`, online: 'ಈಗ ಆ್ಯಪ್‌ನಲ್ಲಿ ಇದ್ದಾರೆ', rating: (r) => `ರೇಟಿಂಗ್ ${r}`, busy: (n) => `${n} ಜನ ಬೇರೆ ರೈತನ ಕೆಲಸದಲ್ಲಿ`, of: (n) => `${n} ಜನರಲ್ಲಿ` },
+  gu: { title: 'આ કેમ', onTime: 'સમયસર પહોંચશે', nearest: (km) => `સૌથી નજીક (${km} km)`, cheapest: (n) => `${n} માં સૌથી સસ્તું`, online: 'અત્યારે એપ પર છે', rating: (r) => `રેટિંગ ${r}`, busy: (n) => `${n} બીજા ખેડૂતના કામમાં`, of: (n) => `${n} માંથી` },
+  pa: { title: 'ਇਹ ਕਿਉਂ', onTime: 'ਸਮੇਂ ਸਿਰ ਪਹੁੰਚੇਗਾ', nearest: (km) => `ਸਭ ਤੋਂ ਨੇੜੇ (${km} km)`, cheapest: (n) => `${n} ਵਿੱਚੋਂ ਸਭ ਤੋਂ ਸਸਤਾ`, online: 'ਹੁਣ ਐਪ ਉੱਤੇ ਹੈ', rating: (r) => `ਰੇਟਿੰਗ ${r}`, busy: (n) => `${n} ਹੋਰ ਕਿਸਾਨ ਦੇ ਕੰਮ ਵਿੱਚ`, of: (n) => `${n} ਵਿੱਚੋਂ` },
+  or: { title: 'ଏହା କାହିଁକି', onTime: 'ସମୟରେ ପହଞ୍ଚିବେ', nearest: (km) => `ସବୁଠୁ ପାଖ (${km} km)`, cheapest: (n) => `${n} ମଧ୍ୟରୁ ଶସ୍ତା`, online: 'ଏବେ ଆପ୍‌ରେ ଅଛନ୍ତି', rating: (r) => `ରେଟିଂ ${r}`, busy: (n) => `${n} ଜଣ ଅନ୍ୟ ଚାଷୀଙ୍କ କାମରେ`, of: (n) => `${n} ଜଣଙ୍କ ମଧ୍ୟରୁ` },
 };
 /** The ranking's own reasons, in plain words: so the farmer can trust the pick. */
 function WhyChosen({ why, km, lang }) {
-  const w = WHY[lang === 'en' ? 'en' : 'hi'];
+  const w = WHY[lang] || WHY.hi;
   const r = [];
   if (why.onTime) r.push(w.onTime);
   if (why.nearest) r.push(w.nearest(km));

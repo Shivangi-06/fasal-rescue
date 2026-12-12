@@ -1,3 +1,5 @@
+import { speak as speakOut } from '../speech.js';
+import { readUiLang } from './Welcome.jsx';
 // "Who are you?" — the one door into Fasal Rescue. Big pictures, spoken labels,
 // nothing to read.
 import { useEffect, useState } from 'react';
@@ -23,13 +25,11 @@ const CHOICES = [
   { id: 'mitra', icon: '🗣️', hi: ['किसान मित्र', 'कई किसानों की मदद करता हूं'], en: ['Kisan Mitra', 'I help many farmers'], tone: 'lilac' },
 ];
 
-function speak(text) {
-  try {
-    window.speechSynthesis?.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'hi-IN';
-    window.speechSynthesis?.speak(u);
-  } catch { /* no speech */ }
+// the role cards are Hindi/English: speak them only to a Hindi or English user (never Hindi to others)
+function speak(text, textEn) {
+  const l = readUiLang() || 'hi';
+  if (l === 'hi') speakOut(text, 'hi');
+  else if (l === 'en') speakOut(textEn, 'en');
 }
 
 export default function RolePicker({ onPick }) {
@@ -51,7 +51,7 @@ export default function RolePicker({ onPick }) {
         <p className="mt-1 text-[16px] text-mitti-500">Who are you? · एक दबाइए</p>
         <div className="mt-6 grid gap-3">
           {CHOICES.map((c) => (
-            <button key={c.id} type="button" onClick={() => { speak(c.hi[0]); onPick(c.id); }}
+            <button key={c.id} type="button" onClick={() => { speak(c.hi[0], c.en[0]); onPick(c.id); }}
               className={`group flex items-center gap-4 rounded-3xl bg-white p-4 text-left ring-1 transition hover:-translate-y-0.5 hover:shadow-md active:scale-[.99] sm:p-5 ${c.big ? 'ring-2 ring-hara-500' : 'ring-paper-200'}`}>
               <Glyph icon={ROLE_ICON[c.id]} tone={c.tone} size="lg" />
               <span className="min-w-0 flex-1">

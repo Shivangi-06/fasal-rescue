@@ -62,6 +62,7 @@ export default function Composer({ t, voice, onMic, onSend, busy, notice, onDism
           <div role="alert" className={`rise mb-2 flex items-center gap-3 rounded-2xl px-4 py-2.5 text-[15px] shadow-lg ${noticeTone}`}>
             <span>{notice.text}</span>
             {notice.retry && <button className="font-bold underline" onClick={onMic}>{t.retry}</button>}
+            {notice.action && <button className="shrink-0 rounded-full bg-white/25 px-3 py-1 font-bold" onClick={notice.action.run}>{notice.action.label}</button>}
             {notice.resend && <button className="shrink-0 rounded-full bg-white/20 px-3 py-1 font-bold" onClick={() => { onDismiss(); onSend(notice.resend); }}>{resendWord || t.retry}</button>}
             <button className="ml-auto" onClick={onDismiss} aria-label="Dismiss">✕</button>
           </div>

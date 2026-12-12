@@ -7,9 +7,10 @@ import Mark from '../components/Mark.jsx';
 import { Glyph, ROLE_ICON, SECTION_ICON } from '../ui/icons.jsx';
 import { getUI } from '../i18n.js';
 import { storeProfile, skipProfile } from '../profile.js';
-import { tagline } from '../ui/tagline.js';
 import { Mic, AudioLines, Volume2, VolumeX, ChevronLeft, ArrowRight, ShieldCheck, Check, Hand, Tractor } from 'lucide-react';
 import { FarmerFigure } from '../components/Farmer.jsx';
+import { speak as speakOut, stopSpeaking, voiceSupport } from '../speech.js';
+import { voiceWords } from '../shell/voiceWords.js';
 
 export const ONBOARDED = 'fr:onboarded';
 export const UI_LANG = 'fr:ui-lang';
@@ -121,16 +122,7 @@ const ROLE_IDS = ['farmer', 'provider', 'mitra'];
 const ROLE_TONE = { farmer: 'hara', provider: 'genda', mitra: 'lilac' };
 
 function useSpeaker(lang, on) {
-  return (text) => {
-    if (!on) return;
-    try {
-      window.speechSynthesis?.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = SPEECH[lang] || 'hi-IN';
-      u.rate = 0.95;
-      window.speechSynthesis?.speak(u);
-    } catch { /* no speech on this device */ }
-  };
+  return (text, opts) => { if (on && lang) speakOut(text, lang, null, opts); };
 }
 
 // fill a field by speaking into the browser's own recogniser (Wispr Flow types into it by itself)
@@ -151,6 +143,23 @@ function useDictate(lang) {
   return { can: !!SR, busy, listen };
 }
 
+// the words inside the tour pictures, in every language
+const TOUR_TEXT = {
+  hi: ['योजना मित्र', '“कल बारिश है, हार्वेस्टर चाहिए”', 'गेहूं, 2 एकड़, कल तक… सही है?', 'हां', 'हार्वेस्टर आ रहा है'],
+  en: ['Scheme finder', '“Rain tomorrow, I need a harvester”', 'Wheat, 2 acres, by tomorrow… right?', 'Yes', 'Harvester on the way'],
+  bn: ['যোজনা মিত্র', '“কাল বৃষ্টি, হারভেস্টার লাগবে”', 'গম, 2 একর, কাল পর্যন্ত… ঠিক আছে?', 'হ্যাঁ', 'হারভেস্টার আসছে'],
+  mr: ['योजना मित्र', '“उद्या पाऊस आहे, हार्वेस्टर हवा”', 'गहू, 2 एकर, उद्यापर्यंत… बरोबर?', 'हो', 'हार्वेस्टर येत आहे'],
+  ta: ['திட்ட உதவி', '“நாளை மழை, அறுவடை இயந்திரம் வேண்டும்”', 'கோதுமை, 2 ஏக்கர், நாளைக்குள்… சரியா?', 'ஆம்', 'அறுவடை இயந்திரம் வருகிறது'],
+  te: ['పథకాల మిత్ర', '“రేపు వర్షం, హార్వెస్టర్ కావాలి”', 'గోధుమ, 2 ఎకరాలు, రేపటిలోగా… సరేనా?', 'అవును', 'హార్వెస్టర్ వస్తోంది'],
+  kn: ['ಯೋಜನಾ ಮಿತ್ರ', '“ನಾಳೆ ಮಳೆ, ಹಾರ್ವೆಸ್ಟರ್ ಬೇಕು”', 'ಗೋಧಿ, 2 ಎಕರೆ, ನಾಳೆಯೊಳಗೆ… ಸರಿಯೇ?', 'ಹೌದು', 'ಹಾರ್ವೆಸ್ಟರ್ ಬರುತ್ತಿದೆ'],
+  gu: ['યોજના મિત્ર', '“કાલે વરસાદ છે, હાર્વેસ્ટર જોઈએ”', 'ઘઉં, 2 એકર, કાલ સુધી… બરાબર?', 'હા', 'હાર્વેસ્ટર આવી રહ્યું છે'],
+  pa: ['ਯੋਜਨਾ ਮਿੱਤਰ', '“ਕੱਲ੍ਹ ਮੀਂਹ ਹੈ, ਹਾਰਵੈਸਟਰ ਚਾਹੀਦਾ”', 'ਕਣਕ, 2 ਏਕੜ, ਕੱਲ੍ਹ ਤੱਕ… ਠੀਕ ਹੈ?', 'ਹਾਂ', 'ਹਾਰਵੈਸਟਰ ਆ ਰਿਹਾ ਹੈ'],
+  or: ['ଯୋଜନା ମିତ୍ର', '“କାଲି ବର୍ଷା, ହାରଭେଷ୍ଟର ଦରକାର”', 'ଗହମ, 2 ଏକର, କାଲି ସୁଦ୍ଧା… ଠିକ୍ ତ?', 'ହଁ', 'ହାରଭେଷ୍ଟର ଆସୁଛି'],
+};
+// the neutral first screen: nobody is assumed to read Hindi
+const HELLO = ['नमस्ते', 'নমস্কার', 'வணக்கம்', 'నమస్కారం', 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ', 'નમસ્તે', 'ನಮಸ್ಕಾರ', 'ନମସ୍କାର', 'नमस्कार', 'Hello'];
+const PICK = ['अपनी भाषा चुनिए', 'Choose your language', 'আপনার ভাষা বেছে নিন', 'உங்கள் மொழியைத் தேர்ந்தெடுங்கள்', 'మీ భాషను ఎంచుకోండి', 'ನಿಮ್ಮ ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ', 'તમારી ભાષા પસંદ કરો', 'ਆਪਣੀ ਭਾਸ਼ਾ ਚੁਣੋ', 'ଆପଣଙ୍କ ଭାଷା ବାଛନ୍ତୁ', 'तुमची भाषा निवडा'];
+
 /** Animated scenes for the tour: what the farmer will do on the next screen. */
 function Words({ text, from = 0.3 }) {
   return text.split(' ').map((w, i) => (
@@ -158,7 +167,7 @@ function Words({ text, from = 0.3 }) {
   ));
 }
 function TourArt({ k, lang, w }) {
-  const en = lang === 'en';
+  const X = TOUR_TEXT[lang] || TOUR_TEXT.en;
   if (k === 't1') {
     // Sunil speaks; his words appear one by one; the mic breathes
     return (
@@ -192,7 +201,7 @@ function TourArt({ k, lang, w }) {
             <Hand size={30} className="ob-tap2 absolute right-2 top-7 text-mitti-700 drop-shadow" aria-hidden />
           </div>
           <p className="ob-pop mt-2 flex items-center justify-center gap-1 rounded-full bg-genda-100 py-1 text-[13px] font-semibold text-mitti-700" style={{ animationDelay: '1.2s' }}>
-            <Volume2 size={13} aria-hidden />{en ? 'Scheme finder' : 'योजना मित्र'}
+            <Volume2 size={13} aria-hidden />{X[0]}
           </p>
         </div>
       </div>
@@ -202,12 +211,12 @@ function TourArt({ k, lang, w }) {
     // he asks, the app checks back, he says yes, the harvester drives in
     return (
       <div className="mx-auto w-full max-w-xs space-y-2 text-left">
-        <p className="ob-pop ml-auto w-fit rounded-2xl rounded-br-md bg-hara-600 px-3 py-2 text-[14px] text-white" style={{ animationDelay: '.2s' }}>{en ? '“Rain tomorrow, I need a harvester”' : '“कल बारिश है, हार्वेस्टर चाहिए”'}</p>
-        <p className="ob-pop w-fit rounded-2xl rounded-bl-md bg-white px-3 py-2 text-[14px] ring-1 ring-paper-200" style={{ animationDelay: '1s' }}><Volume2 size={14} className="mr-1 inline text-hara-700" aria-hidden />{en ? 'Wheat, 2 acres, by tomorrow… right?' : 'गेहूं, 2 एकड़, कल तक… सही है?'}</p>
-        <p className="ob-pop ml-auto flex w-fit items-center gap-1 rounded-2xl rounded-br-md bg-hara-600 px-3 py-2 text-[14px] text-white" style={{ animationDelay: '1.8s' }}><Check size={14} aria-hidden /> {en ? 'Yes' : 'हां'}</p>
+        <p className="ob-pop ml-auto w-fit rounded-2xl rounded-br-md bg-hara-600 px-3 py-2 text-[14px] text-white" style={{ animationDelay: '.2s' }}>{X[1]}</p>
+        <p className="ob-pop w-fit rounded-2xl rounded-bl-md bg-white px-3 py-2 text-[14px] ring-1 ring-paper-200" style={{ animationDelay: '1s' }}><Volume2 size={14} className="mr-1 inline text-hara-700" aria-hidden />{X[2]}</p>
+        <p className="ob-pop ml-auto flex w-fit items-center gap-1 rounded-2xl rounded-br-md bg-hara-600 px-3 py-2 text-[14px] text-white" style={{ animationDelay: '1.8s' }}><Check size={14} aria-hidden /> {X[3]}</p>
         <div className="relative h-12 overflow-hidden">
           <span className="ob-drive absolute left-0 top-1 flex items-center gap-2 rounded-full bg-genda-100 px-3 py-2 text-[14px] font-semibold text-mitti-700" style={{ animationDelay: '2.5s' }}>
-            <Tractor size={18} aria-hidden /> {en ? 'Harvester on the way' : 'हार्वेस्टर आ रहा है'}
+            <Tractor size={18} aria-hidden /> {X[4]}
           </span>
         </div>
       </div>
@@ -217,19 +226,31 @@ function TourArt({ k, lang, w }) {
 }
 
 export default function Welcome({ onDone, tourOnly = false }) {
-  const [lang, setLang] = useState(() => readUiLang() || 'hi');
+  const [lang, setLang] = useState(() => readUiLang() || null); // nothing assumed until he picks
+  const L = lang || 'en';
+  const [support, setSupport] = useState({}); // language -> how this device can speak it
   const [sound, setSound] = useState(true);
   const [step, setStep] = useState(tourOnly ? 3 : 0); // 0 lang, 1 who, 2 me, 3..6 tour
   const [role, setRole] = useState('farmer');
   const [name, setName] = useState('');
   const [village, setVillage] = useState('');
   const [wispr, setWispr] = useState(() => { try { return localStorage.getItem('fr:wispr-mode') === '1'; } catch { return false; } });
-  const w = W[lang] || W.hi;
-  const ui = getUI(lang);
+  const w = W[L] || W.en;
+  const ui = getUI(L);
   const say = useSpeaker(lang, sound);
-  const dict = useDictate(lang);
+  const dict = useDictate(L);
   const heading = useRef(null);
-  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  useEffect(() => { document.documentElement.lang = lang || 'mul'; }, [lang]);
+  // which languages this device can speak (device voice, server voice, or none)
+  useEffect(() => {
+    let off = false;
+    Promise.all(LANGS.map(([c]) => voiceSupport(c).then((v) => [c, v]))).then((all) => { if (!off) setSupport(Object.fromEntries(all)); });
+    return () => { off = true; };
+  }, []);
+  const preview = (code) => {
+    stopSpeaking();
+    speakOut(voiceWords(code).preview, code, null, { onFail: () => setSupport((m) => ({ ...m, [code]: { via: 'none' } })) });
+  };
 
   const TOUR = ['t1', 't2', 't3', 't4'];
   const total = tourOnly ? 4 : 7;
@@ -240,17 +261,18 @@ export default function Welcome({ onDone, tourOnly = false }) {
   // read each step aloud, and move focus to its heading for screen readers
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
-    const t = setTimeout(() => say(`${titleOf(step)}. ${bodyOf(step)}`), 250);
+    if (!lang) return undefined; // the first screen speaks only when he taps a language's speaker
+    const t = setTimeout(() => say([titleOf(step), bodyOf(step)].filter(Boolean).map((x) => (/[.?!।॥]$/.test(x.trim()) ? x.trim() : `${x.trim()}.`)).join(' ')), 250);
     return () => clearTimeout(t);
   }, [step, lang]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => { try { window.speechSynthesis?.cancel(); } catch { /* none */ } }, []);
+  useEffect(() => () => stopSpeaking(), []);
 
   const finish = (r = role) => {
     put(ONBOARDED, '1');
-    put(UI_LANG, lang);
+    put(UI_LANG, L);
     put('fr:wispr-mode', wispr ? '1' : '0');
-    try { window.speechSynthesis?.cancel(); } catch { /* none */ }
-    onDone(r, lang);
+    stopSpeaking();
+    onDone(r, L);
   };
   const pickRole = (r) => {
     setRole(r);
@@ -291,7 +313,7 @@ export default function Welcome({ onDone, tourOnly = false }) {
             <span key={i} className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${i < shown ? 'bg-hara-600' : 'bg-paper-200'}`} />
           ))}
         </div>
-        <button type="button" onClick={() => { setSound((s) => !s); try { window.speechSynthesis?.cancel(); } catch { /* none */ } }} aria-pressed={sound} aria-label={sound ? 'Mute' : 'Sound on'}
+        <button type="button" onClick={() => { setSound((s) => !s); stopSpeaking(); }} aria-pressed={sound} aria-label={sound ? 'Mute' : 'Sound on'}
           className="grid h-11 w-11 place-items-center rounded-full bg-white ring-1 ring-paper-200 hover:ring-hara-500">
           {sound ? <Volume2 size={20} /> : <VolumeX size={20} />}
         </button>
@@ -302,7 +324,7 @@ export default function Welcome({ onDone, tourOnly = false }) {
         {step === 0 && (
           <div className="mb-4 flex items-end gap-3">
             <FarmerFigure size={84} />
-            <p className="ob-pop mb-8 rounded-2xl rounded-bl-md bg-white px-4 py-2 text-[18px] font-semibold text-hara-800 shadow-sm ring-1 ring-paper-200" style={{ animationDelay: '.3s' }}>{w.welcome.split(/[!,।]/)[0]}!</p>
+            <p className="ob-pop mb-8 rounded-2xl rounded-bl-md bg-white px-4 py-2 text-[18px] font-semibold text-hara-800 shadow-sm ring-1 ring-paper-200" style={{ animationDelay: '.3s' }}>🙏</p>
           </div>
         )}
         {step === 2 && (
@@ -313,21 +335,49 @@ export default function Welcome({ onDone, tourOnly = false }) {
             </p>
           </div>
         )}
-        <h1 ref={heading} tabIndex={-1} style={{ outline: 'none' }} className="font-display text-[1.9rem] font-semibold leading-tight outline-none sm:text-[2.3rem]">{titleOf(step)}</h1>
-        {step === 0 && <p className="mt-1 text-[16px] font-semibold text-hara-600">{tagline(lang)}</p>}
-        {bodyOf(step) && <p className="mt-2 text-[17px] leading-relaxed text-mitti-600">{bodyOf(step)}</p>}
+        {step === 0 ? (
+          <>
+            {/* neutral: a greeting and "choose your language" in many scripts, no language assumed */}
+            <h1 ref={heading} tabIndex={-1} style={{ outline: 'none' }} className="flex flex-wrap gap-x-3 gap-y-1 font-display text-[1.35rem] font-semibold leading-snug outline-none sm:text-[1.7rem]">
+              {HELLO.map((h, i) => <span key={h} className="whitespace-nowrap" lang={['hi', 'bn', 'ta', 'te', 'pa', 'gu', 'kn', 'or', 'mr', 'en'][i]}>{h}</span>)}
+            </h1>
+            <p className="mt-3 flex flex-wrap gap-x-3 gap-y-0.5 text-[14px] leading-relaxed text-mitti-600">{PICK.map((t) => <span key={t} className="whitespace-nowrap">{t}</span>)}</p>
+          </>
+        ) : (
+          <>
+            <h1 ref={heading} tabIndex={-1} style={{ outline: 'none' }} className="font-display text-[1.9rem] font-semibold leading-tight outline-none sm:text-[2.3rem]">{titleOf(step)}</h1>
+            {bodyOf(step) && <p className="mt-2 text-[17px] leading-relaxed text-mitti-600">{bodyOf(step)}</p>}
+          </>
+        )}
+        {/* the chosen language has no voice on this device: say so plainly, in that language */}
+        {step > 0 && lang && support[lang]?.via === 'none' && sound && (
+          <p className="mt-3 flex items-start gap-2 rounded-2xl bg-genda-100 px-3 py-2 text-[14px] text-mitti-700" role="status"><VolumeX size={16} className="mt-0.5 shrink-0" aria-hidden />{voiceWords(lang).none} {voiceWords(lang).help}</p>
+        )}
 
         {/* 1. language */}
         {step === 0 && (
           <div className="mt-6 grid grid-cols-2 gap-2.5">
-            {LANGS.map(([code, native, en]) => (
-              <button key={code} type="button" onClick={() => { setLang(code); setTimeout(() => setStep(1), 180); }} aria-pressed={lang === code} lang={code}
-                className={`rounded-2xl px-4 py-4 text-left ring-1 transition active:scale-[.98] ${lang === code ? 'bg-hara-600 text-white ring-hara-600' : 'bg-white ring-paper-200 hover:ring-hara-500'}`}>
-                <span className="block text-[20px] font-semibold leading-tight">{native}</span>
-                <span className={`block text-[13px] ${lang === code ? 'text-white/80' : 'text-mitti-500'}`}>{en}</span>
-              </button>
-            ))}
-            <p className="col-span-2 mt-1 text-center text-[14px] text-mitti-500">{lang === 'en' ? '+86 more through Wispr Flow, by translation (needs the AI key)' : '+86 और भाषाएं Wispr Flow से, अनुवाद के ज़रिए (AI key चाहिए)'}</p>
+            {LANGS.map(([code, native, en]) => {
+              const sup = support[code];
+              const silent = sup?.via === 'none';
+              return (
+                <div key={code} className={`flex items-stretch overflow-hidden rounded-2xl ring-1 transition ${lang === code ? 'bg-hara-600 text-white ring-hara-600' : 'bg-white ring-paper-200 hover:ring-hara-500'}`}>
+                  <button type="button" onClick={() => { stopSpeaking(); setLang(code); put(UI_LANG, code); setTimeout(() => setStep(1), 180); }} aria-pressed={lang === code} lang={code}
+                    className="min-w-0 flex-1 px-4 py-4 text-left active:scale-[.98]">
+                    <span className="block text-[20px] font-semibold leading-tight">{native}</span>
+                    <span className={`block text-[13px] ${lang === code ? 'text-white/80' : 'text-mitti-500'}`}>{en}</span>
+                  </button>
+                  <button type="button" onClick={() => preview(code)} lang={code}
+                    aria-label={`${voiceWords(code).test} · ${native}${silent ? ` · ${voiceWords(code).none}` : ''}`}
+                    title={silent ? voiceWords(code).none : voiceWords(code).test}
+                    className={`grid w-12 shrink-0 place-items-center border-l ${lang === code ? 'border-white/20' : 'border-paper-200'} ${silent ? 'opacity-45' : 'hover:bg-hara-100/60'}`}>
+                    {silent ? <VolumeX size={19} aria-hidden /> : <Volume2 size={19} aria-hidden />}
+                  </button>
+                </div>
+              );
+            })}
+            <p className="col-span-2 mt-1 text-center text-[13px] text-mitti-500"><Volume2 size={13} className="mr-1 inline" aria-hidden />= listen · सुनें · শুনুন · கேளுங்கள் &nbsp; <VolumeX size={13} className="mx-1 inline" aria-hidden />= no voice on this device · इस डिवाइस पर आवाज़ नहीं</p>
+            <p className="col-span-2 text-center text-[13px] text-mitti-500">+86 more languages through Wispr Flow, by optional translation (AI key) · +86 और भाषाएं, अनुवाद से</p>
           </div>
         )}
 

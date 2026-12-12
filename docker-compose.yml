@@ -12,5 +12,6 @@ services:
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       - ANTHROPIC_MODEL=${ANTHROPIC_MODEL:-claude-haiku-5-5}
       - WISPR_API_KEY=${WISPR_API_KEY:-}
+      - SARVAM_API_KEY=${SARVAM_API_KEY:-}
       - OFFLINE=${OFFLINE:-0}
     restart: unless-stopped

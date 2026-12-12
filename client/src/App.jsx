@@ -9,6 +9,8 @@ import Tasks from './shell/Tasks.jsx';
 import Profile from './shell/Profile.jsx';
 import { useVoiceInput, speak, stopSpeaking, errorText, useSpeaking } from './voice.js';
 import { voiceStatus, statusWords } from './shell/voiceStatus.js';
+import { voiceWords } from './shell/voiceWords.js';
+import { isVoiceOn, setVoiceOn } from './speech.js';
 import Header from './components/Header.jsx';
 import Composer from './components/Composer.jsx';
 import { preparePhoto } from './photo.js';
@@ -78,7 +80,7 @@ export default function App({ onSwitchRole, onLogout }) {
   const fileRef = useRef(null);
   const [camOpen, setCamOpen] = useState(false);
   const [reading, setReading] = useState(false);
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(() => !isVoiceOn()); // remembered across visits
   const [matching, setMatching] = useState(false);
   const [handsFree, setHandsFree] = useState(false);
   const [wisprOff, setWisprOff] = useState(false); // Wispr Flow failed: use the device mic
@@ -89,7 +91,6 @@ export default function App({ onSwitchRole, onLogout }) {
   mutedRef.current = muted;
   const handsFreeRef = useRef(handsFree);
   handsFreeRef.current = handsFree;
-  const noVoiceWarned = useRef(new Set());
   const voiceRef = useRef(null);
   const speaking = useSpeaking();
   // network: say plainly when the connection drops, and when it is back
@@ -117,7 +118,7 @@ export default function App({ onSwitchRole, onLogout }) {
     const reopen = () => {
       if (handsFreeRef.current && LISTEN_STAGES.includes(stage)) setTimeout(() => voiceRef.current?.start(), 350);
     };
-    if (mutedRef.current) return reopen();
+    if (!isVoiceOn()) return reopen(); // one switch: header mute and Profile → Voice
     // the farmer is talking (mic open): never read over him, the mic would hear the app's own voice
     if (voiceRef.current?.listening) {
       setNotice({ kind: 'info', text: statusWords(l).heldBack });
@@ -127,16 +128,17 @@ export default function App({ onSwitchRole, onLogout }) {
     if (/[\u0D00-\u0D7F]/.test(text)) l = 'ml';
     else if (/[\u0600-\u06FF]/.test(text)) l = 'ur';
     const code = meta?.languages?.find((x) => x.code === l)?.speech || meta?.wispr?.languages?.find((x) => x.code === l)?.speech || { ml: 'ml-IN', ur: 'ur-IN' }[l];
-    const ok = speak(text, l, code, { onEnd: reopen });
-    if (!ok) {
-      if (!noVoiceWarned.current.has(l)) {
-        noVoiceWarned.current.add(l);
-        const name = meta?.languages?.find((x) => x.code === l)?.english || l;
-        setNotice({ kind: 'warn', text: getUI('en').noVoice(name) });
-      }
-      reopen();
-    }
-  }, [meta]);
+    // no voice for this language on this device (and no server voice): say so in his own
+    // language, keep the reply on screen, offer to try again; never read it in another language
+    speak(text, l, code, {
+      onEnd: reopen,
+      onFail: ({ reason }) => {
+        const w = voiceWords(l);
+        const msg = reason === 'blocked' ? w.blocked : reason === 'no_voice' ? `${w.none} ${w.help}` : w.none;
+        setNotice({ kind: 'warn', text: msg, action: { label: w.listen, run: () => { setNotice(null); say(text, l, stage); } } });
+      },
+    });
+  }, [meta]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---- bootstrap: restore or create a session
   useEffect(() => {
@@ -197,7 +199,8 @@ export default function App({ onSwitchRole, onLogout }) {
     if (lastMsg?.role === 'assistant' && lastMsg.lang) return say(reply, lastMsg.lang, next.stage); // already in his language
     if (lastMsg?.role === 'assistant' && lastMsg.mode && !['hi', 'en'].includes(next.lang)) {
       translate(reply, 'hi', next.lang).then((tr) => {
-        if (!tr) return say(reply, 'hi', next.stage);
+        // no translation (no AI key): don't read Hindi to a Bengali or Tamil farmer; tell him in his language
+        if (!tr) { const w = voiceWords(next.lang); setNotice({ kind: 'info', text: w.hindiOnly }); return say(w.hindiOnly, next.lang, next.stage); }
         setTranslated((m) => ({ ...m, [lastMsg.at]: tr }));
         say(tr, next.lang, next.stage);
       });
@@ -442,7 +445,7 @@ export default function App({ onSwitchRole, onLogout }) {
 
   return (
     <div className="flex min-h-full flex-col">
-      <Header onHome={tab === 'home' && screen !== 'home' ? goHome : null} homeLabel={H.home} profile={profile} t={t} lang={speakLang || lang} languages={meta?.languages || []} more={meta?.wispr?.languages || []} onLang={switchLang} muted={muted} onMute={() => { stopSpeaking(); setMuted((m) => !m); }} onReset={null} />
+      <Header onHome={tab === 'home' && screen !== 'home' ? goHome : null} homeLabel={H.home} profile={profile} t={t} lang={speakLang || lang} languages={meta?.languages || []} more={meta?.wispr?.languages || []} onLang={switchLang} muted={muted} onMute={() => { stopSpeaking(); setMuted((m) => { setVoiceOn(m); return !m; }); }} onReset={null} />
       {tab === 'home' && screen !== 'home' && <div className="mx-auto w-full max-w-6xl"><Stepper screen={screen} t={t} /></div>}
 
       {toast && (

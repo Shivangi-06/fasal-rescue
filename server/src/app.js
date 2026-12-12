@@ -15,6 +15,7 @@ import { aiConfig, aiStatus, translateAI, translateBatch } from './ai.js';
 import { topicLabels, uiStrings, sessionPlace, geocode, forecast } from './helpdesk.js';
 import { busyProviders } from './dialog.js';
 import { wisprConfig, wisprStatus, transcribe, checkAudio, dictionaryFor } from './wispr.js';
+import { ttsConfig, ttsStatus, synthesize } from './tts.js';
 import { impactSummary, isDeleteRequest } from './impact.js';
 import { wisprLang, isSpeakOnly } from './lang/wispr-langs.js';
 import { opening, SERVICES_CARD } from './welcome.js';
@@ -41,8 +42,9 @@ function view(session) {
 export function createApp({ storeFile = null, staticDir = null, svc = null, rateLimit = Number(process.env.RATE_LIMIT) || 240 } = {}) {
   const db = loadDb();
   // services for the help desk: live weather (Open-Meteo, no key) and optional AI (key from .env)
-  const services = svc ?? { fetch: process.env.OFFLINE === '1' ? null : globalThis.fetch, ai: aiConfig(), wispr: wisprConfig() };
+  const services = svc ?? { fetch: process.env.OFFLINE === '1' ? null : globalThis.fetch, ai: aiConfig(), wispr: wisprConfig(), tts: ttsConfig() };
   const wispr = services.wispr ?? null;
+  const tts = services.tts ?? null;
   const dictionary = dictionaryFor(db);
   const store = new SessionStore(storeFile);
   const live = new LiveHub(store, db); // real providers on their own phones
@@ -105,7 +107,7 @@ export function createApp({ storeFile = null, staticDir = null, svc = null, rate
   db.busyFor = (sessionId) => busyProviders(store.all(), sessionId);
 
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, providers: db.providers.length, villages: db.villages.length, keysRequired: false, ai: aiStatus(services.ai), wispr: wisprStatus(wispr), weather: services.fetch ? 'open-meteo' : 'offline' });
+    res.json({ ok: true, providers: db.providers.length, villages: db.villages.length, keysRequired: false, ai: aiStatus(services.ai), wispr: wisprStatus(wispr), tts: ttsStatus(tts), weather: services.fetch ? 'open-meteo' : 'offline' });
   });
 
   // labels[group][id][lang] for every supported language
@@ -126,6 +128,7 @@ export function createApp({ storeFile = null, staticDir = null, svc = null, rate
     helpUi: uiStrings(),
     ai: aiStatus(services.ai),
     wispr: wisprStatus(wispr),
+    tts: ttsStatus(tts),
     simulated: true,
   };
   app.get('/api/meta', (_req, res) => res.json(meta));
@@ -341,6 +344,24 @@ export function createApp({ storeFile = null, staticDir = null, svc = null, rate
   });
 
   // ---- Wispr Flow mic: the app records 16 kHz WAV, we transcribe it with Wispr Flow
+  // optional server voice for languages the browser can't speak (Sarvam, key on the server)
+  app.get('/api/tts', (_req, res) => res.json(ttsStatus(tts)));
+  app.post('/api/tts', async (req, res) => {
+    if (!tts || !services.fetch) return res.status(503).json({ error: 'tts_not_configured' });
+    const text = typeof req.body?.text === 'string' ? req.body.text : '';
+    const lang = typeof req.body?.lang === 'string' ? req.body.lang : '';
+    if (!text.trim()) return res.status(400).json({ error: 'text_required' });
+    if (text.length > 3000) return res.status(413).json({ error: 'text_too_long' });
+    try {
+      const out = await synthesize(tts, services.fetch, { text, lang, pace: req.body?.rate });
+      res.json(out);
+    } catch (err) {
+      if (err.status === 400) return res.status(400).json({ error: err.message });
+      console.error('[tts] failed:', err.message);
+      res.status(502).json({ error: 'tts_failed' });
+    }
+  });
+
   app.post('/api/voice/transcribe', audioJson, async (req, res) => {
     if (!wispr || !services.fetch) return res.status(503).json({ error: 'wispr_not_configured' });
     const bad = checkAudio(req.body?.audio, MAX_AUDIO_B64);

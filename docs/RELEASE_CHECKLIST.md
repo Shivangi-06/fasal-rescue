@@ -26,7 +26,7 @@ Legend: ✅ verified in the build environment · ☐ to do on the demo laptop ·
 
 | | Check | Result |
 |---|---|---|
-| ✅ | `cd server && npm test` | **136 pass, 0 fail** (12 Dec 2026, final run) |
+| ✅ | `cd server && npm test` | **140 pass, 0 fail** (12 Dec 2026, final run) |
 | ✅ | Browser checks (Playwright, outside the repo): flagship three-person journey, farmer↔provider journey, full-app sweep phone + laptop, lesson course, Tamil course, reliability (network drop, refresh, blocked mic, delete data) | all pass, no console errors |
 | ✅ | Off-script set (38 requests, 13 safety questions) | `docs/OFFSCRIPT.md` |
 | ☐ | Manual voice checks | `docs/VOICE_TEST_CHECKLIST.md`, **not yet run** |

@@ -28,6 +28,21 @@ Set-up: fresh server (`npm start`), Chrome or Edge, laptop volume at about 60%, 
 | ☐ | Hands-free: after a question is read out | Mic reopens by itself only after speech ends | |
 | ☐ | Bengali or Tamil (header language menu): speak the language's sample | Reply in that language; if the device has no voice for it, text only (never read in a wrong voice) | |
 
+## B2. Voice output in each language (do this in Chrome **and** Edge, and on an Android phone)
+
+Open Profile → **Voice** for each language, or the first screen in a private window. The badge tells you what this device can do; your ears tell you whether it is true. Fill in `LANGUAGE_VOICE_MATRIX.md` §4 as you go.
+
+| ✓ | Step | Expected | What happened |
+|---|---|---|---|
+| ☐ | Private window, open the app | First screen greets in many scripts; **nothing is spoken** until you tap a speaker | |
+| ☐ | Tap 🔊 beside বাংলা | Bengali sentence heard **or** the button shows 🔇 and nothing Hindi is heard | |
+| ☐ | Repeat for every language (hi en bn mr ta te kn gu pa or) | Write per browser: heard / silent with 🔇 / wrong voice (should never happen) | |
+| ☐ | Pick বাংলা, go through onboarding | Every screen in Bengali; read aloud if a Bengali voice exists, otherwise a Bengali note says there is no voice | |
+| ☐ | Ask for a harvester in Bengali, confirm with "হ্যাঁ" | Plan, "why chosen" and confirmation are in Bengali and spoken in Bengali (or text only) | |
+| ☐ | Profile → Voice: Test, Replay, Stop, speed Slow/Fast, Voice off | Each works; Voice off silences replies; setting survives reload | |
+| ☐ | Change language while a reply is being read | The old reading stops at once | |
+| ☐ | Only with `SARVAM_API_KEY` in `server/.env`: Chrome on Windows, Bengali | Badge says the voice comes from the server; Bengali is heard | |
+
 ## C. Noisy room (the finale hall will be loud)
 
 | ✓ | Step | Expected | What happened |

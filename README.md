@@ -40,11 +40,18 @@ cd client && npm install && npm run build
 cd ../server && npm install && npm start     # http://localhost:3000
 ```
 
+### Voice output in every language
+Browsers speak only the languages their device has voices for. Chrome on Windows usually has Hindi and English only; Edge and Android Chrome usually have more. Bolo Kisan checks which voice exists, never reads one language with another's voice, and tells the farmer in his language when there is none. To have all 10 languages spoken everywhere, add an optional key to `server/.env` (the key stays on the server):
+```
+SARVAM_API_KEY=your-key   # Sarvam Bulbul text-to-speech, optional
+```
+Details and an honest per-language table: [`docs/LANGUAGE_VOICE_MATRIX.md`](docs/LANGUAGE_VOICE_MATRIX.md). Simulated-browser voice checks: `python3 qa/voice_sim.py` (needs Playwright and a server on :8790).
+
 ### Tests
 ```bash
 cd server && npm install && npm test
 ```
-136 automated tests cover:
+140 automated tests cover:
 - the newest spoken lines in all 10 languages, and distress/emergency recognition in all 10
 - booking conflicts: two farmers never get the same provider; availability re-checked on "हां" with an honest re-plan
 - why each provider was chosen; voice cancel with a confirmation; a provider who accepted and then cannot come, with a backup
@@ -64,6 +71,7 @@ cd server && npm install && npm test
 - the Kisan Mitra desk: splitting one dictation into farmers, shared details, follow-up answers and booking
 - fraud and price checks (scam signs, MSP, short bills), the reading lesson, Wispr Flow language detection
 - the farmer's sections: insurance claim (72-hour clock), applications, account book with spoken amounts, health triage with 108 first, voice quizzes, and that rescue requests and quick questions still work
+- the optional server voice (no key → off; request shape; Odia sent as `od-IN`; key never returned; provider errors)
 - the HTTP API
 
 ---

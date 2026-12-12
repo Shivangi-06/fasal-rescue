@@ -67,7 +67,7 @@ Optional close: Sunil can also cancel by voice, **"बुकिंग रद्�
 
 ## 7 · Why it lasts (3:40–4:00)
 
-"No AI key is needed for any of this. The understanding, matching, conflict checks and backup logic are our own code, tested with 136 automated tests and 38 off-script requests. Next: one district pilot in the 2027 wheat harvest."
+"No AI key is needed for any of this. The understanding, matching, conflict checks and backup logic are our own code, tested with 140 automated tests and 38 off-script requests. Next: one district pilot in the 2027 wheat harvest."
 
 ## If something breaks
 

@@ -11,7 +11,7 @@ import { Check, ChevronDown, CloudRain, Pause, Play, Square, Volume2, VolumeX, S
 const GITHUB = 'https://github.com/Shivangi-06/fasal-rescue';
 const VIDEO = 'https://youtu.be/7CPKVCHoaFg';
 // verified against the repository on 12 Dec 2026 (server/src/lang, `npm test`)
-const FACTS = { languages: 10, tests: 136, roles: 3, more: 86 };
+const FACTS = { languages: 10, tests: 140, roles: 3, more: 86 };
 
 const CHAPTERS = [
   { id: 'people', title: 'Meet the people' },

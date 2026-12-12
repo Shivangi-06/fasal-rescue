@@ -1,5 +1,7 @@
-import { useState } from 'react';
-import { Mic, AudioLines, Globe, BookOpen, Repeat, LogOut, Trash2, Check, ShieldCheck, Sparkles } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Mic, AudioLines, Globe, BookOpen, Repeat, LogOut, Trash2, Check, ShieldCheck, Sparkles, Volume2, VolumeX, RotateCcw, Square } from 'lucide-react';
+import { voiceSupport, speak, stopSpeaking, replayLast, lastSpoken, getRate, setRate, isVoiceOn, setVoiceOn } from '../speech.js';
+import { voiceWords } from './voiceWords.js';
 import WisprKit from '../components/WisprKit.jsx';
 import { words } from './words.js';
 
@@ -69,6 +71,8 @@ export default function Profile({ lang, profile, onProfile, languages = [], more
         {kit && <div className="mt-3"><WisprKit lang={lang} apiOn={!!meta?.wispr?.enabled} onClose={() => setKit(false)} /></div>}
       </div>
 
+      <VoiceSettings lang={speakLang || lang} />
+
       <div className="mt-4 overflow-hidden rounded-[24px] bg-white ring-1 ring-paper-200">
         <a href="/?tour=1" className={row}><BookOpen size={18} aria-hidden />{w.tour}</a>
         <a href="/story" className={row}><BookOpen size={18} aria-hidden />{w.story}</a>
@@ -89,3 +93,47 @@ export default function Profile({ lang, profile, onProfile, languages = [], more
     </div>
   );
 }
+
+/** Voice output: does this device speak his language, and simple controls. */
+function VoiceSettings({ lang }) {
+  const v = voiceWords(lang);
+  const [sup, setSup] = useState(null);
+  const [on, setOn] = useState(isVoiceOn());
+  const [rate, setR] = useState(getRate());
+  const [failed, setFailed] = useState(false);
+  useEffect(() => { let off = false; setSup(null); voiceSupport(lang).then((s) => !off && setSup(s)); return () => { off = true; }; }, [lang]);
+  const status = !sup ? '…' : sup.via === 'device' ? v.device : sup.via === 'server' ? v.server : sup.via === 'approx' ? v.approx : `${v.none} ${v.help}`;
+  const ok = sup && sup.via !== 'none';
+  const test = () => { setFailed(false); speak(v.preview, lang, null, { onFail: () => setFailed(true) }); };
+  const speeds = [[0.8, v.slow], [1, v.normal], [1.2, v.fast]];
+  const btn = 'inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[15px] font-semibold ring-1 ring-paper-200 hover:ring-hara-500 disabled:opacity-40';
+  return (
+    <section className="mt-4 rounded-[24px] bg-white p-4 ring-1 ring-paper-200" aria-labelledby="voice-h" lang={lang}>
+      <div className="flex items-center gap-3">
+        <h2 id="voice-h" className="flex items-center gap-2 text-[16px] font-semibold text-mitti-700"><Volume2 size={18} aria-hidden />{v.title}</h2>
+        <button type="button" role="switch" aria-checked={on} onClick={() => { setVoiceOn(!on); setOn(!on); }}
+          className={`ml-auto rounded-full px-4 py-2 text-[15px] font-semibold ${on ? 'bg-hara-600 text-white' : 'bg-paper-100 text-mitti-600 ring-1 ring-paper-200'}`}>{on ? v.on : v.off}</button>
+      </div>
+      <p className={`mt-3 flex items-start gap-2 rounded-2xl px-3 py-2 text-[15px] ${ok ? 'bg-hara-100 text-hara-800' : 'bg-genda-100 text-mitti-700'}`} role="status">
+        {ok ? <Volume2 size={16} className="mt-0.5 shrink-0" aria-hidden /> : <VolumeX size={16} className="mt-0.5 shrink-0" aria-hidden />}
+        <span>{status}{sup?.voice ? <span className="block text-[13px] opacity-75">{sup.voice}</span> : null}</span>
+      </p>
+      {failed && <p className="mt-2 text-[14px] text-kumkum-600" role="alert">{v.none} {v.help}</p>}
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" onClick={test} disabled={!on} className={`${btn} bg-hara-600 text-white ring-hara-600`}><Volume2 size={16} aria-hidden />{v.test}</button>
+        <button type="button" onClick={() => replayLast()} disabled={!on || !lastSpoken()} className={btn}><RotateCcw size={16} aria-hidden />{v.replay}</button>
+        <button type="button" onClick={stopSpeaking} className={btn}><Square size={14} aria-hidden />{v.stop}</button>
+      </div>
+      <div className="mt-4">
+        <p className="text-[15px] font-semibold text-mitti-700">{v.speed}</p>
+        <div role="radiogroup" aria-label={v.speed} className="mt-2 grid grid-cols-3 gap-1 rounded-full bg-paper-100 p-1">
+          {speeds.map(([r, label]) => (
+            <button key={r} type="button" role="radio" aria-checked={Math.abs(rate - r) < 0.05} onClick={() => { setRate(r); setR(r); }}
+              className={`rounded-full py-2 text-[15px] font-semibold ${Math.abs(rate - r) < 0.05 ? 'bg-white text-hara-800 shadow-sm' : 'text-mitti-600'}`}>{label}</button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+

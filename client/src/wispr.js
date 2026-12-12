@@ -4,6 +4,7 @@
 // for), stops by itself after a pause, and sends the audio to our server, which
 // transcribes it with Wispr Flow. The API key stays on the server.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { stopSpeaking } from './speech.js';
 
 const RATE = 16000;
 const MAX_SECONDS = 90;
@@ -121,7 +122,7 @@ export function useWisprMic({ lang, app = 'farmer', onFinal, onError }) {
   const start = useCallback(async () => {
     if (!wisprMicSupported) return cb.current.onError?.('unsupported');
     if (rec.current) return;
-    window.speechSynthesis?.cancel();
+    stopSpeaking();
     let stream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
