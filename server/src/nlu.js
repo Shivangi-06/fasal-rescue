@@ -108,6 +108,32 @@ const isNeg = (tok) => SETS.neg.has(tok);
 const lastNegationIndex = (tokens) => tokens.reduce((acc, t, i) => (isNeg(t) ? i : acc), -1);
 const anyMachineKw = (tok) => MACHINE_IDS.some((id) => findKeyword([tok], LEX.machines[id]).length);
 
+// spoken fractions: "साढ़े चार" 4.5, "सवा दो" 2.25, "पौने तीन" 2.75, "two and a half" 2.5, "साडे तीन" / "সাড়ে তিন"
+const PLUS_HALF = new Set(['साढे', 'साडे', 'সাডে', 'sadhe', 'saadhe', 'sade', 'saade'].map(normalize));
+const PLUS_QUARTER = new Set(['सवा', 'sawa', 'sava', 'সোয়া'].map(normalize));
+const MINUS_QUARTER = new Set(['पौने', 'paune', 'pone', 'পৌনে'].map(normalize));
+export function combineFractions(tokens) {
+  const out = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i];
+    const next = parseNumber(tokens[i + 1]);
+    if (next != null && next >= 1 && (PLUS_HALF.has(t) || PLUS_QUARTER.has(t) || MINUS_QUARTER.has(t))) {
+      out.push(String(next + (PLUS_HALF.has(t) ? 0.5 : PLUS_QUARTER.has(t) ? 0.25 : -0.25)));
+      i++;
+      continue;
+    }
+    // "two and a half", "2 and half", "one and a quarter"
+    const n = parseNumber(t);
+    if (n != null && tokens[i + 1] === 'and') {
+      const k = tokens[i + 2] === 'a' ? i + 3 : i + 2;
+      if (tokens[k] === 'half') { out.push(String(n + 0.5)); i = k; continue; }
+      if (tokens[k] === 'quarter') { out.push(String(n + 0.25)); i = k; continue; }
+    }
+    out.push(t);
+  }
+  return out;
+}
+
 /**
  * "paanch nahi saat mazdoor" -> "saat mazdoor"; "5 nahi balki 7" -> "7"; "ఐదు కాదు ఏడుగురు" -> "ఏడుగురు".
  */
@@ -173,6 +199,22 @@ function pickById(tokens, dict, { preferLast = false } = {}) {
 }
 
 // ---------------------------------------------------------------- villages / places
+const DOMAIN = () => [...Object.values(LEX.crops), ...Object.values(LEX.machines), ...Object.values(LEX.units), ...Object.values(LEX.threats), ...Object.values(LEX.deadlines), LEX.labour, LEX.genericMachine].flat();
+let domainCache = null;
+function isDomainWord(t) {
+  domainCache ||= DOMAIN();
+  return findKeyword([t], domainCache).length > 0;
+}
+// districts and towns outside the 5 pilot villages, so "गुमला में" is understood as a place
+const OTHER_PLACES = new Map([
+  ['gumla', 'गुमला'], ['गुमला', 'गुमला'], ['lohardaga', 'लोहरदगा'], ['लोहरदगा', 'लोहरदगा'], ['khunti', 'खूंटी'], ['खूंटी', 'खूंटी'], ['खुंटी', 'खूंटी'],
+  ['hazaribagh', 'हजारीबाग'], ['हजारीबाग', 'हजारीबाग'], ['ramgarh', 'रामगढ़'], ['रामगढ', 'रामगढ़'], ['bokaro', 'बोकारो'], ['बोकारो', 'बोकारो'],
+  ['dhanbad', 'धनबाद'], ['धनबाद', 'धनबाद'], ['palamu', 'पलामू'], ['पलामू', 'पलामू'], ['simdega', 'सिमडेगा'], ['सिमडेगा', 'सिमडेगा'],
+  ['latehar', 'लातेहार'], ['लातेहार', 'लातेहार'], ['chatra', 'चतरा'], ['चतरा', 'चतरा'], ['giridih', 'गिरिडीह'], ['गिरिडीह', 'गिरिडीह'],
+  ['dumka', 'दुमका'], ['दुमका', 'दुमका'], ['deoghar', 'देवघर'], ['देवघर', 'देवघर'], ['jamshedpur', 'जमशेदपुर'], ['जमशेदपुर', 'जमशेदपुर'],
+  ['chaibasa', 'चाईबासा'], ['चाईबासा', 'चाईबासा'], ['koderma', 'कोडरमा'], ['कोडरमा', 'कोडरमा'], ['garhwa', 'गढ़वा'], ['गढवा', 'गढ़वा'],
+  ['pakur', 'पाकुड़'], ['sahibganj', 'साहिबगंज'], ['godda', 'गोड्डा'], ['jamtara', 'जामताड़ा'], ['saraikela', 'सरायकेला'],
+].map(([k, v]) => [normalize(k), v]));
 export function detectVillage(tokens, villages, { pendingField } = {}) {
   const found = [];
   for (const v of villages) for (const hit of findKeyword(tokens, v.aliases.map(kw))) found.push({ id: v.id, at: hit[0] });
@@ -183,7 +225,9 @@ export function detectVillage(tokens, villages, { pendingField } = {}) {
     return { village: (neg >= 0 && after.length ? after : found).at(-1).id };
   }
   const usable = (t) => t && !SETS.stop.has(t) && parseNumber(t) == null && !isNeg(t) && !SETS.yes.has(t) && !SETS.no.has(t)
-    && !findKeyword([t], LEX.villageMarkers).length;
+    && !findKeyword([t], LEX.villageMarkers).length && !isDomainWord(t);
+  // a known place outside the pilot area ("गुमला में"): keep its name, it gets the simulated local network
+  for (const t of tokens) { const p = OTHER_PLACES.get(t); if (p) return { villageUnknown: p }; }
   for (const [s, e] of findKeyword(tokens, LEX.villageMarkers)) {
     const cands = [tokens[e + 1], tokens[s - 1]].filter(usable);
     if (cands.length) return { villageUnknown: cands[0] };
@@ -214,7 +258,7 @@ export const isResetRequest = (tokens) => tokens.length <= 3 && tokens.some((t) 
 export function extract(text, ctx = {}) {
   const villages = ctx.villages || [];
   const pendingField = ctx.pendingField || null;
-  const tokens = resolveNumberCorrections(tokenize(text));
+  const tokens = resolveNumberCorrections(combineFractions(tokenize(text)));
   const result = {};
 
   const crop = pickById(tokens, LEX.crops);

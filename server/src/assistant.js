@@ -1,6 +1,6 @@
 // Front door for every farmer message: decides whether it is a harvest-rescue
 // request (handled by the dialog state machine) or a question for the help desk / AI.
-import { handleMessage, isCancelRequest } from './dialog.js';
+import { handleMessage, isCancelRequest, createSession, ABANDON_RE } from './dialog.js';
 import { extract, tokenize, isResetRequest, isStatusRequest } from './nlu.js';
 import { detectLanguage } from './lang/index.js';
 import { T, readbackText } from './i18n.js';
@@ -54,7 +54,9 @@ function resumeLine(session, db) {
  * @param {object} svc { fetch, ai } — fetch for weather/AI (omit to stay offline), ai = aiConfig()
  */
 export async function respond(session, text, db, svc = {}, { inner = false, tile = false } = {}) {
-  const clean = String(text ?? '').trim();
+  // one Unicode form (ड़ typed one way or the other) so every pattern below sees the same text
+  text = String(text ?? '').normalize('NFC');
+  const clean = text.trim();
   // a language beyond the app's 10 (chosen, or spotted by its script): the whole app works
   // through translation; the farmer speaks and hears only his own language
   if (clean && !inner) {
@@ -73,6 +75,17 @@ export async function respond(session, text, db, svc = {}, { inner = false, tile
 
   const lang = detectLanguage(clean, session.lang, tokens);
   const ext = extract(clean, { villages: db.villages, pendingField: session.pendingField, currentCrop: session.request.crop, lang });
+  // plain answers for things that are not a booking step: backing out, nothing booked yet, a machine we don't have
+  if (!session.mode && session.stage !== 'booked') {
+    const plain = plainCase(session, clean, ext, lang);
+    if (plain) {
+      session.lang = lang;
+      session.transcript.push({ role: 'user', text: clean.slice(0, 500), at: Date.now() });
+      const reply = say(session, plain.text + (plain.resume ? resumeLine(session, db) : ''));
+      session.transcript.at(-1).side = true;
+      return { session, reply, kind: plain.kind };
+    }
+  }
   let topic = detectTopic(tokens);
   // "मौसम" asked which village; a short answer like "कांके" is that place
   if (session.awaiting === 'weather') {
@@ -93,7 +106,8 @@ export async function respond(session, text, db, svc = {}, { inner = false, tile
     let sec = detectSection(clean);
     // an information tile ("फसल बीमा", "केसीसी लोन") gets the facts, not a form
     if (tile && topic && sec !== 'yojana' && tokens.length <= 3) sec = null;
-    if (sec && sec !== 'sehat' && sec !== 'yojana' && !session.mode && topic && QUESTION_RE.test(clean)) sec = null;
+    // "fasal bima kya hai?" is a question; "ओले से फसल बर्बाद हो गई, बीमा कैसे मिलेगा" is a loss to claim for
+    if (sec && sec !== 'sehat' && sec !== 'yojana' && !session.mode && topic && QUESTION_RE.test(clean) && !(sec === 'claim' && LOSS_RE.test(clean))) sec = null;
     if (sec && sec !== 'sehat' && seekhoOwns(session, clean)) sec = null; // an answer in a lesson
     let out = null;
     if (session.mode && isExit(clean)) {
@@ -174,6 +188,54 @@ export async function respond(session, text, db, svc = {}, { inner = false, tile
   session.transcript.at(-1).side = true; // a side answer (help topic, small talk), not a rescue step
   session.lastAnswer = { kind, at: Date.now() };
   return { session, reply, kind };
+}
+
+const LOSS_RE = /(बर्बाद|नुकसान|नुक़सान|तबाह|खराब हो ग|ख़राब हो ग|बह ग|गिर ग|barbad|barbaad|nuksan|nuksaan|tabah|damaged|destroyed|ruined|lost my crop)/i;
+// "where is my harvester?" without a booking
+const STATUS_ASK = /(पहुंचा|पहुँचा|पहुंची|पहुँची|पहुंचे|कहां तक|कहाँ तक|कब आएगा|कब आयेगा|कब आएंगे|pahuncha|pahunchi|kahan tak|kab aayega|kab ayega|where is my|has it arrived|status of my|स्थिति)/i;
+// machines this network does not have: say so instead of booking something else
+const NOT_IN_NETWORK = [
+  { re: /(ड्रोन|drone|ড্রোন|ட்ரோன்|డ్రోన్)/i, hi: 'ड्रोन', en: 'a drone', spray: true },
+  { re: /(स्प्रेयर|spray(er)? machine|sprayer|छिड़काव मशीन)/i, hi: 'स्प्रेयर मशीन', en: 'a sprayer', spray: true },
+  { re: /(जेसीबी|\bjcb\b)/i, hi: 'जेसीबी', en: 'a JCB' },
+  { re: /(रोटावेटर|rotavator|rotavetor)/i, hi: 'रोटावेटर', en: 'a rotavator' },
+  { re: /(कोल्ड स्टोरेज|cold ?storage)/i, hi: 'कोल्ड स्टोरेज', en: 'cold storage' },
+];
+const OFFERED = /(हार्वेस्टर|harvester|ट्रैक्टर|tractor|रीपर|reaper|थ्रेशर|thresher|गाड़ी|ट्रक|truck|transport|मज़दूर|मजदूर|mazdoor|labou?r|workers)/i;
+
+function plainCase(session, clean, ext, lang) {
+  const en = lang === 'en';
+  const open = ['collecting', 'review', 'plan'].includes(session.stage);
+  const cancelled = session.booking?.cancelledAt ? session.booking.id : null;
+  if (ABANDON_RE.test(clean) || (isCancelRequest(clean) && !rescueSignal(ext, null))) {
+    if (open) {
+      session.stage = 'start';
+      session.plan = null;
+      session.pendingField = null;
+      session.later = null;
+      session.request = createSession(lang).request;
+      return { kind: 'abandon', text: en ? 'All right, I have stopped this request. Nothing was booked. Just speak when you need help.' : 'ठीक है, यह अनुरोध रोक दिया। कोई बुकिंग नहीं हुई। जब ज़रूरत हो, बस बोलिए।' };
+    }
+    if (isCancelRequest(clean)) {
+      if (cancelled) return { kind: 'nobooking', text: en ? `Booking ${cancelled} is already cancelled. There is nothing else to cancel.` : `बुकिंग ${cancelled} पहले ही रद्द हो चुकी है। और कोई बुकिंग नहीं है।` };
+      return { kind: 'nobooking', text: en ? 'You have no booking right now, so there is nothing to cancel.' : 'अभी आपकी कोई बुकिंग नहीं है, इसलिए रद्द करने को कुछ नहीं है।' };
+    }
+    return { kind: 'abandon', text: en ? 'All right. Just speak when you need help.' : 'ठीक है। जब भी मदद चाहिए, बस बोलिए।' };
+  }
+  if (session.stage === 'start' && STATUS_ASK.test(clean) && !NEED_RE.test(clean)) {
+    if (cancelled) return { kind: 'nobooking', text: en ? `Your booking ${cancelled} was cancelled, so no one is on the way. Tell me if you need help again.` : `आपकी बुकिंग ${cancelled} रद्द हो चुकी है, इसलिए कोई नहीं आ रहा। फिर से ज़रूरत हो तो बताइए।` };
+    return { kind: 'nobooking', text: en ? 'You have no booking yet, so no one is on the way. Tell me your crop, village and what you need, and I will arrange it.' : 'अभी आपकी कोई बुकिंग नहीं है, इसलिए कोई रास्ते में नहीं है। फसल, गांव और क्या चाहिए बताइए, मैं इंतज़ाम करता हूं।' };
+  }
+  const missing = NOT_IN_NETWORK.find((m) => m.re.test(clean));
+  if (missing && !OFFERED.test(clean)) {
+    const spray = missing.spray
+      ? (en ? ' For spraying I can book labourers. Ask your Krishi Vigyan Kendra or the free Kisan Call Centre, 1800-180-1551, which medicine to use.' : ' छिड़काव के लिए मैं मज़दूर बुला सकता हूं। कौन सी दवा डालनी है, यह कृषि विज्ञान केंद्र या मुफ़्त किसान कॉल सेंटर 1800-180-1551 से पूछिए।')
+      : '';
+    return { kind: 'unavailable', resume: true, text: (en
+      ? `${missing.en[0].toUpperCase() + missing.en.slice(1)} is not in this network yet, so I can't book one. Here I can book a harvester, reaper, tractor, thresher, transport to the mandi, and labourers.`
+      : `${missing.hi} अभी इस नेटवर्क में नहीं है, इसलिए उसकी बुकिंग नहीं कर सकता। यहां ये मिलते हैं: हार्वेस्टर, रीपर, ट्रैक्टर, थ्रेशर, मंडी तक गाड़ी और मज़दूर।`) + spray };
+  }
+  return null;
 }
 
 const LATER_TOPICS = ['pmkisan', 'insurance', 'loan', 'price', 'disease', 'helpline'];

@@ -118,6 +118,9 @@ const LATER = { hi: 'अब आपके दूसरे सवाल पर: ',
 const pick = (m, lang) => m[lang] || m[lang === 'en' ? 'en' : 'hi'];
 export const CANCEL_RE = /(रद्द|कैंसल|कैन्सल|cancel|radd|बुकिंग\s*(हटा|बंद|नहीं\s*चाहिए)|বাতিল|ரத்து|రద్దు|રદ|ರದ್ದು|ਰੱਦ|ବାତିଲ)/i;
 export const isCancelRequest = (text) => CANCEL_RE.test(String(text || ''));
+// backing out of a request that is not booked yet
+export const ABANDON_RE = /(रहने दो|रहन दो|छो(?:ड़|ड़)ो|छो(?:ड़|ड़) दो|छोडो|कुछ नहीं चाहिए|अभी नहीं चाहिए|ज़रूरत नहीं|जरूरत नहीं|rehne do|rahne do|chhodo|chodo|kuch nahi chahiye|nahi chahiye ab|never ?mind|forget it|no need|don'?t need (it|anything))/i;
+
 
 export function createBooking(plan, now = Date.now()) {
   return {
@@ -209,7 +212,7 @@ function proceedOrAsk(session, db, prefix = '') {
  * or typed). Mutates and returns the session plus the reply to speak.
  */
 export function handleMessage(session, text, db, now = Date.now()) {
-  const clean = String(text ?? '').trim().slice(0, 500);
+  const clean = String(text ?? '').normalize('NFC').trim().slice(0, 500);
   if (!clean) return { session, reply: say(session, T.empty(session.lang), now) };
   session.transcript.push({ role: 'user', text: clean, at: now });
 
@@ -267,6 +270,14 @@ export function handleMessage(session, text, db, now = Date.now()) {
     }
 
     case 'plan': {
+      // "छोड़ो, बाद में देखेंगे": stop before anything is booked
+      if (ABANDON_RE.test(clean) || (isCancelRequest(clean) && !ext.machineryAdd && !ext.labour)) {
+        session.stage = 'start';
+        session.plan = null;
+        session.later = null;
+        session.request = createSession(lang).request;
+        return { session, reply: say(session, lang === 'en' ? 'All right, I have stopped this request. Nothing was booked. Just speak when you need help.' : 'ठीक है, यह अनुरोध रोक दिया। कोई बुकिंग नहीं हुई। जब ज़रूरत हो, बस बोलिए।', now) };
+      }
       const changed = applyExtraction(session.request, ext);
       if (changed.length) {
         const missing = nextMissing(session.request);

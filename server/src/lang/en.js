@@ -65,7 +65,7 @@ export default {
     },
     threats: {
       rain: ['rain', 'raining', 'rainfall', 'rains', 'downpour'], storm: ['storm', 'cyclone', 'thunderstorm'], hail: ['hail', 'hailstorm'],
-      flood: ['flood', 'flooding', 'floods'], pest: ['pest', 'pests', 'insects', 'locust', 'locusts'], ready: ['ready', 'ripe'],
+      flood: ['flood', 'flooding', 'floods'], pest: ['pest', 'pests', 'insects', 'locust', 'locusts'], ready: ['ready', 'ripe', 'harvest=', 'harvesting='],
     },
     machines: {
       harvester: ['harvester', 'harvesting', 'combine'], reaper: ['reaper'], tractor: ['tractor', 'tractors'],
@@ -77,7 +77,7 @@ export default {
     deadlines: { tonight: ['tonight'], today: ['today'], tomorrow: ['tomorrow'], dayafter: ['day after tomorrow'] },
     days: ['days', 'day'],
     hours: ['hour', 'hours', 'hrs'],
-    numbers: { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, half: 0.5, a: 1, an: 1 },
+    numbers: { dozen: 12,  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, half: 0.5, a: 1, an: 1 },
     yes: ['yes', 'yeah', 'yep', 'yup', 'ok', 'okay', 'confirm', 'confirmed', 'correct', 'sure', 'book', 'accept'],
     no: ['no', 'nope', 'cancel', 'wrong', 'reject', 'decline'],
     neg: ['not', 'no', 'without'],

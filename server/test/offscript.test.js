@@ -1,0 +1,95 @@
+// Regression tests for gaps found in the off-script mentor run (docs/OFFSCRIPT.md).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createApp } from '../src/app.js';
+import { extract } from '../src/nlu.js';
+import { loadDb } from '../src/app.js';
+
+const db = loadDb();
+const ex = (text, ctx = {}) => extract(text, { villages: db.villages, ...ctx });
+
+async function withApp(fn) {
+  const app = createApp({ svc: { fetch: null, ai: null, wispr: null } });
+  const server = app.listen(0);
+  const base = `http://localhost:${server.address().port}`;
+  const j = (p, b) => fetch(base + p, { method: b ? 'POST' : 'GET', headers: { 'content-type': 'application/json' }, body: b ? JSON.stringify(b) : undefined }).then((r) => r.json());
+  const talk = async (lang, lines) => {
+    const s = await j('/api/sessions', { lang });
+    let r = null;
+    for (const text of lines) r = await j(`/api/sessions/${s.id}/messages`, { text });
+    return r;
+  };
+  try { await fn({ talk }); } finally { server.close(); }
+}
+
+test('spoken fractions: two and a half, साढ़े चार, सवा, पौने, आधा, a dozen', () => {
+  assert.equal(ex('about two and a half acres of paddy').farmSize.acres, 2.5);
+  assert.equal(ex('साढ़े चार एकड़ गेहूं').farmSize.acres, 4.5);
+  assert.equal(ex('सवा दो एकड़').farmSize.acres, 2.25);
+  assert.equal(ex('पौने तीन एकड़').farmSize.acres, 2.75);
+  assert.equal(ex('आधा एकड़ सरसों').farmSize.acres, 0.5);
+  assert.equal(ex('दर्जन भर मजदूर चाहिए').labour, 12);
+});
+
+test('a machine word is never taken as the village; Bengali and Tamil village names are known', () => {
+  assert.equal(ex('আমার দুই একর ধান, কাঙ্কে গ্রামে, হারভেস্টার লাগবে').village, 'kanke');
+  assert.equal(ex('மூன்று ஏக்கர் நெல், காங்கே கிராமம், அறுவடை இயந்திரம் வேண்டும்').village, 'kanke');
+  assert.equal(ex('मंदार में धान').village, 'mandar');
+  assert.equal(ex('गुमला में मेरा धान है').villageUnknown, 'गुमला');
+});
+
+test('"धान कटवाना है" starts a rescue; Bhojpuri काल्हु is tomorrow', async () => {
+  await withApp(async ({ talk }) => {
+    const r = await talk('hi', ['धान कटवाना है']);
+    assert.equal(r.session.stage, 'collecting');
+    assert.match(r.reply, /क्या मदद चाहिए/);
+  });
+  assert.equal(ex('काल्हु पानी पड़ी').deadline.id, 'tomorrow');
+});
+
+test('backing out before booking stops the request, at any step, and says nothing was booked', async () => {
+  await withApp(async ({ talk }) => {
+    let r = await talk('hi', ['धान कटवाना है', 'रहने दो, अभी कुछ नहीं चाहिए']);
+    assert.equal(r.session.stage, 'start');
+    assert.match(r.reply, /कोई बुकिंग नहीं हुई/);
+    r = await talk('hi', ['ओरमांझी, धान, चार एकड़, थ्रेशर, कल तक', 'हां', 'छोड़ो, बाद में देखेंगे']);
+    assert.equal(r.session.stage, 'start');
+    assert.equal(r.session.plan, null);
+  });
+});
+
+test('status or cancel with no booking gets a plain answer, not a new request', async () => {
+  await withApp(async ({ talk }) => {
+    let r = await talk('hi', ['मेरा हार्वेस्टर कहां तक पहुंचा?']);
+    assert.equal(r.session.stage, 'start');
+    assert.match(r.reply, /कोई बुकिंग नहीं है/);
+    r = await talk('hi', ['मेरी बुकिंग कैंसल कर दो']);
+    assert.match(r.reply, /रद्द करने को कुछ नहीं/);
+  });
+});
+
+test('a machine the network does not have is named as missing, never swapped for another', async () => {
+  await withApp(async ({ talk }) => {
+    const r = await talk('hi', ['कांके में दवा छिड़कने के लिए ड्रोन चाहिए कल']);
+    assert.match(r.reply, /ड्रोन अभी इस नेटवर्क में नहीं है/);
+    assert.equal(r.session.stage, 'start');
+  });
+});
+
+test('outside the pilot area the plan says its providers are examples; a too-big job says when it will finish', async () => {
+  await withApp(async ({ talk }) => {
+    let r = await talk('hi', ['लोहरदगा में तीन एकड़ गेहूं है, कल तक हार्वेस्टर चाहिए', 'हां']);
+    assert.equal(r.session.stage, 'plan');
+    assert.match(r.reply, /पायलट इलाके से बाहर.*उदाहरण/);
+    r = await talk('hi', ['आज रात तक बीस एकड़ धान कटवाना है बेड़ो में, हार्वेस्टर भेजो', 'हां']);
+    assert.match(r.reply, /लगभग \d+ घंटे में पूरा होगा, आपकी समय-सीमा तक नहीं/);
+  });
+});
+
+test('a crop loss with an insurance question opens the claim help, not the premium table', async () => {
+  await withApp(async ({ talk }) => {
+    const r = await talk('hi', ['ओले गिरे और पूरी फसल बर्बाद हो गई, बीमा का पैसा कैसे मिलेगा']);
+    assert.doesNotMatch(r.reply, /प्रीमियम/);
+    assert.match(r.reply, /फसल/);
+  });
+});

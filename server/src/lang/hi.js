@@ -79,7 +79,7 @@ export default {
       hail: ['ole', 'ola', 'ओले', 'ओला='],
       flood: ['baadh', 'badh', 'बाढ'],
       pest: ['keeda', 'kida', 'keede', 'kide', 'कीडे', 'कीडा', 'कीट='],
-      ready: ['taiyaar', 'taiyar', 'tayyar', 'tayar', 'pak', 'paki', 'पकी', 'पक', 'तैयार'],
+      ready: ['taiyaar', 'taiyar', 'tayyar', 'tayar', 'pak', 'paki', 'पकी', 'पक', 'तैयार', 'कटवाना', 'कटवानी', 'कटवाने', 'कटाई', 'कटनी', 'katwana', 'katwani', 'katwane', 'katai', 'kataai', 'katni'],
     },
     machines: {
       harvester: ['harvester', 'harvesting', 'harvestor', 'हार्वेस्टर', 'हार्वेस्टिंग', 'कंबाइन', 'कम्बाइन', 'katai machine', 'कटाई मशीन'],
@@ -102,13 +102,13 @@ export default {
     deadlines: {
       tonight: ['aaj raat', 'aj raat', 'आज रात'],
       today: ['aaj', 'aj', 'आज'],
-      tomorrow: ['kal', 'kall', 'कल'],
+      tomorrow: ['kal', 'kall', 'कल', 'काल्हु', 'काल्ह', 'काल्हे', 'kalhu'],
       dayafter: ['parso', 'parson', 'parsoon', 'परसों', 'परसो'],
     },
     days: ['din', 'dino', 'दिन', 'दिनों'],
     hours: ['ghanta', 'ghante', 'ghanton', 'घंटा', 'घंटे', 'घंटों'],
     numbers: {
-      ek: 1, ik: 1, एक: 1, do: 2, दो: 2, teen: 3, tin: 3, तीन: 3, char: 4, chaar: 4, चार: 4,
+      darjan: 12, दर्जन: 12, ek: 1, ik: 1, एक: 1, do: 2, दो: 2, teen: 3, tin: 3, तीन: 3, char: 4, chaar: 4, चार: 4,
       paanch: 5, panch: 5, paach: 5, pach: 5, panj: 5, पांच: 5, पाच: 5,
       chhe: 6, chhah: 6, chah: 6, chhai: 6, che: 6, chha: 6, छह: 6, 'छः': 6, छे: 6, छ: 6,
       saat: 7, sat: 7, सात: 7, aath: 8, ath: 8, aat: 8, आठ: 8, nau: 9, nao: 9, नौ: 9,
