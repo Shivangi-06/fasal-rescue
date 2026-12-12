@@ -171,25 +171,22 @@ function WeatherLine({ w, lang, onAsk }) {
   );
 }
 
-/** Mic or Wispr Flow, one compact switch under the voice button; Wispr's own steps when it is chosen. */
+/** Mic or Wispr Flow: one small chip (the big button is the mic); Wispr's own steps when it is chosen. */
 function VoiceSwitch({ lang, wispr, voice }) {
   const en = lang === 'en';
   const pick = (on) => { wispr.set(on); if (on) requestAnimationFrame(() => focusSpeakingBar()); };
   return (
-    <div className="mt-4 w-full max-w-md">
-      <div role="radiogroup" aria-label={en ? 'How will you speak?' : 'आप कैसे बोलेंगे?'} className="mx-auto grid grid-cols-2 gap-1 rounded-full bg-white p-1 ring-1 ring-paper-200">
-        {[[false, en ? 'Device mic' : 'फ़ोन का माइक', Mic], [true, 'Wispr Flow', AudioLines]].map(([on, label, Icon]) => (
-          <button key={String(on)} type="button" role="radio" aria-checked={wispr.on === on} onClick={() => pick(on)}
-            className={`flex items-center justify-center gap-2 rounded-full py-2.5 text-[15px] font-semibold transition ${wispr.on === on ? (on ? 'bg-lilac-600 text-white' : 'bg-hara-600 text-white') : 'text-mitti-600 hover:bg-paper-100'}`}>
-            <Icon size={17} strokeWidth={2} aria-hidden />{label}
-          </button>
-        ))}
-      </div>
+    <div className="mt-4 w-full max-w-md lg:mx-0">
+      <button type="button" role="switch" aria-checked={wispr.on} onClick={() => pick(!wispr.on)}
+        className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 text-[15px] font-semibold ring-1 transition ${wispr.on ? 'bg-lilac-600 text-white ring-lilac-600' : 'bg-white text-lilac-600 ring-lilac-600/30 hover:bg-lilac-100'}`}>
+        <AudioLines size={17} strokeWidth={2} aria-hidden />
+        {wispr.on ? (en ? 'Wispr Flow on · switch to mic' : 'Wispr Flow चालू · माइक पर जाएं') : (en ? 'Use Wispr Flow instead' : 'Wispr Flow से बोलें')}
+      </button>
       {!voice.supported && !wispr.on && <p className="mt-2 text-[13px] text-mitti-500">{en ? 'This browser has no speech recognition: type, or pick Wispr Flow.' : 'इस ब्राउज़र में माइक पहचान नहीं: लिखिए या Wispr Flow चुनिए।'}</p>}
       {wispr.on && (
         <ol className="rise mt-3 space-y-1.5 rounded-2xl bg-lilac-100 p-4 text-left text-[15px] leading-snug text-mitti-700">
-          {wisprSteps(lang).map((x, i) => (
-            <li key={i} className="flex gap-2"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-lilac-600 text-[12px] font-bold text-white">{i + 1}</span><span>{x}</span></li>
+          {wisprSteps(lang).map((x, k) => (
+            <li key={k} className="flex gap-2"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-lilac-600 text-[12px] font-bold text-white">{k + 1}</span><span>{x}</span></li>
           ))}
         </ol>
       )}
@@ -293,15 +290,16 @@ export default function VoiceHome({ status, t, lang, session, meta, voice, onMic
   return (
     <div className="mx-auto max-w-5xl">
       {/* greeting, weather, one big voice button */}
-      <section className="relative isolate flex flex-col items-center pt-4 text-center sm:pt-6 [@media(max-height:760px)]:pt-2">
+      <section className="relative isolate flex flex-col items-center pt-3 text-center sm:pt-6 lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start lg:gap-x-12 lg:pt-8 [@media(max-height:760px)]:pt-2">
         <HeroScene className="pointer-events-none absolute left-1/2 top-0 -z-10 h-full w-screen -translate-x-1/2 opacity-70" />
+        <div className="flex w-full flex-col items-center lg:sticky lg:top-6">
         {askProfile && <ProfileCard t={t} onSave={onProfile} />}
         <h1 className="font-display text-[1.95rem] font-semibold leading-tight text-mitti-700 sm:text-[2.6rem]">
           {t.hello}{name ? `, ${name}${lang === 'hi' ? ' जी' : lang === 'pa' ? ' ਜੀ' : ''}` : ''}
         </h1>
         <p className="mt-1 text-[15px] font-medium text-hara-600">{TAGLINE[lang] || TAGLINE.hi}</p>
         <WeatherLine w={weather} lang={lang} onAsk={() => showAnswer(send(labelOf('weather'), 'tile'))} />
-        <div className={`relative my-5 grid h-48 w-48 place-items-center sm:h-56 sm:w-56 [@media(max-height:760px)]:my-3 [@media(max-height:760px)]:h-40 [@media(max-height:760px)]:w-40 ${voice.listening ? 'listening' : ''}`}>
+        <div className={`relative my-3 grid h-40 w-40 place-items-center sm:my-5 sm:h-52 sm:w-52 lg:h-60 lg:w-60 [@media(max-height:760px)]:my-2 [@media(max-height:760px)]:h-36 [@media(max-height:760px)]:w-36 ${voice.listening ? 'listening' : ''}`}>
           <Crops kind="wheat" className="absolute -left-10 bottom-0 h-24 w-20 sm:-left-20 sm:h-32 sm:w-24" />
           <Crops kind="paddy" className="absolute -right-10 bottom-0 h-24 w-20 sm:-right-20 sm:h-32 sm:w-24" />
           <span className={`blob absolute inset-2 ${voice.listening ? 'bg-genda-100' : 'bg-hara-100'}`} aria-hidden />
@@ -338,11 +336,15 @@ export default function VoiceHome({ status, t, lang, session, meta, voice, onMic
           {status?.id === 'speaking' && <button type="button" onClick={stopSpeaking} className="rounded-full bg-hara-600 px-3 py-1 text-[15px] font-bold text-white">■ {lang === 'en' ? 'Stop' : 'रोकें'}</button>}
         </p>
         {voice.listening && voice.interim && <p className="mt-1 max-w-md text-mitti-600" aria-live="polite">“{voice.interim}”</p>}
-        {!voice.listening && !voice.busy && <TrySaying lang={lang} />}
-        {wispr && <VoiceSwitch lang={lang} wispr={wispr} voice={voice} />}
+        <div className="hidden w-full flex-col items-center lg:flex">
+          {!voice.listening && !voice.busy && <TrySaying lang={lang} />}
+          {wispr && <VoiceSwitch lang={lang} wispr={wispr} voice={voice} />}
+        </div>
+        </div>
 
-        {/* urgent harvest help comes first; a running request takes its place */}
-        <p className="mt-7 w-full max-w-3xl text-left text-[13px] font-semibold text-mitti-500">Fasal Rescue · {lang === 'en' ? 'urgent help' : 'तुरंत मदद'}</p>
+        <div className="flex w-full flex-col items-center lg:items-stretch">
+        {/* urgent harvest help comes first, right under the mic; a running request takes its place */}
+        <p className="mt-4 w-full max-w-3xl text-left text-[13px] font-semibold text-mitti-500 lg:mt-2">Fasal Rescue · {lang === 'en' ? 'urgent help' : 'तुरंत मदद'}</p>
         {rescue && (
           <button type="button" onClick={rescue.onOpen} className="rise mt-2 flex w-full max-w-3xl items-center gap-3 rounded-[24px] bg-hara-600 p-4 text-left text-white shadow-lg shadow-hara-900/10">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/20"><Wheat size={22} strokeWidth={1.75} aria-hidden /></span>
@@ -354,6 +356,10 @@ export default function VoiceHome({ status, t, lang, session, meta, voice, onMic
           </button>
         )}
         {!rescue && <UrgentRescue lang={lang} heavy={weather?.heavy} busy={busy} onGo={() => goSection('rescue')} />}
+        <div className="flex w-full flex-col items-center lg:hidden">
+          {!voice.listening && !voice.busy && <TrySaying lang={lang} />}
+          {wispr && <VoiceSwitch lang={lang} wispr={wispr} voice={voice} />}
+        </div>
 
         <p className="mt-7 w-full max-w-3xl text-left text-[13px] font-semibold text-mitti-500">Kisan Companion · {lang === 'en' ? 'everyday help, learning and growth' : 'रोज़ की मदद, सीखना और आगे बढ़ना'}</p>
         <Pillars lang={lang} busy={busy} labelOf={labelOf} active={padho ? 'padho' : session.mode} onSpeak={onSpeak}
@@ -365,6 +371,7 @@ export default function VoiceHome({ status, t, lang, session, meta, voice, onMic
             {lang === 'en' ? 'No speech recognition in this browser. Choose Wispr Flow above, or type below.' : 'इस ब्राउज़र में आवाज़ पहचान नहीं है। ऊपर Wispr Flow चुनिए या नीचे लिखिए।'}
           </p>
         )}
+        </div>
       </section>
 
       {kit && <WisprKit lang={lang} apiOn={!!meta?.wispr?.enabled} onClose={() => setKit(false)} />}

@@ -444,7 +444,7 @@ export default function App({ onSwitchRole, onLogout }) {
   const common = { session, meta, t, lang, send, busy };
 
   return (
-    <div className="flex min-h-full flex-col">
+    <div className="flex min-h-full flex-col lg:pl-24">
       <Header onHome={tab === 'home' && screen !== 'home' ? goHome : null} homeLabel={H.home} profile={profile} t={t} lang={speakLang || lang} languages={meta?.languages || []} more={meta?.wispr?.languages || []} onLang={switchLang} muted={muted} onMute={() => { stopSpeaking(); setMuted((m) => { setVoiceOn(m); return !m; }); }} onReset={null} />
       {tab === 'home' && screen !== 'home' && <div className="mx-auto w-full max-w-6xl"><Stepper screen={screen} t={t} /></div>}
 
@@ -465,7 +465,7 @@ export default function App({ onSwitchRole, onLogout }) {
         </main>
       )}
       {tab === 'home' && (
-      <main className={`mx-auto grid w-full max-w-6xl flex-1 gap-5 px-4 pb-56 md:px-6 ${screen === 'home' ? 'pt-0' : 'pt-2 lg:grid-cols-[1fr_340px]'}`}>
+      <main className={`mx-auto grid w-full max-w-6xl flex-1 gap-5 px-4 pb-56 md:px-6 lg:pb-32 ${screen === 'home' ? 'pt-0' : 'pt-2 lg:grid-cols-[1fr_340px]'}`}>
         <section className="min-w-0">
           {screen !== 'home' && (
             <button type="button" onClick={goHome} className="mb-3 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[16px] font-semibold text-mitti-700 shadow-sm ring-1 ring-paper-200 hover:ring-hara-500">
@@ -497,6 +497,7 @@ export default function App({ onSwitchRole, onLogout }) {
 
       {tab === 'home' && <Composer
         lift
+        micHidden={screen === 'home' && !voice.listening}
         wisprOn={wispr.on}
         lang={lang}
         t={t}

@@ -22,7 +22,7 @@ const PHOTO_Q = {
   or: ['ଏହା କଣ?', 'ଏହି ଫସଲରେ କି ରୋଗ ହୋଇଛି?', 'ଏଥିରେ କଣ ଲେଖାଅଛି?', 'ଏହା ଠକେଇ କି?'],
 };
 
-export default function Composer({ t, voice, onMic, onSend, busy, notice, onDismiss, handsFree, onHandsFree, photo, onPickPhoto, onClearPhoto, wisprOn = false, lang = 'hi', reading = false, lift = false, status = null, onStopSpeaking, stopWord = 'Stop', resendWord = null }) {
+export default function Composer({ t, voice, onMic, onSend, busy, notice, onDismiss, handsFree, onHandsFree, photo, onPickPhoto, onClearPhoto, wisprOn = false, lang = 'hi', reading = false, lift = false, micHidden = false, status = null, onStopSpeaking, stopWord = 'Stop', resendWord = null }) {
   const [text, setText] = useState('');
   const [autoSending, setAutoSending] = useState(false);
   const timer = useRef(null);
@@ -56,7 +56,7 @@ export default function Composer({ t, voice, onMic, onSend, busy, notice, onDism
   const noticeTone = notice?.kind === 'error' ? 'bg-kumkum-600 text-paper-50' : notice?.kind === 'info' ? 'bg-hara-100 text-hara-800' : 'bg-genda-100 text-hara-900';
 
   return (
-    <div className={`pointer-events-none fixed inset-x-0 z-20 px-3 ${lift ? 'bottom-[72px] pb-2 md:bottom-20' : 'bottom-0 pb-4 sm:pb-6'}`}>
+    <div className={`pointer-events-none fixed inset-x-0 z-20 px-3 lg:left-24 ${lift ? 'bottom-[72px] pb-2 md:bottom-20 lg:bottom-0 lg:pb-5' : 'bottom-0 pb-4 sm:pb-6'}`}>
       <div className="pointer-events-auto mx-auto max-w-3xl">
         {notice && (
           <div role="alert" className={`rise mb-2 flex items-center gap-3 rounded-2xl px-4 py-2.5 text-[15px] shadow-lg ${noticeTone}`}>
@@ -109,7 +109,7 @@ export default function Composer({ t, voice, onMic, onSend, busy, notice, onDism
             aria-label={t.micCta}
             aria-pressed={voice.listening}
             title={wisprOn || voice.engine === 'wispr' ? t.wisprBadge : undefined}
-            className={`relative grid h-12 w-12 shrink-0 place-items-center rounded-full transition active:scale-95 disabled:opacity-60 ${voice.listening ? 'bg-genda-500 text-white' : wisprOn ? 'bg-lilac-600 text-white' : 'bg-hara-600 text-white hover:bg-hara-700'}`}
+            className={`relative h-12 w-12 shrink-0 place-items-center rounded-full transition active:scale-95 disabled:opacity-60 ${micHidden ? 'hidden' : 'grid'} ${voice.listening ? 'bg-genda-500 text-white' : wisprOn ? 'bg-lilac-600 text-white' : 'bg-hara-600 text-white hover:bg-hara-700'}`}
           >
             {!wisprOn && voice.engine === 'wispr' && <WisprDot />}
             {voice.busy ? (
