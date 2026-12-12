@@ -1,3 +1,4 @@
+import { spoken } from './lang/spoken.js';
 import { opening } from './welcome.js';
 // Spoken/displayed replies, composed from the language packs in ./lang.
 import { str, label, fill, pack } from './lang/index.js';
@@ -81,15 +82,13 @@ export const T = {
     let warn = '';
     if (plan.unfulfilled.length) warn += str(lang, 'warnUnfulfilled');
     if (plan.warnings.some((w) => w.code === 'late_arrival')) {
-      // the finish, not only the arrival, is what misses the deadline: say how long the work takes (hi/en)
+      // the finish, not only the arrival, misses the deadline: say how long the work takes
       const late = plan.items.find((i) => !i.meetsDeadline && i.workHours);
       const hrs = late ? Math.round(late.etaMinutes / 60 + late.workHours) : null;
-      if (late && lang === 'hi') warn += `ध्यान दें: ${late.name} का काम लगभग ${hrs} घंटे में पूरा होगा, आपकी समय-सीमा तक नहीं। `;
-      else if (late && lang === 'en') warn += `Note: ${late.name} will need about ${hrs} hours to finish, past your deadline. `;
-      else warn += str(lang, 'warnLate');
+      warn += late ? spoken('lateFinish', lang)(late.name, hrs) : str(lang, 'warnLate');
     }
     // outside the 5 pilot villages the providers are examples, and the farmer must hear that
-    if (plan.pilotArea === false) warn += lang === 'en' ? 'Your village is outside the pilot area, so these providers are examples, not real people. ' : lang === 'hi' ? 'आपका गांव पायलट इलाके से बाहर है, इसलिए ये प्रदाता उदाहरण हैं, असली लोग नहीं। ' : '';
+    if (plan.pilotArea === false) warn += spoken('examples', lang);
     if (plan.warnings.some((w) => w.code === 'labour_slow')) warn += str(lang, 'warnSlow');
     return str(lang, 'planReady', { list: plan.items.map((i) => itemSpeech(i, lang)).join('; '), total: rupees(plan.totalCost), warn });
   },

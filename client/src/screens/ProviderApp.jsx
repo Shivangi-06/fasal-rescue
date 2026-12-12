@@ -239,7 +239,7 @@ export default function ProviderApp({ onSwitchRole }) {
           </div>
         </div>
         <div className="text-right">
-          <p className="text-[12px] text-paper-200">आज की कमाई</p>
+          <p className="text-[12px] text-paper-200">आज की कमाई (डेमो)</p>
           <p className="text-xl font-bold text-genda-500">{inr(earned)}</p>
         </div>
       </div>
@@ -260,6 +260,7 @@ export default function ProviderApp({ onSwitchRole }) {
         )}
         {rest.map((j) => <JobCard key={j.jobId} job={j} onAnswer={answer} busy={busy} listening={false} heard="" />)}
       </div>
+      <p className="mt-8 text-center text-[13px] text-mitti-500">डेमो: किसान, काम, कमाई और फ़ोन नंबर सिमुलेटेड हैं। कोई असली भुगतान या बुकिंग नहीं होती। · Demo: farmers, jobs, earnings and phone numbers are simulated; no real payment or booking.</p>
     </div>
   );
 }

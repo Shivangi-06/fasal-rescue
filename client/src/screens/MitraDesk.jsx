@@ -13,7 +13,7 @@ const S = {
   hi: {
     title: 'किसान मित्र डेस्क',
     lead: 'एक बार बोलिए, सबकी बुकिंग',
-    sub: 'कई किसानों की ज़रूरत एक साथ बोलिए। Wispr Flow लिखेगा, और बोलो किसान हर किसान की अलग बुकिंग बनाएगा।',
+    sub: 'कई किसानों की ज़रूरत एक साथ बोलिए। Wispr Flow लिखेगा, और बोलो किसान हर किसान की अलग बुकिंग बनाएगा। (डेमो: प्रदाता और बुकिंग सिमुलेटेड हैं।)',
     placeholder: 'जैसे: सब किसान कांके के हैं, कल सुबह बारिश है। रमेश जी, तीन एकड़ धान, हार्वेस्टर चाहिए। सुनीता देवी, दो एकड़ गेहूं, चार मज़दूर…',
     speak: 'बोलिए',
     stop: 'रुकिए',
@@ -52,7 +52,7 @@ const S = {
   en: {
     title: 'Kisan Mitra desk',
     lead: 'Speak once, book for everyone',
-    sub: "Say several farmers' needs in one go. Wispr Flow writes it down, and Bolo Kisan makes a separate booking for each farmer.",
+    sub: "Say several farmers' needs in one go. Wispr Flow writes it down, and Bolo Kisan makes a separate booking for each farmer. (Demo: providers and bookings are simulated.)",
     placeholder: 'For example: All farmers are from Kanke, rain tomorrow morning. Ramesh ji, three acres paddy, needs a harvester. Sunita devi, two acres wheat, four labourers…',
     speak: 'Speak',
     stop: 'Stop',

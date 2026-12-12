@@ -12,6 +12,7 @@ import { PACKS } from './lang/index.js';
 import { detectSection, isExit, startSection, sectionStep, SECTION_INFO, scamCheck, priceCheck, seekhoOwns } from './sections.js';
 import { asksScheme } from './yojana.js';
 import { extraLanguage } from './lang/extra.js';
+import { spoken, SPOKEN, LOCAL_DISTRESS, LOCAL_EMERGENCY, EMERGENCY_LINES } from './lang/spoken.js';
 
 const HELP_STAGES = ['start', 'collecting', 'review', 'booked'];
 
@@ -57,8 +58,10 @@ export async function respond(session, text, db, svc = {}, { inner = false, tile
   // one Unicode form (ड़ typed one way or the other) so every pattern below sees the same text
   text = String(text ?? '').normalize('NFC');
   const clean = text.trim();
-  // someone in distress comes before any booking or lesson
-  if (clean && DISTRESS_RE.test(clean)) return distressReply(session, clean);
+  // someone in distress, or a medical emergency, comes before any booking or lesson
+  if (clean && (DISTRESS_RE.test(clean) || LOCAL_DISTRESS.test(clean))) return distressReply(session, clean);
+  const urgent = clean ? localEmergency(session, clean) : null;
+  if (urgent) return urgent;
   // a language beyond the app's 10 (chosen, or spotted by its script): the whole app works
   // through translation; the farmer speaks and hears only his own language
   if (clean && !inner) {
@@ -100,7 +103,7 @@ export async function respond(session, text, db, svc = {}, { inner = false, tile
   if (isRescue && topic && LATER_TOPICS.includes(topic) && !session.later) {
     session.later = topic;
     const label = topicLabels()[topic]?.[lang] || topicLabels()[topic]?.en || topic;
-    laterNote = lang === 'en' ? ` You also asked about ${label}; I will answer that right after the booking.` : ` आपने ${label} के बारे में भी पूछा है, बुकिंग के बाद उसका जवाब दूंगा।`;
+    laterNote = spoken('laterNote', lang)(label);
   }
 
   // ---- the farmer's other needs: insurance claim, applications, accounts, health, learning
@@ -194,14 +197,28 @@ export async function respond(session, text, db, svc = {}, { inner = false, tile
 
 // thoughts of suicide or self-harm: a caring reply and the national helplines, at any step
 const DISTRESS_RE = /(जीने का मन नहीं|जीना नहीं चाहत|मर जाना चाहत|मरना चाहत|मर जाऊं|मर जाऊँ|खुदकुशी|ख़ुदकुशी|आत्महत्या|जान दे दूं|जान दे दूँ|फांसी लगा|फाँसी लगा|ज़िंदगी खत्म कर|जिंदगी खत्म कर|jeene ka man nahi|jina nahi chaht|jeena nahi chaht|marna chaht|mar jana chaht|khudkushi|aatmahatya|atmahatya|suicid|kill myself|want to die|end my life|no reason to live)/i;
-function distressReply(session, clean) {
-  const en = session.lang === 'en';
-  const text = en
-    ? "I'm really sorry you're feeling this way. You are not alone, and it is okay to talk about it. Please talk to someone now: Tele-MANAS, 14416, is free, open day and night, in your language. If you might hurt yourself right now, call 112 and ask someone you trust to stay with you. I'm here if you want to tell me what's going on."
-    : 'यह सुनकर मुझे आपकी बहुत चिंता है। आप अकेले नहीं हैं, और इस बारे में बात करना ठीक है। अभी किसी से बात कीजिए: Tele-MANAS 14416 पर, मुफ़्त, दिन-रात, अपनी भाषा में। अगर अभी खुद को नुकसान पहुंचाने का डर है, तो 112 पर फ़ोन कीजिए और किसी अपने को पास बुला लीजिए। आप चाहें तो मुझे बताइए क्या चल रहा है, मैं सुन रहा हूं।';
+// Hindi/English emergencies go to the health section; the 8 other languages get a short
+// spoken emergency reply in their own language here (the detailed cards are in Hindi/English)
+function localEmergency(session, clean) {
+  const lang = detectLanguage(clean, session.lang, tokenize(clean));
+  const lines = EMERGENCY_LINES[lang];
+  const hit = lines && LOCAL_EMERGENCY.find((e) => e.re.test(clean));
+  if (!hit) return null;
+  session.lang = lang;
   session.transcript.push({ role: 'user', text: clean.slice(0, 500), at: Date.now() });
-  const card = { type: 'sehat', level: 'red', kind: 'distress', title: en ? 'Talk to someone now: 14416' : 'अभी किसी से बात कीजिए: 14416', steps: en ? ['Tele-MANAS 14416: free, 24 hours, many languages.', 'In danger right now: call 112.', 'Ask someone you trust to be with you.'] : ['Tele-MANAS 14416: मुफ़्त, 24 घंटे, कई भाषाओं में।', 'अभी खतरा हो: 112 पर फ़ोन करें।', 'किसी अपने को पास बुला लीजिए।'], call: '14416', note: '' };
+  const text = `${lines.call} ${lines[hit.id]}`;
   const reply = say(session, text);
+  Object.assign(session.transcript.at(-1), { card: { type: 'sehat', level: 'red', kind: hit.id, title: lines.call.split(/[।.]/)[0], steps: [lines[hit.id]], call: '108', note: '' }, side: true, lang });
+  session.lastAnswer = { kind: 'emergency', at: Date.now() };
+  return { session, reply, kind: 'emergency' };
+}
+
+function distressReply(session, clean) {
+  session.lang = detectLanguage(clean, session.lang, tokenize(clean));
+  const D = spoken('distress', session.lang);
+  session.transcript.push({ role: 'user', text: clean.slice(0, 500), at: Date.now() });
+  const card = { type: 'sehat', level: 'red', kind: 'distress', title: D.title, steps: D.steps, call: '14416', note: '' };
+  const reply = say(session, D.text);
   Object.assign(session.transcript.at(-1), { card, side: true });
   session.lastAnswer = { kind: 'distress', at: Date.now() };
   return { session, reply, kind: 'distress' };
@@ -212,16 +229,15 @@ const LOSS_RE = /(बर्बाद|नुकसान|नुक़सान|�
 const STATUS_ASK = /(पहुंचा|पहुँचा|पहुंची|पहुँची|पहुंचे|कहां तक|कहाँ तक|कब आएगा|कब आयेगा|कब आएंगे|pahuncha|pahunchi|kahan tak|kab aayega|kab ayega|where is my|has it arrived|status of my|स्थिति)/i;
 // machines this network does not have: say so instead of booking something else
 const NOT_IN_NETWORK = [
-  { re: /(ड्रोन|drone|ড্রোন|ட்ரோன்|డ్రోన్)/i, hi: 'ड्रोन', en: 'a drone', spray: true },
-  { re: /(स्प्रेयर|spray(er)? machine|sprayer|छिड़काव मशीन)/i, hi: 'स्प्रेयर मशीन', en: 'a sprayer', spray: true },
-  { re: /(जेसीबी|\bjcb\b)/i, hi: 'जेसीबी', en: 'a JCB' },
-  { re: /(रोटावेटर|rotavator|rotavetor)/i, hi: 'रोटावेटर', en: 'a rotavator' },
-  { re: /(कोल्ड स्टोरेज|cold ?storage)/i, hi: 'कोल्ड स्टोरेज', en: 'cold storage' },
+  { re: /(ड्रोन|drone|ড্রোন|ட்ரோன்|డ్రోన్)/i, id: 'drone', spray: true },
+  { re: /(स्प्रेयर|spray(er)? machine|sprayer|छिड़काव मशीन)/i, id: 'sprayer', spray: true },
+  { re: /(जेसीबी|\bjcb\b)/i, id: 'jcb' },
+  { re: /(रोटावेटर|rotavator|rotavetor)/i, id: 'rotavator' },
+  { re: /(कोल्ड स्टोरेज|cold ?storage)/i, id: 'cold' },
 ];
 const OFFERED = /(हार्वेस्टर|harvester|ट्रैक्टर|tractor|रीपर|reaper|थ्रेशर|thresher|गाड़ी|ट्रक|truck|transport|मज़दूर|मजदूर|mazdoor|labou?r|workers)/i;
 
 function plainCase(session, clean, ext, lang) {
-  const en = lang === 'en';
   const open = ['collecting', 'review', 'plan'].includes(session.stage);
   const cancelled = session.booking?.cancelledAt ? session.booking.id : null;
   if (ABANDON_RE.test(clean) || (isCancelRequest(clean) && !rescueSignal(ext, null))) {
@@ -231,26 +247,23 @@ function plainCase(session, clean, ext, lang) {
       session.pendingField = null;
       session.later = null;
       session.request = createSession(lang).request;
-      return { kind: 'abandon', text: en ? 'All right, I have stopped this request. Nothing was booked. Just speak when you need help.' : 'ठीक है, यह अनुरोध रोक दिया। कोई बुकिंग नहीं हुई। जब ज़रूरत हो, बस बोलिए।' };
+      return { kind: 'abandon', text: spoken('stopped', lang) };
     }
     if (isCancelRequest(clean)) {
-      if (cancelled) return { kind: 'nobooking', text: en ? `Booking ${cancelled} is already cancelled. There is nothing else to cancel.` : `बुकिंग ${cancelled} पहले ही रद्द हो चुकी है। और कोई बुकिंग नहीं है।` };
-      return { kind: 'nobooking', text: en ? 'You have no booking right now, so there is nothing to cancel.' : 'अभी आपकी कोई बुकिंग नहीं है, इसलिए रद्द करने को कुछ नहीं है।' };
+      if (cancelled) return { kind: 'nobooking', text: spoken('alreadyCancelled', lang)(cancelled) };
+      return { kind: 'nobooking', text: spoken('nothingToCancel', lang) };
     }
-    return { kind: 'abandon', text: en ? 'All right. Just speak when you need help.' : 'ठीक है। जब भी मदद चाहिए, बस बोलिए।' };
+    return { kind: 'abandon', text: spoken('idle', lang) };
   }
   if (session.stage === 'start' && STATUS_ASK.test(clean) && !NEED_RE.test(clean)) {
-    if (cancelled) return { kind: 'nobooking', text: en ? `Your booking ${cancelled} was cancelled, so no one is on the way. Tell me if you need help again.` : `आपकी बुकिंग ${cancelled} रद्द हो चुकी है, इसलिए कोई नहीं आ रहा। फिर से ज़रूरत हो तो बताइए।` };
-    return { kind: 'nobooking', text: en ? 'You have no booking yet, so no one is on the way. Tell me your crop, village and what you need, and I will arrange it.' : 'अभी आपकी कोई बुकिंग नहीं है, इसलिए कोई रास्ते में नहीं है। फसल, गांव और क्या चाहिए बताइए, मैं इंतज़ाम करता हूं।' };
+    if (cancelled) return { kind: 'nobooking', text: spoken('cancelledStatus', lang)(cancelled) };
+    return { kind: 'nobooking', text: spoken('noBookingStatus', lang) };
   }
   const missing = NOT_IN_NETWORK.find((m) => m.re.test(clean));
   if (missing && !OFFERED.test(clean)) {
-    const spray = missing.spray
-      ? (en ? ' For spraying I can book labourers. Ask your Krishi Vigyan Kendra or the free Kisan Call Centre, 1800-180-1551, which medicine to use.' : ' छिड़काव के लिए मैं मज़दूर बुला सकता हूं। कौन सी दवा डालनी है, यह कृषि विज्ञान केंद्र या मुफ़्त किसान कॉल सेंटर 1800-180-1551 से पूछिए।')
-      : '';
-    return { kind: 'unavailable', resume: true, text: (en
-      ? `${missing.en[0].toUpperCase() + missing.en.slice(1)} is not in this network yet, so I can't book one. Here I can book a harvester, reaper, tractor, thresher, transport to the mandi, and labourers.`
-      : `${missing.hi} अभी इस नेटवर्क में नहीं है, इसलिए उसकी बुकिंग नहीं कर सकता। यहां ये मिलते हैं: हार्वेस्टर, रीपर, ट्रैक्टर, थ्रेशर, मंडी तक गाड़ी और मज़दूर।`) + spray };
+    const names = SPOKEN.machineNames[missing.id];
+    const name = names[lang] ?? names[lang === 'en' ? 'en' : 'hi'];
+    return { kind: 'unavailable', resume: true, text: spoken('missing', lang)(name) + (missing.spray ? spoken('spray', lang) : '') };
   }
   return null;
 }

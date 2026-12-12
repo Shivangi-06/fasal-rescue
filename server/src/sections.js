@@ -406,7 +406,7 @@ function sehatStep(st, text, lang) {
   const title = L(lang, hit.title);
   const steps = L(lang, hit.steps);
   const lead = level === 'red'
-    ? (/108/.test(title) ? L(lang, { hi: 'यह गंभीर हो सकता है। एंबुलेंस मुफ़्त है।', en: 'This may be serious. The ambulance is free.' }) : L(lang, { hi: 'यह गंभीर हो सकता है। अभी 108 पर फ़ोन कीजिए, एंबुलेंस मुफ़्त है।', en: 'This may be serious. Call 108 now; the ambulance is free.' }))
+    ? (/108/.test(title) ? L(lang, { hi: 'यह गंभीर हो सकता है। एंबुलेंस मुफ़्त है, 108 न लगे तो 112 पर फ़ोन करें।', en: 'This may be serious. The ambulance is free; if 108 does not connect, call 112.' }) : L(lang, { hi: 'यह गंभीर हो सकता है। अभी 108 पर फ़ोन कीजिए, एंबुलेंस मुफ़्त है। 108 न लगे तो 112।', en: 'This may be serious. Call 108 now; the ambulance is free. If 108 does not connect, call 112.' }))
     : long ? L(lang, { hi: 'बुखार कई दिन से है, आज ही नज़दीकी स्वास्थ्य केंद्र में दिखाइए।', en: 'The fever has lasted days. Visit the nearest health centre today.' })
     : level === 'amber' ? L(lang, { hi: 'घबराइए नहीं, पर ध्यान दीजिए।', en: "Don't panic, but take care." }) : '';
   return {

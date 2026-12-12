@@ -114,3 +114,34 @@ test('a Seva Saathi who accepted and then cannot come: the farmer is told and of
     assert.ok(r.session.booking.items.some((i) => i.providerId === backup && i.isBackup));
   });
 });
+
+test('simultaneous confirmations: eight farmers and a Kisan Mitra confirming at the same instant never share a provider', async () => {
+  await withApp(async ({ j }) => {
+    const ids = [];
+    for (let k = 0; k < 8; k++) {
+      const s = await j('/api/sessions', { lang: 'hi' });
+      await j(`/api/sessions/${s.id}/messages`, { text: REQ });
+      await j(`/api/sessions/${s.id}/messages`, { text: 'हां सही है' }); // all eight are shown a plan at once
+      ids.push(s.id);
+    }
+    const desk = await j('/api/mitra/bookings', { lang: 'hi', text: 'रामू जी, कांके, धान तीन एकड़, कल तक हार्वेस्टर चाहिए।' });
+    // fire every confirmation together
+    await Promise.all([
+      ...ids.map((id) => j(`/api/sessions/${id}/messages`, { text: 'हां कन्फर्म कर दो' })),
+      j('/api/mitra/confirm', { ids: desk.farmers.map((f) => f.id) }),
+    ]);
+    // whoever was told "taken" confirms again on the new plan
+    for (const id of ids) {
+      const s = await j(`/api/sessions/${id}`);
+      if (s.stage === 'plan') await j(`/api/sessions/${id}/messages`, { text: 'हां कन्फर्म कर दो' });
+    }
+    const all = [...ids, ...desk.farmers.map((f) => f.id)];
+    const held = [];
+    for (const id of all) {
+      const s = await j(`/api/sessions/${id}`);
+      if (s.booking) for (const i of s.booking.items) if (!['cancelled', 'dropped'].includes(i.status) && i.providerId) held.push(i.providerId);
+    }
+    assert.ok(held.length >= 2, 'several bookings were made');
+    assert.equal(new Set(held).size, held.length, `a provider was reserved twice: ${held.join(', ')}`);
+  });
+});

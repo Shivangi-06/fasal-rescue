@@ -8,6 +8,7 @@ import { extract, tokenize, isStatusRequest, isResetRequest } from './nlu.js';
 import { T, readbackText, understoodText } from './i18n.js';
 import { buildPlan, matchMachine, matchLabour, contextFor } from './matcher.js';
 import { staticAnswer } from './helpdesk.js';
+import { SPOKEN, spoken } from './lang/spoken.js';
 import { detectLanguage, isLang, DEFAULT_LANG } from './lang/index.js';
 import { nearestPilotVillage } from './network.js';
 
@@ -101,20 +102,11 @@ export function busyProviders(sessions, exceptId, now = Date.now()) {
   return busy;
 }
 
-const TAKEN = {
-  hi: (names) => `माफ़ कीजिए, ${names} अभी किसी और किसान के काम पर बुक हो गए। मैंने नई योजना बनाई है। `,
-  en: (names) => `Sorry, ${names} has just been booked by another farmer. I have made a new plan. `,
-};
-const CANCEL_ASK = {
-  hi: (id) => `क्या पूरी बुकिंग ${id} रद्द कर दूं? "हां, रद्द करो" या "नहीं" बोलिए।`,
-  en: (id) => `Cancel the whole booking ${id}? Say "yes, cancel" or "no".`,
-};
-const CANCEL_DONE = {
-  hi: (id) => `बुकिंग ${id} रद्द कर दी गई। प्रदाताओं को बता दिया गया है। नई मदद चाहिए तो बोलिए।`,
-  en: (id) => `Booking ${id} is cancelled and the providers have been told. Say what you need if you want help again.`,
-};
-const CANCEL_KEEP = { hi: 'ठीक है, बुकिंग चालू है।', en: 'All right, the booking stays.' };
-const LATER = { hi: 'अब आपके दूसरे सवाल पर: ', en: 'Now your other question: ' };
+const TAKEN = SPOKEN.taken;
+const CANCEL_ASK = SPOKEN.cancelAsk;
+const CANCEL_DONE = SPOKEN.cancelDone;
+const CANCEL_KEEP = SPOKEN.cancelKeep;
+const LATER = SPOKEN.later;
 const pick = (m, lang) => m[lang] || m[lang === 'en' ? 'en' : 'hi'];
 export const CANCEL_RE = /(रद्द|कैंसल|कैन्सल|cancel|radd|बुकिंग\s*(हटा|बंद|नहीं\s*चाहिए)|বাতিল|ரத்து|రద్దు|રદ|ರದ್ದು|ਰੱਦ|ବାତିଲ)/i;
 export const isCancelRequest = (text) => CANCEL_RE.test(String(text || ''));
@@ -276,7 +268,7 @@ export function handleMessage(session, text, db, now = Date.now()) {
         session.plan = null;
         session.later = null;
         session.request = createSession(lang).request;
-        return { session, reply: say(session, lang === 'en' ? 'All right, I have stopped this request. Nothing was booked. Just speak when you need help.' : 'ठीक है, यह अनुरोध रोक दिया। कोई बुकिंग नहीं हुई। जब ज़रूरत हो, बस बोलिए।', now) };
+        return { session, reply: say(session, spoken('stopped', lang), now) };
       }
       const changed = applyExtraction(session.request, ext);
       if (changed.length) {
@@ -416,16 +408,16 @@ function goToPlan(session, db) {
 /** One spoken sentence on why the main provider was chosen (Hindi and English; the cards show it in every case). */
 export function whyLine(plan, lang) {
   const top = plan?.items?.find((i) => i.type !== 'labour') || plan?.items?.[0];
-  if (!top?.why || !['hi', 'en'].includes(lang)) return '';
+  if (!top?.why) return '';
   const w = top.why;
-  const en = lang === 'en';
+  const L = spoken('why', lang);
   const r = [];
-  if (w.onTime) r.push(en ? 'arrives in time' : 'समय पर पहुंचेंगे');
-  if (w.nearest) r.push(en ? `nearest (${top.distanceKm} km)` : `सबसे नज़दीक (${top.distanceKm} km)`);
-  if (w.cheapest && w.considered > 1) r.push(en ? `cheapest of ${w.considered}` : `${w.considered} में सबसे सस्ते`);
-  if (w.online) r.push(en ? 'has the app open now' : 'अभी ऐप पर उपलब्ध');
+  if (w.onTime) r.push(L.onTime);
+  if (w.nearest) r.push(L.nearest(top.distanceKm));
+  if (w.cheapest && w.considered > 1) r.push(L.cheapest(w.considered));
+  if (w.online) r.push(L.online);
   if (!r.length) return '';
-  let s = en ? `I picked ${top.name}: ${r.join(', ')}. ` : `${top.name} को चुना: ${r.join(', ')}। `;
-  if (w.busy) s += en ? `${w.busy} other ${w.busy === 1 ? 'is' : 'are'} busy on another farmer's job. ` : `${w.busy} और अभी दूसरे किसान के काम पर हैं। `;
+  let s = L.picked(top.name, r.join(L.sep));
+  if (w.busy) s += L.busy(w.busy);
   return s;
 }
