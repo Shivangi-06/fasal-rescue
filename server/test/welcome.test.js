@@ -59,3 +59,33 @@ test('a loan for a wedding is not sent to the crop loan', async () => {
   const r = await respond(s, 'बेटे की शादी के लिए लोन चाहिए', db, {});
   assert.match(r.reply, /सिर्फ़ खेती के खर्च के लिए/);
 });
+
+test('tapping help tiles one after another: each gets its own answer, no repeated question', async () => {
+  const s = createSession('hi');
+  await respond(s, 'हार्वेस्टर', db, {});
+  const w = await respond(s, 'पीएम-किसान', db, {});
+  assert.match(w.reply, /कौन सी फसल/, 'one side answer, then the open question again');
+  const w2 = await respond(s, 'फसल बीमा क्या है', db, {});
+  assert.doesNotMatch(w2.reply, /कौन सी फसल/, 'not again on the very next side answer');
+  const t = await respond(s, 'ट्रैक्टर', db, {});
+  assert.match(t.reply, /ट्रैक्टर/, 'a need added mid-way is acknowledged');
+});
+
+test('weather asks for a place, and a one-word answer is taken as that place', async () => {
+  const s = createSession('hi');
+  const a = await respond(s, 'मौसम', db, {});
+  assert.match(a.reply, /किस गांव/);
+  const b = await respond(s, db.villages[0].aliases[0], db, {});
+  assert.equal(b.kind, 'weather');
+});
+
+test('a tapped tile leaves an open section and gets its own answer', async () => {
+  const s = createSession('hi');
+  await respond(s, 'फसल बीमा', db, {}, { tile: true });
+  assert.equal(s.mode ?? null, null, 'the insurance tile gives facts, not a claim form');
+  await respond(s, 'कल रात ओले गिरे, मेरी 3 एकड़ गेहूं बर्बाद हो गई', db, {});
+  assert.equal(s.mode, 'claim');
+  const g = await respond(s, 'फसल गाइड', db, {}, { tile: true });
+  assert.equal(s.mode ?? null, null, 'out of the claim');
+  assert.equal(g.kind, 'grow');
+});

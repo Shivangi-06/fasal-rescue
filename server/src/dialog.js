@@ -224,6 +224,8 @@ export function handleMessage(session, text, db, now = Date.now()) {
       let prefix = '';
       if (wasStart) prefix = understoodText(session.request, lang);
       else if (wasReview) prefix = T.updated(lang);
+      // a need added mid-way ("ट्रैक्टर भी"): say it was noted before the next question
+      else if (changed.some((k) => ['machinery', 'labour', 'labourMentioned'].includes(k)) && !['resources', 'labour'].includes(session.pendingField)) prefix = understoodText(session.request, lang);
       return { session, reply: say(session, proceedOrAsk(session, db, prefix), now) };
     }
 

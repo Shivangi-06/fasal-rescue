@@ -230,7 +230,7 @@ export function createApp({ storeFile = null, staticDir = null, svc = null, rate
         return res.json({ reply, kind: 'deleted', deleted: true });
       }
       const before = s.transcript.length;
-      const { reply, kind } = await respond(s, text, db, services);
+      const { reply, kind } = await respond(s, text, db, services, { tile: req.body?.tile === true });
       // spoken through Wispr Flow (Wispr Flow mode): mark the farmer's message
       if (req.body?.via === 'wispr') {
         const mine = s.transcript.slice(before).find((m) => m.role === 'user');

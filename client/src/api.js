@@ -38,7 +38,7 @@ export const api = {
   translate: (to, items) => call('/api/translate', { method: 'POST', body: { to, items } }),
   impact: () => call('/api/impact'),
   forget: (id) => call(`/api/sessions/${id}`, { method: 'DELETE' }),
-  send: (id, text, via) => call(`/api/sessions/${id}/messages`, { method: 'POST', body: via ? { text, via } : { text } }),
+  send: (id, text, via) => call(`/api/sessions/${id}/messages`, { method: 'POST', body: via === 'tile' ? { text, tile: true } : via ? { text, via } : { text } }),
   simulateCancel: (id) => call(`/api/sessions/${id}/simulate-cancel`, { method: 'POST', body: {} }),
   setLocation: (id, lat, lng) => call(`/api/sessions/${id}/location`, { method: 'POST', body: { lat, lng } }),
   photo: (id, image, thumb, text, ocr) => call(`/api/sessions/${id}/photo`, { method: 'POST', body: { image, thumb, text, ocr } }),

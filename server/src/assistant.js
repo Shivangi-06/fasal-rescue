@@ -39,7 +39,13 @@ function say(session, text) {
 
 /** After answering a side question mid-flow, remind the farmer where we were. */
 function resumeLine(session, db) {
-  if (session.stage === 'collecting' && session.pendingField) return ' ' + T.ask(session.pendingField, session.lang);
+  if (session.stage === 'collecting' && session.pendingField) {
+    // the open rescue question, but not again if it was just asked: tapping tile after tile
+    // should not hear "which crop?" every time
+    const ask = T.ask(session.pendingField, session.lang);
+    const last = session.transcript.filter((m) => m.role === 'assistant').at(-1);
+    return last?.side && last.text?.includes(ask) ? '' : ' ' + ask;
+  }
   if (session.stage === 'review') return ' ' + readbackText(session.request, db.villages, session.lang);
   return '';
 }
@@ -47,7 +53,7 @@ function resumeLine(session, db) {
 /**
  * @param {object} svc { fetch, ai } — fetch for weather/AI (omit to stay offline), ai = aiConfig()
  */
-export async function respond(session, text, db, svc = {}, { inner = false } = {}) {
+export async function respond(session, text, db, svc = {}, { inner = false, tile = false } = {}) {
   const clean = String(text ?? '').trim();
   // a language beyond the app's 10 (chosen, or spotted by its script): the whole app works
   // through translation; the farmer speaks and hears only his own language
@@ -61,16 +67,25 @@ export async function respond(session, text, db, svc = {}, { inner = false } = {
 
   const tokens = tokenize(clean);
   if (isResetRequest(tokens)) session.mode = null;
+  // a tapped tile is a fresh choice: leave any open section (a claim, a lesson) first
+  if (tile) { session.mode = null; session.awaiting = null; }
   if (isResetRequest(tokens) || (session.stage === 'booked' && isStatusRequest(tokens))) return handleMessage(session, text, db);
 
   const lang = detectLanguage(clean, session.lang, tokens);
   const ext = extract(clean, { villages: db.villages, pendingField: session.pendingField, currentCrop: session.request.crop, lang });
-  const topic = detectTopic(tokens);
+  let topic = detectTopic(tokens);
+  // "मौसम" asked which village; a short answer like "कांके" is that place
+  if (session.awaiting === 'weather') {
+    session.awaiting = null;
+    if (!topic && tokens.length <= 4) topic = 'weather';
+  }
   const isRescue = session.stage === 'start' ? startsRescue(ext, topic) : rescueSignal(ext, topic);
 
   // ---- the farmer's other needs: insurance claim, applications, accounts, health, learning
   if (session.stage === 'start' || session.stage === 'booked') {
     let sec = detectSection(clean);
+    // an information tile ("फसल बीमा", "केसीसी लोन") gets the facts, not a form
+    if (tile && topic && sec !== 'yojana' && tokens.length <= 3) sec = null;
     if (sec && sec !== 'sehat' && sec !== 'yojana' && !session.mode && topic && QUESTION_RE.test(clean)) sec = null;
     if (sec && sec !== 'sehat' && seekhoOwns(session, clean)) sec = null; // an answer in a lesson
     let out = null;
@@ -92,7 +107,11 @@ export async function respond(session, text, db, svc = {}, { inner = false } = {
   let card = null;
   if (topic && !isRescue) {
     kind = topic;
-    if (topic === 'weather') answer = (await weatherAnswer(tokens, session, db.villages, lang, svc.fetch)).text;
+    if (topic === 'weather') {
+      const w = await weatherAnswer(tokens, session, db.villages, lang, svc.fetch);
+      answer = w.text;
+      if (w.needsPlace) session.awaiting = 'weather';
+    }
     else if (topic === 'grow' || topic === 'disease') {
       // crop questions: the AI gives a fuller answer when a key is set; offline facts otherwise
       const symptom = topic === 'disease' ? detectSymptom(tokens) : null;
@@ -141,6 +160,7 @@ export async function respond(session, text, db, svc = {}, { inner = false } = {
   session.transcript.push({ role: 'user', text: clean.slice(0, 500), at: Date.now() });
   const reply = say(session, answer + resumeLine(session, db));
   if (card) session.transcript.at(-1).card = card;
+  session.transcript.at(-1).side = true; // a side answer (help topic, small talk), not a rescue step
   session.lastAnswer = { kind, at: Date.now() };
   return { session, reply, kind };
 }

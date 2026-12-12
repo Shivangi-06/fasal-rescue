@@ -219,6 +219,8 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
   const [moreOpen, setMoreOpen] = useState(false);
   const [q, setQ] = useState('');
   const scrollToPanel = () => requestAnimationFrame(() => document.getElementById('answer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  // after a tap, bring the new answer into view (it appears near the top, far from the tiles)
+  const showAnswer = (p) => Promise.resolve(p).finally(() => setTimeout(scrollToPanel, 60));
   const last = [...session.transcript].reverse().find((m) => m.role === 'assistant');
   const answered = session.transcript.length > 1 && last !== session.transcript[0];
   const fresh = session.transcript.length <= 1; // the greeting is the hero; the services are under the mic
@@ -288,7 +290,7 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
         {!voice.listening && !voice.busy && <TrySaying lang={lang} />}
 
         {wispr && <VoiceMode lang={lang} wispr={wispr} voice={voice} onKit={() => { setPadho(false); setKit(true); scrollToPanel(); }} />}
-        <SevaTiles lang={lang} mode={padho ? 'padho' : session.mode} busy={busy} onSection={(id) => { setPadho(false); setKit(false); onSection(id); }} onPhoto={onPhoto} onMic={onMic} onSpeak={onSpeak}
+        <SevaTiles lang={lang} mode={padho ? 'padho' : session.mode} busy={busy} onSection={(id) => { setPadho(false); setKit(false); showAnswer(onSection(id)); }} onPhoto={onPhoto} onMic={onMic} onSpeak={onSpeak}
           onPadho={() => { setKit(false); setPadho(true); scrollToPanel(); }} />
         <div className="mt-8">
           <FarmerSays lang={lang} />
@@ -345,7 +347,7 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
       <p className="mb-3 mt-12 text-center text-[15px] font-medium text-mitti-500">{lang === 'en' ? 'More help' : 'और मदद'}</p>
       <section className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2 lg:grid-cols-3" aria-label={`${t.bookHelp}, ${t.findOut}, ${t.askExpert}`}>
         {BOARD.map((b, i) => (
-          <Tile key={b.id} i={i} icon={ICON[b.id]} label={labelOf(b.id)} tag={tagOf[b.group]} color={b.color} size={b.size} busy={busy} onClick={() => (b.id === 'photo' ? onPhoto() : send(labelOf(b.id)))} sub={b.id === 'photo' ? t.photoSub : null} />
+          <Tile key={b.id} i={i} icon={ICON[b.id]} label={labelOf(b.id)} tag={tagOf[b.group]} color={b.color} size={b.size} busy={busy} onClick={() => (b.id === 'photo' ? onPhoto() : showAnswer(send(labelOf(b.id), 'tile')))} sub={b.id === 'photo' ? t.photoSub : null} />
         ))}
       </section>
       <p className="mt-2 text-center text-[14px] text-mitti-500">{meta?.ai?.enabled ? t.aiOn : t.aiOff}</p>
@@ -395,7 +397,7 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
         <p className="mb-3 text-center text-[15px] font-medium text-mitti-500">{lang === 'en' ? 'No mic? Try any service in one tap' : 'माइक नहीं? किसी भी सेवा को एक टैप में आज़माइए'}</p>
         <div className="flex flex-wrap justify-center gap-2">
           {TRY.map((x) => (
-            <button key={x.key} type="button" disabled={busy} onClick={() => { send(lang === 'en' && x.enText ? x.enText : x.text); scrollToPanel(); }}
+            <button key={x.key} type="button" disabled={busy} onClick={() => showAnswer(send(lang === 'en' && x.enText ? x.enText : x.text, 'tile'))}
               className="inline-flex items-center gap-2 rounded-full bg-white py-2 pl-2 pr-4 text-[15px] font-medium text-mitti-700 ring-1 ring-paper-200 transition hover:ring-hara-500 disabled:opacity-50">
               <Glyph icon={TRY_ICON[x.key]} size="sm" tone="paper" className="rounded-full" />{lang === 'en' ? x.en : x.hi}
             </button>
@@ -411,7 +413,7 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
             <button
               key={s.key}
               disabled={busy}
-              onClick={() => send(s.text)}
+              onClick={() => showAnswer(send(s.text, 'tile'))}
               className="rounded-[24px] bg-white p-4 text-left text-[15px] text-mitti-600 shadow-sm ring-1 ring-paper-200 transition hover:-translate-y-0.5 hover:shadow-md disabled:opacity-50"
             >
               <span className="mb-1 block text-[13px] font-semibold text-hara-600">{s.label}</span>

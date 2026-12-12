@@ -256,12 +256,13 @@ export default function App({ onSwitchRole }) {
     // a phrase that landed all at once while Wispr Flow mode is on was spoken through Wispr Flow
     const via = how === 'burst' && wispr.on ? 'wispr' : undefined;
     if (via) wispr.bump();
+    const tile = how === 'tile'; // a tapped tile: a fresh choice, not an answer to the last question
     setBusy(true);
     setNotice(null);
     const prev = session;
     setSession((s) => ({ ...s, transcript: [...s.transcript, { role: 'user', text, at: Date.now(), pending: true, via }] }));
     try {
-      const res = await api.send(session.id, text, via);
+      const res = await api.send(session.id, text, tile ? 'tile' : via);
       if (res.deleted) {
         // "मेरा डेटा मिटाओ": the server erased this conversation; start a clean one
         const fresh = await api.createSession(session.lang).catch(() => null);
