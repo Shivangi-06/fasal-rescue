@@ -3,3 +3,6 @@ client/dist
 server/runtime
 .git
 .env
+**/.env
+**/.env.*
+!**/.env.example

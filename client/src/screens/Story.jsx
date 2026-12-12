@@ -175,14 +175,14 @@ function Chapter({ id, n, title, children, tone = 'cream', wide = false }) {
 
 const Bubble = ({ me = false, children, label, className = '' }) => (
   <div className={`max-w-[22rem] ${me ? 'ml-auto' : ''} ${className}`}>
-    {label && <p className={`mb-1 text-[12px] lg:text-[14px] lg:text-[16px] font-semibold text-mitti-500 ${me ? 'text-right' : ''}`}>{label}</p>}
+    {label && <p className={`mb-1 text-[12px] lg:text-[14px] font-semibold text-mitti-500 ${me ? 'text-right' : ''}`}>{label}</p>}
     <p className={`rounded-2xl px-4 py-2.5 text-[16px] leading-snug ${me ? 'rounded-br-md bg-hara-600 text-white' : 'rounded-bl-md bg-white text-mitti-700 ring-1 ring-paper-200'}`}>{children}</p>
   </div>
 );
 
 const Tag = ({ tone = 'paper', children }) => {
   const t = { paper: 'bg-paper-100 text-mitti-600', sim: 'bg-genda-100 text-mitti-700', live: 'bg-hara-100 text-hara-800', wispr: 'bg-lilac-100 text-lilac-600', warn: 'bg-kumkum-100 text-kumkum-600' }[tone];
-  return <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] lg:text-[14px] lg:text-[16px] font-semibold ${t}`}>{children}</span>;
+  return <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] lg:text-[14px] font-semibold ${t}`}>{children}</span>;
 };
 
 // ---------------------------------------------------------------- narration
@@ -288,7 +288,7 @@ function SentenceDemo({ start, reduced }) {
             const value = id === 'acres' && corrected ? '3 एकड़' : v;
             return (
               <div key={id} className={`rounded-2xl p-3 transition ${show ? 'bk-chip bg-paper-50 text-mitti-700' : 'bg-white/10 text-transparent'} ${id === 'acres' && corrected ? 'bk-flash ring-2 ring-genda-500' : ''}`}>
-                <p className={`text-[12px] lg:text-[14px] lg:text-[16px] font-semibold ${show ? 'text-mitti-500' : 'text-paper-50/40'}`}>{en} · {hi}</p>
+                <p className={`text-[12px] lg:text-[14px] font-semibold ${show ? 'text-mitti-500' : 'text-paper-50/40'}`}>{en} · {hi}</p>
                 <p className="mt-0.5 text-[20px] font-semibold" lang="hi">{show ? value : '—'}</p>
               </div>
             );
@@ -354,7 +354,7 @@ function LiveRun() {
                 ['Machine', (req.machinery || []).map((m) => MACHINE_HI[m] || m).join(', ')],
                 ['Workers', req.labour],
                 ['Village', req.village],
-              ].map(([k, v]) => <div key={k} className="rounded-xl bg-paper-100 px-3 py-2"><dt className="text-[12px] lg:text-[14px] lg:text-[16px] text-mitti-500">{k}</dt><dd className="font-semibold" lang="hi">{String(v ?? '—')}</dd></div>)}
+              ].map(([k, v]) => <div key={k} className="rounded-xl bg-paper-100 px-3 py-2"><dt className="text-[12px] lg:text-[14px] text-mitti-500">{k}</dt><dd className="font-semibold" lang="hi">{String(v ?? '—')}</dd></div>)}
             </dl>
           </div>
           <div>
@@ -407,7 +407,7 @@ function MatchLedger({ start, reduced }) {
                   </div>
                   <div className="text-right">
                     {c.cost ? <p className="text-[17px] font-semibold">₹{c.cost.toLocaleString('en-IN')}</p> : <X size={18} className="ml-auto text-kumkum-600" aria-label="skipped" />}
-                    {settled && c.pick && <span className="bk-chip mt-1 inline-flex items-center gap-1 rounded-full bg-hara-600 px-2.5 py-0.5 text-[12px] lg:text-[14px] lg:text-[16px] font-bold text-white"><Check size={13} /> chosen</span>}
+                    {settled && c.pick && <span className="bk-chip mt-1 inline-flex items-center gap-1 rounded-full bg-hara-600 px-2.5 py-0.5 text-[12px] lg:text-[14px] font-bold text-white"><Check size={13} /> chosen</span>}
                   </div>
                 </li>
               );
@@ -473,7 +473,7 @@ function WrongDemo({ start, reduced }) {
             <li key={i} className={`bk-chip flex gap-3 ${w.who === 'farmer' ? 'flex-row-reverse text-right' : ''}`}>
               <div className="shrink-0">{w.who === 'ramesh' ? <FarmerFigure size={46} {...RAMESH} /> : <FarmerFigure size={46} />}</div>
               <div className="min-w-0">
-                <p className="text-[12px] lg:text-[14px] lg:text-[16px] font-semibold text-paper-50/60">{w.t} · {w.who === 'ramesh' ? 'Ramesh (Seva Saathi)' : w.who === 'sunil' ? 'Bolo Kisan to Sunil' : 'Sunil'}</p>
+                <p className="text-[12px] lg:text-[14px] font-semibold text-paper-50/60">{w.t} · {w.who === 'ramesh' ? 'Ramesh (Seva Saathi)' : w.who === 'sunil' ? 'Bolo Kisan to Sunil' : 'Sunil'}</p>
                 <p className={`mt-1 inline-block rounded-2xl px-4 py-2.5 text-[16px] leading-snug ${w.who === 'farmer' ? 'bg-genda-500 text-mitti-700' : 'bg-white text-mitti-700'}`} lang="hi">{w.say}</p>
                 <p className="mt-1 text-[13px] lg:text-[15px] text-paper-50/70">{w.note}</p>
               </div>
@@ -686,7 +686,7 @@ export default function Story() {
           <div className="mt-10 grid gap-8 md:grid-cols-[auto_1fr] md:items-start">
             <div className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 text-mitti-700 shadow-lg">
               <span className="relative grid h-11 w-11 place-items-center rounded-full bg-kumkum-100"><span className="absolute inset-0 animate-ping rounded-full bg-kumkum-600/25 motion-reduce:hidden" aria-hidden /><CloudRain size={24} className="relative text-kumkum-600" aria-hidden /></span>
-              <div><p className="text-[12px] lg:text-[14px] lg:text-[16px] font-bold text-kumkum-600">6:00 PM · forecast</p><p className="text-[18px] font-semibold" lang="hi">कल सुबह 10 बजे से भारी बारिश</p></div>
+              <div><p className="text-[12px] lg:text-[14px] font-bold text-kumkum-600">6:00 PM · forecast</p><p className="text-[18px] font-semibold" lang="hi">कल सुबह 10 बजे से भारी बारिश</p></div>
             </div>
             <div className="space-y-3 text-[19px] leading-relaxed text-paper-50/90">
               <p>The harvester owners are in the next villages, not in his phone book.</p>

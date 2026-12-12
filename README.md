@@ -1,6 +1,6 @@
 # Bolo Kisan · बोलो किसान
 
-**Just speak, it gets done.** A voice-first helper for farmers in any language. It began as **Fasal Rescue** (book a harvester, workers and a trolley before the rain with one sentence), which is still its first button, and grew from the same farmer's next problems: insurance claims, fraud, schemes, reading, learning. The story page (`/story`) shows how.
+**Just speak, it gets done.** A voice-first helper for farmers in 10 Indian languages (more through Wispr Flow, with optional AI translation). It began as **Fasal Rescue** (book a harvester, workers and a trolley before the rain with one sentence), which is still its first button, and grew from the same farmer's next problems: insurance claims, fraud, schemes, reading, learning. The story page (`/story`) shows how.
 
 Built with Wispr Flow for **India Runs on Voice** (Scaler × Wispr Flow) · #BuildForBharat
 
@@ -8,7 +8,7 @@ Built with Wispr Flow for **India Runs on Voice** (Scaler × Wispr Flow) · #Bui
 
 > *Imagine losing four months of hard work in just one night because nobody was available to help you harvest your crops. That's the problem Fasal Rescue solves.*
 
-**Fasal Rescue is a voice-first emergency helper for small and marginal farmers anywhere in India.** It speaks **10 languages** (Hindi, English, Bengali, Marathi, Tamil, Telugu, Kannada, Gujarati, Punjabi and Odia, plus Hinglish) and switches automatically to whichever one the farmer uses. The pilot dataset covers 5 villages near Ranchi, Jharkhand. Any other village, or a GPS location, gets a simulated local provider network.
+**Fasal Rescue, the first button, is a voice-first emergency helper for small and marginal farmers.** It understands and answers in **10 languages** (Hindi, English, Bengali, Marathi, Tamil, Telugu, Kannada, Gujarati, Punjabi and Odia, plus Hinglish) and switches automatically to whichever one the farmer uses. Spoken replies use the device's voice for that language, bundled clips, or the optional Sarvam voice; see [`docs/LANGUAGE_VOICE_MATRIX.md`](docs/LANGUAGE_VOICE_MATRIX.md). The pilot dataset covers 5 villages near Ranchi, Jharkhand. Any other village, or a GPS location, gets a simulated local provider network.
 
 A farmer speaks one sentence in their own language, for example:
 
@@ -342,7 +342,7 @@ The **Wispr Flow kit** (from the Wispr Flow mode card, and 🟣 on the Kisan Mit
 | Wispr Flow feature | Where Fasal Rescue uses it |
 | --- | --- |
 | Dictation in any app (desktop key, Android bubble, iPhone keyboard) | Wispr Flow mode: the farmer's mic; also the partner app's answer box ("हां, आ रहा हूं" sends itself) and every text box |
-| 100+ languages, automatic detection, Hinglish | The farmer speaks any language; the app answers in the same one |
+| 100+ languages, automatic detection, Hinglish | The farmer speaks naturally; the 10 core languages are understood directly, others through the optional AI translation |
 | Cleanup of fillers and self-corrections | "no no, three and a half acres" reaches the app as the right land and amount |
 | Personal dictionary (shareable with a team) | One-tap copy of village, provider, crop and scheme words (Ormanjhi, khatauni, PMFBY…); an FPO team can share one dictionary |
 | Snippets | Ready snippets: "kisan parichay" fills name/village/khasra/bank blanks of every letter; "fasal madad" the whole rain-night request; helplines; Kisan Mitra signature |

@@ -99,6 +99,7 @@ log = lambda p: p.evaluate('window.__bkSpeech || []')
 HINDI_VOICE = lambda s: [x for x in s if x['vlang'] and x['vlang'].startswith('hi')]
 
 with sync_playwright() as pw:
+    fresh_server()
     b = pw.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
 
     # ---- A. Chrome-like device: only Hindi/English voices, no server voice

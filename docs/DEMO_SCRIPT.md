@@ -1,5 +1,7 @@
 # Finale demo: Sunil, Ramesh and Meena (about 4 minutes)
 
+> **On stage, use the 3-minute version: [`FINALE_SCRIPT.md`](FINALE_SCRIPT.md).** Jury questions: [`JURY_QA.md`](JURY_QA.md).
+
 Every outcome below comes from the real engine. Nothing is scripted or hard-coded: who gets picked depends on who is online, who is busy and who can finish before the deadline. Rehearsed end to end on 12 Dec 2026 with three browsers (`/tmp` check `flag/run.py`; screenshots in `docs/screens/`).
 
 ## Set-up (before you walk up)
