@@ -11,12 +11,15 @@ const Story = lazy(() => import('./screens/Story.jsx'));
 const QrPage = lazy(() => import('./screens/QrPage.jsx'));
 const Impact = lazy(() => import('./screens/Impact.jsx'));
 import { getRole, saveRole, roleFromUrl } from './roles.js';
+import { logout, wantsFreshStart } from './logout.js';
 import './index.css';
 
 // One app at one address. Farmers, machine/labour providers and Kisan Mitras all
 // open "/", pick who they are once, and can switch from the header.
 // /story and /qr are presentation pages for the stage, not part of the app.
 function OneApp() {
+  // a demo link: start clean at the login screen
+  if (wantsFreshStart() && !window.__freshDone) { window.__freshDone = true; logout(); window.history.replaceState(null, '', '/'); }
   const [role, setRole] = useState(() => {
     const fromUrl = roleFromUrl();
     if (fromUrl.role && fromUrl.save) saveRole(fromUrl.role);
@@ -29,13 +32,14 @@ function OneApp() {
   const [welcome, setWelcome] = useState(() => (!role && !isOnboarded() ? 'full' : new URLSearchParams(window.location.search).has('tour') ? 'tour' : null));
   const pick = (r) => { saveRole(r); setRole(r); window.scrollTo(0, 0); };
   const switchRole = () => { saveRole(null); setRole(null); window.scrollTo(0, 0); };
+  const signOut = () => { logout(); setRole(null); setWelcome('full'); window.scrollTo(0, 0); };
   if (welcome) {
     return <Welcome tourOnly={welcome === 'tour'} onDone={(r) => { setWelcome(null); window.history.replaceState(null, '', '/'); pick(role && welcome === 'tour' ? role : r); }} />;
   }
   if (!role) return <RolePicker onPick={pick} />;
-  if (role === 'provider') return <ProviderApp onSwitchRole={switchRole} />;
-  if (role === 'mitra') return <MitraDesk onSwitchRole={switchRole} />;
-  return <App onSwitchRole={switchRole} />;
+  if (role === 'provider') return <ProviderApp onSwitchRole={signOut} />;
+  if (role === 'mitra') return <MitraDesk onSwitchRole={signOut} />;
+  return <App onSwitchRole={switchRole} onLogout={signOut} />;
 }
 
 function Loading() {

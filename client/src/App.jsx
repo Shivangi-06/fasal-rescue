@@ -52,7 +52,7 @@ const HOME_WORDS = {
 };
 const homeWords = (lang) => HOME_WORDS[lang] || HOME_WORDS.hi;
 
-export default function App({ onSwitchRole }) {
+export default function App({ onSwitchRole, onLogout }) {
   const [session, setSession] = useState(null);
   const [meta, setMeta] = useState(null);
   const [profile, setProfile] = useState(() => readProfile());
@@ -403,7 +403,7 @@ export default function App({ onSwitchRole }) {
 
   return (
     <div className="flex min-h-full flex-col">
-      <Header onHome={screen !== 'home' ? goHome : null} homeLabel={H.home} onSwitchRole={onSwitchRole} t={t} lang={speakLang || lang} languages={meta?.languages || []} more={meta?.wispr?.languages || []} onLang={switchLang} muted={muted} onMute={() => { stopSpeaking(); setMuted((m) => !m); }} onReset={reset} />
+      <Header onHome={screen !== 'home' ? goHome : null} homeLabel={H.home} onSwitchRole={onSwitchRole} onLogout={onLogout} profile={profile} t={t} lang={speakLang || lang} languages={meta?.languages || []} more={meta?.wispr?.languages || []} onLang={switchLang} muted={muted} onMute={() => { stopSpeaking(); setMuted((m) => !m); }} onReset={reset} />
       {screen !== 'home' && <div className="mx-auto w-full max-w-6xl"><Stepper screen={screen} t={t} /></div>}
 
       {toast && (

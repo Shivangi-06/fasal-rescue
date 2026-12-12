@@ -111,6 +111,11 @@ Then the home greets him by name ("नमस्ते, रमेश जी · �
 - **Never a technical message.** Something the app cannot place (with no AI key) gets "यह बात मैं ठीक से समझ नहीं पाया", what it can do, and the free Kisan Call Centre number, not "AI key not set".
 - A greeting with a real need ("नमस्ते, कल बारिश है, हार्वेस्टर चाहिए") goes straight to the need.
 
+## Log out, and a demo link that starts at login
+
+- The person icon in the header opens a small profile menu: name and village, **भूमिका बदलें** (switch role) and **लॉग आउट** (with a one-tap confirm). Log out forgets this device's sign-in and returns to the first screen. The conversation on the server still expires on its own, or with "मेरा डेटा मिटाओ".
+- **`/start`** (for example `http://localhost:3000/start`) always opens the app at the login screen, even on a device that is signed in. Use it to show the first run to an audience.
+
 ## Designed for a first-time farmer
 
 - **Always a way home.** Every rescue screen has a big "← होम पर जाएं" button and a green होम button in the header. Going home mid-rescue shows "आपका बचाव अनुरोध चल रहा है → देखें" to step back in.
