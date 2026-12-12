@@ -7,11 +7,11 @@ function Wheat({ x, h, delay }) {
       <path d={`M${x} ${100 - h * 0.4} q 8 -4 11 -14`} stroke="#9aa86a" strokeWidth="1.8" fill="none" />
       {[0, 1, 2, 3].map((k) => (
         <g key={k}>
-          <ellipse cx={x - 2.4} cy={top + 8 + k * 5.5} rx="2.2" ry="3.6" fill="#d9a441" transform={`rotate(-22 ${x - 2.4} ${top + 8 + k * 5.5})`} />
+          <ellipse cx={x - 2.4} cy={top + 8 + k * 5.5} rx="2.2" ry="3.6" fill="#D5A54A" transform={`rotate(-22 ${x - 2.4} ${top + 8 + k * 5.5})`} />
           <ellipse cx={x + 2.4} cy={top + 8 + k * 5.5} rx="2.2" ry="3.6" fill="#e9c27a" transform={`rotate(22 ${x + 2.4} ${top + 8 + k * 5.5})`} />
         </g>
       ))}
-      <ellipse cx={x} cy={top + 4} rx="2" ry="3.8" fill="#d9a441" />
+      <ellipse cx={x} cy={top + 4} rx="2" ry="3.8" fill="#D5A54A" />
     </g>
   );
 }
@@ -20,9 +20,9 @@ function Paddy({ x, h, delay }) {
   const top = 100 - h;
   return (
     <g className="crop-sway" style={{ animationDelay: `${delay}s`, transformOrigin: `${x}px 100px` }}>
-      <path d={`M${x} 100 Q ${x - 1} ${top + h / 2} ${x + 2} ${top}`} stroke="#5e7f63" strokeWidth="2" fill="none" />
-      <path d={`M${x} 100 Q ${x - 10} ${top + h * 0.5} ${x - 16} ${top + h * 0.3}`} stroke="#84a48a" strokeWidth="2" fill="none" />
-      <path d={`M${x} 100 Q ${x + 10} ${top + h * 0.55} ${x + 15} ${top + h * 0.35}`} stroke="#84a48a" strokeWidth="2" fill="none" />
+      <path d={`M${x} 100 Q ${x - 1} ${top + h / 2} ${x + 2} ${top}`} stroke="#204B35" strokeWidth="2" fill="none" />
+      <path d={`M${x} 100 Q ${x - 10} ${top + h * 0.5} ${x - 16} ${top + h * 0.3}`} stroke="#A9C39A" strokeWidth="2" fill="none" />
+      <path d={`M${x} 100 Q ${x + 10} ${top + h * 0.55} ${x + 15} ${top + h * 0.35}`} stroke="#A9C39A" strokeWidth="2" fill="none" />
       {/* drooping panicle */}
       <path d={`M${x + 2} ${top} q 10 2 12 16`} stroke="#c9b25a" strokeWidth="1.6" fill="none" />
       {[0, 1, 2, 3, 4].map((k) => (

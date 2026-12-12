@@ -42,9 +42,9 @@ export default function Header({ more = [], t, lang, languages, onLang, muted, o
             {muted ? <VolumeX size={18} strokeWidth={1.75} aria-hidden /> : <Volume2 size={18} strokeWidth={1.75} aria-hidden />}<span className="ml-1 hidden md:inline">{muted ? t.voiceOff : t.voiceOn}</span>
           </button>
           {(onSwitchRole || onLogout) && <ProfileMenu pill={pill} lang={lang} profile={profile} onSwitchRole={onSwitchRole} onLogout={onLogout} />}
-          <button onClick={onReset} className={pill} title={t.newRequest}>
+          {onReset && <button onClick={onReset} className={pill} title={t.newRequest}>
             <RotateCcw size={17} strokeWidth={1.75} aria-hidden /><span className="ml-1 hidden md:inline">{t.newRequest}</span>
-          </button>
+          </button>}
         </div>
       </div>
     </header>

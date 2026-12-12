@@ -8,7 +8,7 @@ import Mark from '../components/Mark.jsx';
 function Qr({ url, label, sub, tone }) {
   const [svg, setSvg] = useState('');
   useEffect(() => {
-    QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#2b2b2b', light: '#ffffff' } }).then(setSvg).catch(() => setSvg(''));
+    QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#493D30', light: '#ffffff' } }).then(setSvg).catch(() => setSvg(''));
   }, [url]);
   return (
     <figure className={`flex flex-col items-center rounded-[32px] p-6 sm:p-8 ${tone}`}>

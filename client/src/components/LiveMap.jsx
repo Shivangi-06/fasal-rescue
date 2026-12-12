@@ -170,7 +170,7 @@ export default function LiveMap({ items, lang }) {
           return (
             <g key={`r${it.providerId}`}>
               <path d={d(g)} fill="none" stroke="#d6cfc4" strokeWidth="3" strokeDasharray="2 6" strokeLinecap="round" />
-              {s.status !== 'arrived' && <path d={d(rest)} fill="none" stroke={it.isBackup ? '#d9a441' : '#5e7f63'} strokeWidth="3.5" strokeLinecap="round" />}
+              {s.status !== 'arrived' && <path d={d(rest)} fill="none" stroke={it.isBackup ? '#D5A54A' : '#204B35'} strokeWidth="3.5" strokeLinecap="round" />}
               {/* origin dot */}
               <circle cx={g.a.x} cy={g.a.y} r="4" fill="#fff" stroke="#8c857c" strokeWidth="2" />
             </g>
@@ -179,11 +179,11 @@ export default function LiveMap({ items, lang }) {
 
         {/* farm destination */}
         <g transform={`translate(${FARM.x} ${FARM.y})`}>
-          <circle r="22" fill="#5e7f63" opacity=".18" className="pulse-ring" style={{ transformBox: 'fill-box', transformOrigin: 'center' }} />
-          <circle r="15" fill="#5e7f63" stroke="#fff" strokeWidth="3" />
+          <circle r="22" fill="#204B35" opacity=".18" className="pulse-ring" style={{ transformBox: 'fill-box', transformOrigin: 'center' }} />
+          <circle r="15" fill="#204B35" stroke="#fff" strokeWidth="3" />
           <text y="5" textAnchor="middle" fontSize="15">🌾</text>
           <g transform="translate(0 30)">
-            <rect x="-34" y="-10" width="68" height="19" rx="9.5" fill="#2b2b2b" />
+            <rect x="-34" y="-10" width="68" height="19" rx="9.5" fill="#493D30" />
             <text y="3.5" textAnchor="middle" fontSize="10" fill="#fff" fontWeight="600">{m.farm}</text>
           </g>
         </g>
@@ -205,11 +205,11 @@ export default function LiveMap({ items, lang }) {
           const chipW = Math.max(30, label.length * 6.4 + 14);
           return (
             <g key={`v${it.providerId}`} transform={`translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)})`}>
-              {s.status !== 'en_route' && !arrived && <circle r="17" fill={it.isBackup ? '#d9a441' : '#5e7f63'} opacity=".25" className="pulse-ring" style={{ transformBox: 'fill-box', transformOrigin: 'center' }} />}
-              <circle r="14" fill="#fff" stroke={arrived ? '#5e7f63' : it.isBackup ? '#d9a441' : '#2b2b2b'} strokeWidth="2" style={{ filter: 'drop-shadow(0 2px 3px rgba(43,43,43,.18))' }} />
+              {s.status !== 'en_route' && !arrived && <circle r="17" fill={it.isBackup ? '#D5A54A' : '#204B35'} opacity=".25" className="pulse-ring" style={{ transformBox: 'fill-box', transformOrigin: 'center' }} />}
+              <circle r="14" fill="#fff" stroke={arrived ? '#204B35' : it.isBackup ? '#D5A54A' : '#493D30'} strokeWidth="2" style={{ filter: 'drop-shadow(0 2px 3px rgba(43,43,43,.18))' }} />
               <text y="5" textAnchor="middle" fontSize="14">{icon(it)}</text>
               <g transform="translate(0 -24)">
-                <rect x={-chipW / 2} y="-9" width={chipW} height="17" rx="8.5" fill={arrived ? '#5e7f63' : it.isBackup ? '#d9a441' : '#2b2b2b'} />
+                <rect x={-chipW / 2} y="-9" width={chipW} height="17" rx="8.5" fill={arrived ? '#204B35' : it.isBackup ? '#D5A54A' : '#493D30'} />
                 <text y="3.5" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#fff">{label}</text>
               </g>
             </g>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
+import { api } from '../api.js';
+import Pillars from '../components/Pillars.jsx';
 import { SAMPLES } from '../i18n.js';
-import FarmerSays from '../components/Farmer.jsx';
 import Crops from '../components/Crops.jsx';
 import HeroScene from '../components/HeroScene.jsx';
 import SectionCard from '../components/SectionCards.jsx';
@@ -8,7 +9,7 @@ import PadhoLikho from '../components/PadhoLikho.jsx';
 import WisprKit from '../components/WisprKit.jsx';
 import { wisprSteps, wisprKey, focusSpeakingBar } from '../wisprMode.js';
 import { Glyph, SECTION_ICON, TRY_ICON } from '../ui/icons.jsx';
-import { AudioLines, Mic, Wheat, Tractor, HardHat, Truck, CloudSunRain, Camera, Sprout, TrendingUp, Wallet, ShieldCheck, Banknote, Leaf, Phone } from 'lucide-react';
+import { AudioLines, Mic, Wheat, CloudRain, Thermometer, TriangleAlert, MapPin, Tractor, HardHat, Truck, CloudSunRain, Camera, Sprout, TrendingUp, Wallet, ShieldCheck, Banknote, Leaf, Phone } from 'lucide-react';
 
 // The farmer's one-stop desk: big pictures for people who don't read. Each speaks
 // its name when tapped, then the farmer just talks.
@@ -131,6 +132,80 @@ function TrySaying({ lang }) {
   );
 }
 
+const TAGLINE = {
+  hi: 'आपकी भाषा। आपकी आवाज़। आपका समाधान।', en: 'Your language. Your voice. Your solution.',
+  bn: 'আপনার ভাষা। আপনার কণ্ঠ। আপনার সমাধান।', mr: 'तुमची भाषा. तुमचा आवाज. तुमचा उपाय.',
+  te: 'మీ భాష. మీ గొంతు. మీ పరిష్కారం.', ta: 'உங்கள் மொழி. உங்கள் குரல். உங்கள் தீர்வு.',
+  gu: 'તમારી ભાષા. તમારો અવાજ. તમારો ઉકેલ.', kn: 'ನಿಮ್ಮ ಭಾಷೆ. ನಿಮ್ಮ ಧ್ವನಿ. ನಿಮ್ಮ ಪರಿಹಾರ.',
+  pa: 'ਤੁਹਾਡੀ ਭਾਸ਼ਾ। ਤੁਹਾਡੀ ਆਵਾਜ਼। ਤੁਹਾਡਾ ਹੱਲ।', or: 'ଆପଣଙ୍କ ଭାଷା। ଆପଣଙ୍କ ସ୍ୱର। ଆପଣଙ୍କ ସମାଧାନ।',
+};
+
+/** Today's weather for his village, from the same Open-Meteo forecast; says so plainly when it can't. */
+function WeatherLine({ w, lang, onAsk }) {
+  const en = lang === 'en';
+  if (!w) return <p className="mt-3 h-9" aria-hidden />;
+  if (w.status === 'ok') {
+    return (
+      <p className={`mt-3 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full px-4 py-2 text-[15px] font-medium ring-1 ${w.heavy ? 'bg-genda-100 text-mitti-700 ring-genda-500/40' : 'bg-white/80 text-mitti-600 ring-paper-200'}`}>
+        {w.place && <span className="inline-flex items-center gap-1"><MapPin size={15} aria-hidden />{w.place}</span>}
+        <span className="inline-flex items-center gap-1" title={en ? 'Chance of rain today' : 'आज बारिश की संभावना'}><CloudRain size={16} aria-hidden />{w.today.prob}%</span>
+        <span className="inline-flex items-center gap-1"><Thermometer size={15} aria-hidden />{w.today.tmax}°</span>
+        {w.heavy && <span className="inline-flex items-center gap-1 font-semibold text-genda-600"><TriangleAlert size={15} aria-hidden />{en ? 'Heavy rain likely' : 'भारी बारिश की संभावना'}</span>}
+      </p>
+    );
+  }
+  const msg = w.status === 'noplace'
+    ? (en ? 'Add your village in Profile to see the weather' : 'मौसम देखने के लिए प्रोफ़ाइल में गांव लिखिए')
+    : (en ? 'Weather is not available right now' : 'मौसम अभी नहीं मिल रहा');
+  return (
+    <button type="button" onClick={onAsk} className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/80 px-4 py-2 text-[14px] text-mitti-500 ring-1 ring-paper-200 hover:ring-hara-500">
+      <CloudRain size={15} aria-hidden />{msg}
+    </button>
+  );
+}
+
+/** Mic or Wispr Flow, one compact switch under the voice button; Wispr's own steps when it is chosen. */
+function VoiceSwitch({ lang, wispr, voice }) {
+  const en = lang === 'en';
+  const pick = (on) => { wispr.set(on); if (on) requestAnimationFrame(() => focusSpeakingBar()); };
+  return (
+    <div className="mt-4 w-full max-w-md">
+      <div role="radiogroup" aria-label={en ? 'How will you speak?' : 'आप कैसे बोलेंगे?'} className="mx-auto grid grid-cols-2 gap-1 rounded-full bg-white p-1 ring-1 ring-paper-200">
+        {[[false, en ? 'Device mic' : 'फ़ोन का माइक', Mic], [true, 'Wispr Flow', AudioLines]].map(([on, label, Icon]) => (
+          <button key={String(on)} type="button" role="radio" aria-checked={wispr.on === on} onClick={() => pick(on)}
+            className={`flex items-center justify-center gap-2 rounded-full py-2.5 text-[15px] font-semibold transition ${wispr.on === on ? (on ? 'bg-lilac-600 text-white' : 'bg-hara-600 text-white') : 'text-mitti-600 hover:bg-paper-100'}`}>
+            <Icon size={17} strokeWidth={2} aria-hidden />{label}
+          </button>
+        ))}
+      </div>
+      {!voice.supported && !wispr.on && <p className="mt-2 text-[13px] text-mitti-500">{en ? 'This browser has no speech recognition: type, or pick Wispr Flow.' : 'इस ब्राउज़र में माइक पहचान नहीं: लिखिए या Wispr Flow चुनिए।'}</p>}
+      {wispr.on && (
+        <ol className="rise mt-3 space-y-1.5 rounded-2xl bg-lilac-100 p-4 text-left text-[15px] leading-snug text-mitti-700">
+          {wisprSteps(lang).map((x, i) => (
+            <li key={i} className="flex gap-2"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-lilac-600 text-[12px] font-bold text-white">{i + 1}</span><span>{x}</span></li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+/** The one urgent job: rain, hail or storm coming. Forest green, never alarming red unless the forecast says so. */
+function UrgentRescue({ lang, heavy, busy, onGo }) {
+  const en = lang === 'en';
+  return (
+    <button type="button" onClick={onGo} disabled={busy}
+      className={`mt-6 flex w-full max-w-3xl items-center gap-4 rounded-[26px] p-4 text-left shadow-sm transition hover:-translate-y-0.5 active:scale-[.99] sm:p-5 ${heavy ? 'bg-genda-500 text-mitti-700' : 'bg-hara-600 text-white'}`}>
+      <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl ${heavy ? 'bg-white/40' : 'bg-white/15'}`}><Tractor size={28} strokeWidth={1.75} aria-hidden /></span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[18px] font-semibold leading-tight sm:text-[20px]">{en ? 'Rain, hail or storm coming?' : 'बारिश, ओले या आंधी आने वाली है?'}</span>
+        <span className={`mt-0.5 block text-[14px] sm:text-[15px] ${heavy ? 'text-mitti-700/80' : 'text-white/80'}`}>{en ? 'Save your harvest: call a harvester and workers now' : 'फसल बचाओ: हार्वेस्टर और मज़दूर अभी बुलाइए'}</span>
+      </span>
+      <span className={`hidden shrink-0 rounded-full px-4 py-2 text-[15px] font-semibold sm:inline ${heavy ? 'bg-mitti-700 text-white' : 'bg-white text-hara-600'}`}>{en ? 'Get help' : 'मदद बुलाएं'}</span>
+    </button>
+  );
+}
+
 // How will you speak? The phone or laptop mic, or Wispr Flow if it is installed there.
 function VoiceMode({ lang, wispr, voice, onKit }) {
   const en = lang === 'en';
@@ -182,6 +257,14 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
   const [kit, setKit] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [q, setQ] = useState('');
+  const [weather, setWeather] = useState(null);
+  const village = session.request?.village;
+  useEffect(() => {
+    let off = false;
+    api.weather(session.id).then((w) => { if (!off) setWeather(w); }).catch(() => { if (!off) setWeather({ status: 'unavailable' }); });
+    return () => { off = true; };
+  }, [session.id, village]);
+  const goSection = (id) => { setPadho(false); setKit(false); showAnswer(onSection(id)); };
   const scrollToPanel = () => requestAnimationFrame(() => document.getElementById('answer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   // after a tap, bring the new answer into view (it appears near the top, far from the tiles)
   const showAnswer = (p) => Promise.resolve(p).finally(() => setTimeout(scrollToPanel, 60));
@@ -201,17 +284,16 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
 
   return (
     <div className="mx-auto max-w-5xl">
-      {/* hero: one sentence, one button */}
-      <section className="relative isolate flex flex-col items-center pt-6 text-center sm:pt-10">
-        <HeroScene className="pointer-events-none absolute left-1/2 top-0 -z-10 h-full w-screen -translate-x-1/2" />
+      {/* greeting, weather, one big voice button */}
+      <section className="relative isolate flex flex-col items-center pt-5 text-center sm:pt-8">
+        <HeroScene className="pointer-events-none absolute left-1/2 top-0 -z-10 h-full w-screen -translate-x-1/2 opacity-70" />
         {askProfile && <ProfileCard t={t} onSave={onProfile} />}
-        <h2 className="font-display max-w-2xl text-[1.85rem] font-semibold leading-tight text-mitti-700 sm:text-[2.6rem]">
+        <h1 className="font-display text-[1.95rem] font-semibold leading-tight text-mitti-700 sm:text-[2.6rem]">
           {t.hello}{name ? `, ${name}${lang === 'hi' ? ' जी' : lang === 'pa' ? ' ਜੀ' : ''}` : ''}
-        </h2>
-        <p className="mt-1 text-[1.2rem] font-medium text-mitti-600 sm:text-[1.35rem]">{t.askToday}</p>
-        <p className="mt-1 text-[15px] text-mitti-500">{t.tagline}</p>
-
-        <div className={`relative my-6 grid h-52 w-52 place-items-center sm:h-60 sm:w-60 ${voice.listening ? 'listening' : ''}`}>
+        </h1>
+        <p className="mt-1 text-[15px] font-medium text-hara-600">{TAGLINE[lang] || TAGLINE.hi}</p>
+        <WeatherLine w={weather} lang={lang} onAsk={() => showAnswer(send(labelOf('weather'), 'tile'))} />
+        <div className={`relative my-5 grid h-48 w-48 place-items-center sm:h-56 sm:w-56 ${voice.listening ? 'listening' : ''}`}>
           <Crops kind="wheat" className="absolute -left-10 bottom-0 h-24 w-20 sm:-left-20 sm:h-32 sm:w-24" />
           <Crops kind="paddy" className="absolute -right-10 bottom-0 h-24 w-20 sm:-right-20 sm:h-32 sm:w-24" />
           <span className={`blob absolute inset-2 ${voice.listening ? 'bg-genda-100' : 'bg-hara-100'}`} aria-hidden />
@@ -243,10 +325,11 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
         </div>
 
         <p className="text-xl font-semibold text-mitti-700">{voice.busy ? t.wisprWriting : voice.listening ? (voice.engine === 'wispr' ? t.wisprListening : t.micListening) : wispr?.on ? (lang === 'en' ? 'Speak with Wispr Flow' : 'Wispr Flow से बोलिए') : t.micCta}</p>
-        <p className="mt-1 max-w-md text-mitti-500" aria-live="polite">{voice.listening && voice.interim ? `“${voice.interim}”` : t.micHint}</p>
+        {voice.listening && voice.interim && <p className="mt-1 max-w-md text-mitti-600" aria-live="polite">“{voice.interim}”</p>}
         {!voice.listening && !voice.busy && <TrySaying lang={lang} />}
+        {wispr && <VoiceSwitch lang={lang} wispr={wispr} voice={voice} />}
 
-        {wispr && <VoiceMode lang={lang} wispr={wispr} voice={voice} onKit={() => { setPadho(false); setKit(true); scrollToPanel(); }} />}
+        {/* urgent harvest help comes first; a running request takes its place */}
         {rescue && (
           <button type="button" onClick={rescue.onOpen} className="rise mt-6 flex w-full max-w-xl items-center gap-3 rounded-[24px] bg-hara-600 p-4 text-left text-white shadow-lg shadow-hara-900/10">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/20"><Wheat size={22} strokeWidth={1.75} aria-hidden /></span>
@@ -257,14 +340,15 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
             <span className="shrink-0 rounded-full bg-white px-4 py-2 text-[15px] font-semibold text-hara-700">{rescue.words.open} →</span>
           </button>
         )}
-        <SevaTiles lang={lang} mode={padho ? 'padho' : session.mode} busy={busy} onSection={(id) => { setPadho(false); setKit(false); showAnswer(onSection(id)); }} onPhoto={onPhoto} onMic={onMic} onSpeak={onSpeak}
-          onPadho={() => { setKit(false); setPadho(true); scrollToPanel(); }} />
-        <div className="mt-8">
-          <FarmerSays lang={lang} />
-        </div>
+        {!rescue && <UrgentRescue lang={lang} heavy={weather?.heavy} busy={busy} onGo={() => goSection('rescue')} />}
+
+        <Pillars lang={lang} busy={busy} labelOf={labelOf} active={padho ? 'padho' : session.mode} onSpeak={onSpeak}
+          onSection={goSection} onTopic={(id) => showAnswer(send(labelOf(id), 'tile'))} onPhoto={onPhoto}
+          onPadho={() => { setKit(false); setPadho(true); scrollToPanel(); }}
+          onCourse={() => showAnswer(send(lang === 'en' ? 'teach me Hindi' : 'मुझे इंग्लिश सिखाओ', 'tile'))} />
         {!voice.supported && (
-          <p className="mt-3 rounded-2xl bg-genda-100 px-4 py-2 text-[15px] text-mitti-700">
-            {lang === 'hi' ? 'इस ब्राउज़र में आवाज़ पहचान नहीं है — नीचे Wispr Flow से बोलकर लिखें।' : 'No speech recognition in this browser. Dictate below with Wispr Flow.'}
+          <p className="mt-4 rounded-2xl bg-genda-100 px-4 py-2 text-[15px] text-mitti-700">
+            {lang === 'en' ? 'No speech recognition in this browser. Choose Wispr Flow above, or type below.' : 'इस ब्राउज़र में आवाज़ पहचान नहीं है। ऊपर Wispr Flow चुनिए या नीचे लिखिए।'}
           </p>
         )}
       </section>
@@ -310,81 +394,10 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
       )}
 
 
-      {/* quick facts: one tap, one answer (booking is under फसल बचाओ above) */}
-      <section className="mt-12" aria-label={lang === 'en' ? 'Quick information' : 'जल्दी जानकारी'}>
-        <p className="mb-3 text-center text-[15px] font-medium text-mitti-500">{lang === 'en' ? 'Quick information, one tap' : 'जल्दी जानकारी, एक टैप में'}</p>
-        <div className="flex flex-wrap justify-center gap-2">
-          {QUICK.map((id) => {
-            const Icon = ICON[id];
-            return (
-              <button key={id} type="button" disabled={busy} onClick={() => showAnswer(send(labelOf(id), 'tile'))}
-                className="inline-flex items-center gap-2 rounded-full bg-white py-2 pl-2 pr-4 text-[16px] font-medium text-mitti-700 ring-1 ring-paper-200 transition hover:-translate-y-0.5 hover:ring-hara-500 active:scale-95 disabled:opacity-50">
-                <span className="grid h-8 w-8 place-items-center rounded-full bg-paper-100 text-hara-700"><Icon size={17} strokeWidth={1.75} aria-hidden /></span>{labelOf(id)}
-              </button>
-            );
-          })}
-        </div>
-      </section>
-      <p className="mt-2 text-center text-[14px] text-mitti-500">{meta?.ai?.enabled ? t.aiOn : t.aiOff}</p>
-
-      {/* language */}
-      <section className="mt-12 text-center">
-        <p className="mb-3 text-[15px] font-medium text-mitti-500">{t.chooseLang}</p>
-        <div className="flex flex-wrap justify-center gap-2">
-          {languages.map((l) => (
-            <button
-              key={l.code}
-              onClick={() => onLang(l.code)}
-              aria-pressed={l.code === lang}
-              className={`rounded-full px-4 py-2 text-[16px] font-medium transition ${
-                l.code === lang ? 'bg-mitti-700 text-white' : 'bg-white text-mitti-700 ring-1 ring-paper-200 hover:ring-hara-500'
-              }`}
-            >
-              {l.name}
-            </button>
-          ))}
-          {/* every other language Wispr Flow hears */}
-          {speakLang && <span className="rounded-full bg-lilac-600 px-4 py-2 text-[16px] font-medium text-white">🟣 {more.find((l) => l.code === speakLang)?.name}</span>}
-          <button type="button" onClick={() => setMoreOpen((o) => !o)} aria-expanded={moreOpen}
-            className="rounded-full bg-lilac-100 px-4 py-2 text-[16px] font-semibold text-lilac-600 ring-1 ring-lilac-600/30 hover:ring-lilac-600">
-            🌐 {lang === 'en' ? `${more.filter((l) => !l.native).length}+ more languages` : `${more.filter((l) => !l.native).length}+ और भाषाएं`}
-          </button>
-        </div>
-        {moreOpen && (
-          <div className="mx-auto mt-4 max-w-3xl rounded-3xl bg-white p-4 text-left shadow-sm ring-1 ring-paper-200">
-            <p className="text-[15px] text-mitti-600">{lang === 'en' ? 'Speak in any language Wispr Flow hears. Bolo Kisan answers in the same language (needs the AI key); screens stay simple.' : 'Wispr Flow जो भी भाषा सुनता है, उसमें बोलिए। बोलो किसान उसी भाषा में जवाब देगा (AI key चाहिए)।'}</p>
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={lang === 'en' ? 'Search: Malayalam, Urdu, Swahili…' : 'खोजिए: मलयालम, उर्दू, Swahili…'}
-              className="mt-3 w-full rounded-2xl bg-paper-100 px-4 py-3 text-[16px] outline-none ring-1 ring-paper-200 focus:ring-lilac-600" aria-label="Search languages" />
-            <div className="mt-3 flex max-h-72 flex-wrap gap-2 overflow-y-auto">
-              {more.filter((l) => !l.native && (!q || `${l.name} ${l.en}`.toLowerCase().includes(q.toLowerCase()))).map((l) => (
-                <button key={l.code} type="button" onClick={() => { onLang(l.code); setMoreOpen(false); }} aria-pressed={l.code === speakLang} title={l.en}
-                  className={`rounded-full px-3 py-1.5 text-[15px] ${l.code === speakLang ? 'bg-lilac-600 text-white' : 'bg-paper-100 text-mitti-700 hover:bg-lilac-100'}`}>
-                  {l.name}{l.name !== l.en && <span className="ml-1 text-[13px] opacity-70">{l.en}</span>}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* every service in one tap */}
-      <section className="mt-12" aria-label={lang === 'en' ? 'Try in one tap' : 'एक टैप में आज़माइए'}>
-        <p className="mb-3 text-center text-[15px] font-medium text-mitti-500">{lang === 'en' ? 'Try an example in one tap' : 'एक टैप में उदाहरण आज़माइए'}</p>
-        <div className="flex flex-wrap justify-center gap-2">
-          {TRY.map((x) => (
-            <button key={x.key} type="button" disabled={busy} onClick={() => showAnswer(send(lang === 'en' && x.enText ? x.enText : x.text, 'tile'))}
-              className="inline-flex items-center gap-2 rounded-full bg-white py-2 pl-2 pr-4 text-[15px] font-medium text-mitti-700 ring-1 ring-paper-200 transition hover:ring-hara-500 disabled:opacity-50">
-              <Glyph icon={TRY_ICON[x.key]} size="sm" tone="paper" className="rounded-full" />{lang === 'en' ? x.en : x.hi}
-            </button>
-          ))}
-        </div>
-      </section>
-
-
       <p className="mt-10 text-center text-[15px]">
         <a href="/?tour=1" className="font-semibold text-hara-700 underline underline-offset-4 hover:text-hara-900">{lang === 'en' ? 'How to use the app' : 'ऐप कैसे चलाएं? गाइड देखें'}</a>
         <span className="mx-2 text-mitti-500" aria-hidden>·</span>
-        <a href="/story" className="font-semibold text-hara-700 underline underline-offset-4 hover:text-hara-900">{lang === 'en' ? 'How Fasal Rescue grew into Bolo Kisan' : 'फसल रेस्क्यू से बोलो किसान तक: कहानी देखें'}</a>
+        <a href="/story" className="font-semibold text-hara-700 underline underline-offset-4 hover:text-hara-900">{lang === 'en' ? 'Story: a day in Kanke' : 'कहानी: एक दिन कांके में'}</a>
       </p>
       <p className="mt-3 text-center text-[13px] text-mitti-500">Weather data: Open-Meteo.com (CC BY 4.0)</p>
     </div>

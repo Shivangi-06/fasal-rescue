@@ -89,3 +89,22 @@ test('a tapped tile leaves an open section and gets its own answer', async () =>
   assert.equal(s.mode ?? null, null, 'out of the claim');
   assert.equal(g.kind, 'grow');
 });
+
+test('home weather: the same forecast, read-only, honest when it cannot be fetched', async () => {
+  const fakeFetch = async (url) => ({ ok: true, json: async () => ({ daily: { time: ['2026-12-13', '2026-12-14', '2026-12-15'], precipitation_sum: [24, 2, 0], precipitation_probability_max: [85, 30, 10], temperature_2m_max: [27, 29, 30] } }) });
+  const app = createApp({ svc: { fetch: fakeFetch, ai: null, wispr: null } });
+  const server = app.listen(0);
+  const base = `http://localhost:${server.address().port}`;
+  const j = (p, o) => fetch(base + p, { headers: { 'content-type': 'application/json' }, ...o }).then((r) => r.json());
+  try {
+    const s = await j('/api/sessions', { method: 'POST', body: JSON.stringify({ lang: 'hi' }) });
+    assert.equal((await j(`/api/sessions/${s.id}/weather`)).status, 'noplace');
+    await j(`/api/sessions/${s.id}`, { method: 'PATCH', body: JSON.stringify({ profile: { name: 'सुनील', village: db.villages[0].aliases[0] } }) });
+    const w = await j(`/api/sessions/${s.id}/weather`);
+    assert.equal(w.status, 'ok');
+    assert.equal(w.today.prob, 85);
+    assert.equal(w.heavy, true);
+    const after = await j(`/api/sessions/${s.id}`);
+    assert.equal(after.transcript.length, 1, 'reading the weather adds nothing to the conversation');
+  } finally { server.close(); }
+});

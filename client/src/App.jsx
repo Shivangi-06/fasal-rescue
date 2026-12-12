@@ -4,6 +4,9 @@ import { getUI } from './i18n.js';
 import { readProfile, storeProfile, profileSkipped, skipProfile } from './profile.js';
 import { readUiLang } from './screens/Welcome.jsx';
 import { ArrowLeft } from 'lucide-react';
+import BottomNav from './shell/BottomNav.jsx';
+import Tasks from './shell/Tasks.jsx';
+import Profile from './shell/Profile.jsx';
 import { useVoiceInput, speak, stopSpeaking, errorText } from './voice.js';
 import Header from './components/Header.jsx';
 import Composer from './components/Composer.jsx';
@@ -57,6 +60,7 @@ export default function App({ onSwitchRole, onLogout }) {
   const [meta, setMeta] = useState(null);
   const [profile, setProfile] = useState(() => readProfile());
   const [atHome, setAtHome] = useState(false); // the farmer stepped back home in the middle of a rescue
+  const [tab, setTab] = useState('home'); // bottom navigation: home · tasks · profile (camera opens the sheet)
   const [profileOff, setProfileOff] = useState(() => profileSkipped());
   const saveProfile = useCallback(async (p) => {
     if (!p) { skipProfile(); setProfileOff(true); return; }
@@ -398,15 +402,28 @@ export default function App({ onSwitchRole, onLogout }) {
   const stageScreen = matching ? 'matching' : SCREEN_FOR_STAGE[session.stage] || 'home';
   const screen = atHome ? 'home' : stageScreen;
   const goHome = () => { stopSpeaking(); setHandsFree(false); voice.stop(); setAtHome(true); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-  const backToRescue = () => { setAtHome(false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const backToRescue = () => { setTab('home'); setAtHome(false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const onTab = (id) => {
+    if (id === 'camera') return pickPhoto();
+    stopSpeaking();
+    setTab(id);
+    window.scrollTo({ top: 0 });
+  };
+  const forgetMe = async () => {
+    await api.forget(session.id).catch(() => null);
+    await reset();
+    setTab('home');
+    setToast(lang === 'en' ? 'Your data was deleted.' : 'आपका डेटा मिटा दिया गया।');
+    setTimeout(() => setToast(null), 3500);
+  };
   const H = homeWords(lang);
   const lastAssistant = [...session.transcript].reverse().find((m) => m.role === 'assistant');
   const common = { session, meta, t, lang, send, busy };
 
   return (
     <div className="flex min-h-full flex-col">
-      <Header onHome={screen !== 'home' ? goHome : null} homeLabel={H.home} onSwitchRole={onSwitchRole} onLogout={onLogout} profile={profile} t={t} lang={speakLang || lang} languages={meta?.languages || []} more={meta?.wispr?.languages || []} onLang={switchLang} muted={muted} onMute={() => { stopSpeaking(); setMuted((m) => !m); }} onReset={reset} />
-      {screen !== 'home' && <div className="mx-auto w-full max-w-6xl"><Stepper screen={screen} t={t} /></div>}
+      <Header onHome={tab === 'home' && screen !== 'home' ? goHome : null} homeLabel={H.home} profile={profile} t={t} lang={speakLang || lang} languages={meta?.languages || []} more={meta?.wispr?.languages || []} onLang={switchLang} muted={muted} onMute={() => { stopSpeaking(); setMuted((m) => !m); }} onReset={null} />
+      {tab === 'home' && screen !== 'home' && <div className="mx-auto w-full max-w-6xl"><Stepper screen={screen} t={t} /></div>}
 
       {toast && (
         <div className="rise fixed left-1/2 top-4 z-30 -translate-x-1/2 rounded-full bg-hara-800 px-5 py-2 text-sm font-semibold text-paper-50 shadow-xl" role="status">
@@ -414,7 +431,18 @@ export default function App({ onSwitchRole, onLogout }) {
         </div>
       )}
 
-      <main className={`mx-auto grid w-full max-w-6xl flex-1 gap-5 px-4 pb-40 md:px-6 ${screen === 'home' ? 'pt-0' : 'pt-2 lg:grid-cols-[1fr_340px]'}`}>
+      {tab === 'tasks' && (
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-36 pt-4 md:px-6">
+          <Tasks session={session} lang={lang} onOpenRescue={backToRescue} onHome={() => onTab('home')} onReplay={(text) => say(text, lang, null)} onReset={async () => { await reset(); setTab('home'); }} />
+        </main>
+      )}
+      {tab === 'profile' && (
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-36 pt-4 md:px-6">
+          <Profile lang={lang} profile={profile} onProfile={saveProfile} languages={meta?.languages || []} more={meta?.wispr?.languages || []} speakLang={speakLang} onLang={switchLang} wispr={wispr} meta={meta} onSwitchRole={onSwitchRole} onForget={forgetMe} onLogout={onLogout} />
+        </main>
+      )}
+      {tab === 'home' && (
+      <main className={`mx-auto grid w-full max-w-6xl flex-1 gap-5 px-4 pb-56 md:px-6 ${screen === 'home' ? 'pt-0' : 'pt-2 lg:grid-cols-[1fr_340px]'}`}>
         <section className="min-w-0">
           {screen !== 'home' && (
             <button type="button" onClick={goHome} className="mb-3 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[16px] font-semibold text-mitti-700 shadow-sm ring-1 ring-paper-200 hover:ring-hara-500">
@@ -442,8 +470,10 @@ export default function App({ onSwitchRole, onLogout }) {
         </section>
         {screen !== 'home' && <Transcript transcript={session.transcript} t={t} />}
       </main>
+      )}
 
-      <Composer
+      {tab === 'home' && <Composer
+        lift
         wisprOn={wispr.on}
         lang={lang}
         t={t}
@@ -459,7 +489,8 @@ export default function App({ onSwitchRole, onLogout }) {
         reading={reading}
         onPickPhoto={pickPhoto}
         onClearPhoto={() => { setPhoto(null); setNotice(null); }}
-      />
+      />}
+      <BottomNav lang={lang} tab={tab} onTab={onTab} badge={stageScreen !== 'home' && tab !== 'tasks'} />
       <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onPhotoFile} aria-label={t.addPhoto} />
       {camOpen && <CameraSheet lang={lang} onFile={onCameraFile} onClose={() => setCamOpen(false)} />}
     </div>

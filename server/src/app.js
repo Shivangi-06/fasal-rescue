@@ -12,7 +12,7 @@ import { T } from './i18n.js';
 import { respond, respondPhoto, openSection } from './assistant.js';
 import { arziFromDictation, SECTION_IDS } from './sections.js';
 import { aiConfig, aiStatus, translateAI, translateBatch } from './ai.js';
-import { topicLabels, uiStrings } from './helpdesk.js';
+import { topicLabels, uiStrings, sessionPlace, geocode, forecast } from './helpdesk.js';
 import { wisprConfig, wisprStatus, transcribe, checkAudio, dictionaryFor } from './wispr.js';
 import { impactSummary, isDeleteRequest } from './impact.js';
 import { wisprLang, isSpeakOnly } from './lang/wispr-langs.js';
@@ -277,6 +277,24 @@ export function createApp({ storeFile = null, staticDir = null, svc = null, rate
   });
 
   // providers that serve this session's place (pilot dataset or simulated local network)
+  // the home screen's weather line: the same Open-Meteo forecast the help desk uses, read-only
+  app.get('/api/sessions/:id/weather', async (req, res) => {
+    const s = store.get(req.params.id);
+    if (!s) return res.status(404).json({ error: 'session_not_found' });
+    let place = sessionPlace(s, db.villages);
+    if (!place) return res.json({ status: 'noplace' });
+    if (!services.fetch) return res.json({ status: 'offline' });
+    try {
+      if (place.query) place = await geocode(place.query, services.fetch);
+      if (!place) return res.json({ status: 'noplace' });
+      const days = await forecast(place.lat, place.lng, services.fetch);
+      const heavy = days.slice(0, 2).some((d) => d.rain >= 20 || (d.prob >= 70 && d.rain >= 10));
+      res.json({ status: 'ok', place: place.name || null, today: days[0], tomorrow: days[1], heavy, source: 'Open-Meteo' });
+    } catch {
+      res.json({ status: 'unavailable' });
+    }
+  });
+
   app.get('/api/sessions/:id/network', (req, res) => {
     const s = getSession(req, res);
     if (!s) return;

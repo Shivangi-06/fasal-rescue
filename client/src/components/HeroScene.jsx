@@ -42,8 +42,8 @@ function Harvester({ x, y, s = 1 }) {
       <path d="M4 -28 Q10 -48 26 -50" stroke="#7f9c79" strokeWidth="15" strokeLinecap="round" fill="none" />
       {/* head + pagdi */}
       <circle cx="35" cy="-50" r="7" fill="#a8714d" />
-      <path d="M28 -54 Q35 -63 43 -54 Z" fill="#d9a441" />
-      <path d="M28 -54 Q25 -50 27 -46" stroke="#d9a441" strokeWidth="3" strokeLinecap="round" fill="none" />
+      <path d="M28 -54 Q35 -63 43 -54 Z" fill="#D5A54A" />
+      <path d="M28 -54 Q25 -50 27 -46" stroke="#D5A54A" strokeWidth="3" strokeLinecap="round" fill="none" />
       {/* cutting arm with sickle */}
       <g transform="translate(26 -46)">
         <g className="hs-cut">
@@ -114,7 +114,7 @@ function Tractor() {
     <g className="hs-tractor">
       <g transform={`translate(0 ${HORIZON - 3}) scale(.55)`}>
         <rect x="-2" y="-22" width="26" height="12" rx="3" fill="#7f9c79" />
-        <rect x="14" y="-34" width="12" height="14" rx="2" fill="#5e7f63" />
+        <rect x="14" y="-34" width="12" height="14" rx="2" fill="#204B35" />
         <rect x="16" y="-32" width="8" height="7" rx="1" fill="#dce8ef" />
         <rect x="2" y="-30" width="3" height="9" rx="1.5" fill="#5f5a54" />
         <circle cx="20" cy="-8" r="9" fill="#5f5a54" />
@@ -143,7 +143,7 @@ export default function HeroScene({ className = '' }) {
     <svg viewBox="0 0 1440 600" preserveAspectRatio="xMidYMax slice" className={className} aria-hidden="true">
       <defs>
         <linearGradient id="hs-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#faf7f2" />
+          <stop offset="0" stopColor="#FAF8EF" />
           <stop offset="1" stopColor="#fbf1d9" />
         </linearGradient>
         <radialGradient id="hs-sun" cx="1170" cy="170" r="190" gradientUnits="userSpaceOnUse">

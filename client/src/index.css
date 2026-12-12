@@ -1,38 +1,41 @@
 @import "tailwindcss";
 
 /*
-  Fasal Rescue — calm, minimal, Pinterest-style.
-  Warm off-white page, soft sage for actions, pastel tiles, charcoal ink.
+  Bolo Kisan: one warm, quiet visual system for all three roles.
+  Forest green #204B35 for action, warm cream #FAF8EF for the page, harvest gold #D5A54A
+  for highlights and listening, sage #A9C39A for calm surfaces, earthy brown #493D30 for ink.
+  Lilac stays only as the Wispr Flow mark; kumkum red only for urgency and fraud.
 */
 @theme {
-  --color-hara-900: #2f4334;   /* deep sage */
-  --color-hara-800: #3e5a45;
-  --color-hara-700: #4f7058;
-  --color-hara-600: #5e7f63;   /* sage: main actions */
-  --color-hara-500: #84a48a;
-  --color-hara-100: #e4ede2;   /* sage tile */
-  --color-genda-500: #d9a441;  /* butter: highlights, listening */
-  --color-genda-400: #e9c27a;
-  --color-genda-600: #b8862b;
-  --color-genda-100: #fbf1d6;  /* butter tile */
-  --color-blush-100: #f6ddd3;  /* blush tile */
-  --color-sky-100: #dce8ef;    /* sky tile */
-  --color-sky-500: #5d8fb0;    /* learning: listen button */
+  --color-hara-900: #10291c;
+  --color-hara-800: #163626;
+  --color-hara-700: #1a3e2b;   /* pressed forest */
+  --color-hara-600: #204B35;   /* forest green: main actions */
+  --color-hara-500: #6f9a6a;   /* rings, progress */
+  --color-hara-200: #A9C39A;   /* sage */
+  --color-hara-100: #e7efdf;   /* sage tint */
+  --color-genda-600: #a87a22;
+  --color-genda-500: #D5A54A;  /* harvest gold: highlights, listening */
+  --color-genda-400: #e2c07c;
+  --color-genda-100: #f6ecd2;  /* gold tint */
+  --color-blush-100: #f3e2d6;
+  --color-sky-100: #e1ebee;
+  --color-sky-500: #5d8fb0;
   --color-sky-600: #4c7a99;
   --color-sky-700: #3d6580;
-  --color-lilac-100: #e7e1f2;  /* lilac tile */
+  --color-lilac-100: #ece7f4;  /* Wispr Flow tint */
   --color-lilac-600: #6b55b5;  /* Wispr Flow mark */
-  --color-mitti-700: #2b2b2b;  /* ink */
-  --color-mitti-600: #5f5a54;
-  --color-mitti-500: #8c857c;
+  --color-mitti-700: #493D30;  /* earthy brown: ink */
+  --color-mitti-600: #665846;
+  --color-mitti-500: #8c7e6b;
   --color-paper-50: #ffffff;
-  --color-paper-100: #faf7f2;  /* page */
-  --color-paper-200: #eee8df;
-  --color-paper-300: #ddd4c6;
-  --color-kumkum-600: #c8553d; /* urgency only */
-  --color-kumkum-100: #f8e0d9;
-  --color-dhaan-600: #5e7f63;
-  --color-dhaan-100: #e4ede2;
+  --color-paper-100: #FAF8EF;  /* warm cream page */
+  --color-paper-200: #ece6d4;
+  --color-paper-300: #dbd2bb;
+  --color-kumkum-600: #b4472f; /* urgency and fraud only */
+  --color-kumkum-100: #f6e0d6;
+  --color-dhaan-600: #204B35;
+  --color-dhaan-100: #e7efdf;
   --font-sans: "Anek Latin", "Anek Devanagari", "Anek Bangla", "Anek Tamil", "Anek Telugu", "Anek Kannada", "Anek Gujarati", "Anek Gurmukhi", "Anek Odia", "Nirmala UI", system-ui, sans-serif;
   --font-display: var(--font-sans);
 }
