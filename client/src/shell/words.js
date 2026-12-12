@@ -17,7 +17,7 @@ const W = {
     profileTitle: 'प्रोफ़ाइल', name: 'नाम', village: 'गांव या शहर', save: 'सहेजें', saved: 'सहेज लिया', lang: 'भाषा', voice: 'आप कैसे बोलेंगे?',
     mic: 'माइक', wispr: 'Wispr Flow', kit: 'Wispr Flow किट', tour: 'ऐप कैसे चलाएं? गाइड देखें', story: 'कहानी: एक दिन कांके में',
     role: 'भूमिका बदलें', forget: 'मेरा डेटा मिटाओ', forgetSure: 'आपकी बातचीत सर्वर से मिट जाएगी। पक्का?', yes: 'हां, मिटाओ', no: 'रहने दें', forgotten: 'आपका डेटा मिटा दिया गया।',
-    logout: 'लॉग आउट', guest: 'मेहमान किसान', privacy: 'आपकी आवाज़ रिकॉर्ड नहीं होती, सिर्फ़ लिखी बात रहती है।',
+    logout: 'लॉग आउट', guest: 'मेहमान किसान', privacy: 'हम आपकी आवाज़ सेव नहीं करते (बोली को लिखने का काम ब्राउज़र या Wispr Flow करता है)। लिखी बात और फ़ोटो का छोटा प्रीव्यू रहता है, "मेरा डेटा मिटाओ" से सब मिट जाता है।',
   },
   en: {
     tasksTitle: 'My Tasks', active: 'Running request', none: 'No rescue request is running.', ask: 'Ask for help by voice', open: 'Open',
@@ -27,7 +27,7 @@ const W = {
     profileTitle: 'Profile', name: 'Name', village: 'Village or town', save: 'Save', saved: 'Saved', lang: 'Language', voice: 'How will you speak?',
     mic: 'Mic', wispr: 'Wispr Flow', kit: 'Wispr Flow kit', tour: 'How to use the app', story: 'Story: a day in Kanke',
     role: 'Switch role', forget: 'Delete my data', forgetSure: 'Your conversation will be deleted from the server. Sure?', yes: 'Yes, delete', no: 'Cancel', forgotten: 'Your data was deleted.',
-    logout: 'Log out', guest: 'Guest farmer', privacy: 'Your voice is never recorded; only the text is kept.',
+    logout: 'Log out', guest: 'Guest farmer', privacy: 'We never save your voice (your browser or Wispr Flow turns speech into text). The text and small photo previews are kept until you say "delete my data".',
   },
 };
 export const words = (lang) => W[lang === 'en' ? 'en' : 'hi'];

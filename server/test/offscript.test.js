@@ -125,3 +125,28 @@ test('fraud: paying a middleman for a scheme is flagged; PM-Kisan amount is answ
     assert.match(r.reply, /6,000/);
   });
 });
+
+test('weather uses the village saved in the profile, even with no rescue under way', async () => {
+  const forecastJson = { daily: { time: ['2026-12-12', '2026-12-13'], precipitation_sum: [0, 25], precipitation_probability_max: [10, 90], temperature_2m_max: [24, 22], temperature_2m_min: [10, 11], weather_code: [1, 63] } };
+  const asked = [];
+  const fakeFetch = async (url) => { asked.push(String(url)); return { ok: true, status: 200, json: async () => (String(url).includes('geocoding') ? { results: [] } : forecastJson) }; };
+  const app = createApp({ svc: { fetch: fakeFetch, ai: null, wispr: null } });
+  const server = app.listen(0);
+  const base = `http://localhost:${server.address().port}`;
+  const j = (p, b, m) => fetch(base + p, { method: m || (b ? 'POST' : 'GET'), headers: { 'content-type': 'application/json' }, body: b ? JSON.stringify(b) : undefined }).then((r) => r.json());
+  try {
+    const s = await j('/api/sessions', { lang: 'hi' });
+    assert.equal((await j(`/api/sessions/${s.id}/weather`)).status, 'noplace', 'nothing saved yet');
+    await j(`/api/sessions/${s.id}`, { profile: { name: 'Sunil', village: 'कांके' } }, 'PATCH');
+    const w = await j(`/api/sessions/${s.id}/weather`);
+    assert.equal(w.status, 'ok');
+    assert.equal(w.place, 'Kanke');
+    // a saved village the map service doesn't know is reported as not found, never "add your village"
+    await j(`/api/sessions/${s.id}`, { profile: { name: 'Sunil', village: 'Xyzpur' } }, 'PATCH');
+    const nf = await j(`/api/sessions/${s.id}/weather`);
+    assert.equal(nf.status, 'notfound');
+    assert.equal(nf.name, 'Xyzpur');
+  } finally {
+    server.close();
+  }
+});

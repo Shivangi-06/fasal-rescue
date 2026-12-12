@@ -68,7 +68,7 @@ export default function CameraSheet({ lang, onFile, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={t.title}>
-      <div className="w-full max-w-2xl overflow-hidden rounded-t-[32px] bg-paper-100 shadow-2xl sm:rounded-[32px]">
+      <div className="flex max-h-[100dvh] w-full max-w-2xl flex-col overflow-y-auto rounded-t-[32px] bg-paper-100 shadow-2xl sm:max-h-[92dvh] sm:rounded-[32px]">
         <div className="flex items-center gap-3 px-5 pb-3 pt-5">
           <div className="min-w-0 flex-1">
             <h2 className="text-2xl font-bold text-mitti-700">📷 {t.title}</h2>
@@ -77,13 +77,13 @@ export default function CameraSheet({ lang, onFile, onClose }) {
           <button type="button" onClick={onClose} className="grid h-11 w-11 place-items-center rounded-full bg-white text-xl text-mitti-600 ring-1 ring-paper-200 hover:bg-paper-200" aria-label={t.close}>✕</button>
         </div>
 
-        <div className="relative mx-5 aspect-[4/3] overflow-hidden rounded-3xl bg-mitti-700">
+        <div className="relative mx-5 aspect-[4/3] max-h-[52dvh] shrink overflow-hidden rounded-3xl bg-mitti-700">
           <video ref={video} playsInline muted className={`h-full w-full object-cover ${facing === 'user' ? '-scale-x-100' : ''} ${state === 'live' ? '' : 'opacity-0'}`} />
           {state === 'starting' && <div className="absolute inset-0 grid place-items-center text-white"><div className="eq"><span /><span /><span /><span /></div></div>}
           {state === 'failed' && <p className="absolute inset-0 grid place-items-center p-6 text-center text-lg text-white">{t.noCam}</p>}
         </div>
 
-        <div className="flex items-center justify-center gap-4 px-5 py-5">
+        <div className="flex shrink-0 flex-wrap items-center justify-center gap-3 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4">
           <button type="button" onClick={() => file.current?.click()} className="rounded-full bg-white px-4 py-3 text-[16px] font-semibold text-mitti-700 ring-1 ring-paper-200 hover:bg-paper-200">🖼️ {t.pick}</button>
           <button type="button" onClick={snap} disabled={state !== 'live'} aria-label={t.snap}
             className="grid h-20 w-20 place-items-center rounded-full bg-hara-600 text-3xl text-white shadow-lg ring-4 ring-hara-100 transition active:scale-95 disabled:opacity-40">📸</button>

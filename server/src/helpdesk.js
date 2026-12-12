@@ -3,7 +3,7 @@
 import { HELP, TOPICS, WEATHER_FILLER } from './lang/help.js';
 import { pack, fill, label } from './lang/index.js';
 import { KNOW, CROP_FACTS, SYMPTOMS } from './lang/knowledge.js';
-import { normalize, compileKeywords, keywordIndex, PEST_KEYWORDS, DEADLINE_KEYWORDS, isStopWord, detectVillage, parseNumber, RAIN_KEYWORDS } from './nlu.js';
+import { normalize, compileKeywords, keywordIndex, PEST_KEYWORDS, DEADLINE_KEYWORDS, isStopWord, detectVillage, parseNumber, RAIN_KEYWORDS, tokenize } from './nlu.js';
 
 const LANGS = Object.keys(HELP);
 const help = (lang) => HELP[lang] || HELP.en;
@@ -113,6 +113,14 @@ export function sessionPlace(session, villages) {
   if (k) return { lat: k.lat, lng: k.lng, name: k.en };
   if (r.coords) return { lat: r.coords.lat, lng: r.coords.lng, name: null };
   if (r.placeName) return { query: r.placeName };
+  // no rescue under way: the village saved in the farmer's profile
+  const saved = session.profile?.village;
+  if (saved) {
+    const v = detectVillage(tokenize(saved), villages);
+    const p = v.village && villages.find((x) => x.id === v.village);
+    if (p) return { lat: p.lat, lng: p.lng, name: p.en };
+    return { query: saved, fromProfile: true };
+  }
   return null;
 }
 

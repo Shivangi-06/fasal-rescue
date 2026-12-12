@@ -199,9 +199,10 @@ export function createApp({ storeFile = null, staticDir = null, svc = null, rate
         const name = clip(req.body.profile.name, 40);
         const village = clip(req.body.profile.village, 60);
         s.profile = { name: name || null, village: village || null };
-        if (village && !s.request.village) {
+        // no rescue under way: the request's village follows the profile (a changed village replaces the old one)
+        if (village && (s.stage === 'start' || !s.request.village)) {
           const hit = detectVillage(tokenize(village), db.villages);
-          if (hit.village) s.request.village = hit.village;
+          s.request.village = hit.village || null;
         }
         if (s.stage === 'start' && s.transcript.length <= 1 && !s.speak) s.transcript = [{ role: 'assistant', text: opening(s.lang, s.profile.name), card: SERVICES_CARD, at: Date.now() }];
       }
@@ -304,8 +305,12 @@ export function createApp({ storeFile = null, staticDir = null, svc = null, rate
     if (!place) return res.json({ status: 'noplace' });
     if (!services.fetch) return res.json({ status: 'offline' });
     try {
-      if (place.query) place = await geocode(place.query, services.fetch);
-      if (!place) return res.json({ status: 'noplace' });
+      if (place.query) {
+        const asked = place;
+        place = await geocode(place.query, services.fetch);
+        // a village is saved but the map service doesn't know it: say so, don't ask for it again
+        if (!place) return res.json({ status: asked.fromProfile ? 'notfound' : 'noplace', name: asked.query });
+      }
       const days = await forecast(place.lat, place.lng, services.fetch);
       const heavy = days.slice(0, 2).some((d) => d.rain >= 20 || (d.prob >= 70 && d.rain >= 10));
       res.json({ status: 'ok', place: place.name || null, today: days[0], tomorrow: days[1], heavy, source: 'Open-Meteo' });

@@ -88,9 +88,19 @@ function ServiceChips({ ids, lang, busy, onPick }) {
 function ProfileCard({ t, onSave }) {
   const [name, setName] = useState('');
   const [village, setVillage] = useState('');
+  const [open, setOpen] = useState(false);
   const go = (e) => { e.preventDefault(); if (name.trim() || village.trim()) onSave({ name: name.trim(), village: village.trim() }); };
+  // closed, it is one line: it must never push the big mic under the speaking bar
+  if (!open) {
+    return (
+      <div className="rise mb-3 flex max-w-full items-center gap-1 rounded-full bg-white/90 py-1 pl-4 pr-1 text-left shadow-sm ring-1 ring-paper-200">
+        <button type="button" onClick={() => setOpen(true)} className="min-w-0 truncate py-1.5 text-[15px] font-semibold text-hara-700">👋 {t.profileTitle.split(/[?？]/)[1]?.trim() || t.profileTitle} →</button>
+        <button type="button" onClick={() => onSave(null)} className="shrink-0 rounded-full px-3 py-1.5 text-[14px] text-mitti-500 hover:bg-paper-100">{t.profileLater}</button>
+      </div>
+    );
+  }
   return (
-    <form onSubmit={go} className="rise mb-6 w-full max-w-2xl rounded-[24px] bg-white p-4 text-left shadow-sm ring-1 ring-paper-200">
+    <form onSubmit={go} className="rise mb-4 w-full max-w-2xl rounded-[24px] bg-white p-4 text-left shadow-sm ring-1 ring-paper-200">
       <p className="text-[17px] font-semibold text-mitti-700">{t.profileTitle}</p>
       <p className="text-[14px] text-mitti-500">{t.profileWhy}</p>
       <div className="mt-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto]">
@@ -151,7 +161,9 @@ function WeatherLine({ w, lang, onAsk }) {
   }
   const msg = w.status === 'noplace'
     ? (en ? 'Add your village in Profile to see the weather' : 'मौसम देखने के लिए प्रोफ़ाइल में गांव लिखिए')
-    : (en ? 'Weather is not available right now' : 'मौसम अभी नहीं मिल रहा');
+    : w.status === 'notfound'
+      ? (en ? `No weather found for “${w.name}”. Try a nearby town in Profile` : `“${w.name}” का मौसम नहीं मिला। प्रोफ़ाइल में पास का कस्बा लिखिए`)
+      : (en ? 'Weather is not available right now' : 'मौसम अभी नहीं मिल रहा');
   return (
     <button type="button" onClick={onAsk} className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/80 px-4 py-2 text-[14px] text-mitti-500 ring-1 ring-paper-200 hover:ring-hara-500">
       <CloudRain size={15} aria-hidden />{msg}
@@ -254,11 +266,12 @@ export default function VoiceHome({ status, t, lang, session, meta, voice, onMic
   const [q, setQ] = useState('');
   const [weather, setWeather] = useState(null);
   const village = session.request?.village;
+  const savedVillage = session.profile?.village || profile?.village || null;
   useEffect(() => {
     let off = false;
     api.weather(session.id).then((w) => { if (!off) setWeather(w); }).catch(() => { if (!off) setWeather({ status: 'unavailable' }); });
     return () => { off = true; };
-  }, [session.id, village]);
+  }, [session.id, village, savedVillage]);
   const goSection = (id) => { setPadho(false); setKit(false); showAnswer(onSection(id)); };
   const scrollToPanel = () => requestAnimationFrame(() => document.getElementById('answer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   // after a tap, bring the new answer into view (it appears near the top, far from the tiles)
@@ -280,7 +293,7 @@ export default function VoiceHome({ status, t, lang, session, meta, voice, onMic
   return (
     <div className="mx-auto max-w-5xl">
       {/* greeting, weather, one big voice button */}
-      <section className="relative isolate flex flex-col items-center pt-5 text-center sm:pt-8">
+      <section className="relative isolate flex flex-col items-center pt-4 text-center sm:pt-6 [@media(max-height:760px)]:pt-2">
         <HeroScene className="pointer-events-none absolute left-1/2 top-0 -z-10 h-full w-screen -translate-x-1/2 opacity-70" />
         {askProfile && <ProfileCard t={t} onSave={onProfile} />}
         <h1 className="font-display text-[1.95rem] font-semibold leading-tight text-mitti-700 sm:text-[2.6rem]">
@@ -288,7 +301,7 @@ export default function VoiceHome({ status, t, lang, session, meta, voice, onMic
         </h1>
         <p className="mt-1 text-[15px] font-medium text-hara-600">{TAGLINE[lang] || TAGLINE.hi}</p>
         <WeatherLine w={weather} lang={lang} onAsk={() => showAnswer(send(labelOf('weather'), 'tile'))} />
-        <div className={`relative my-5 grid h-48 w-48 place-items-center sm:h-56 sm:w-56 ${voice.listening ? 'listening' : ''}`}>
+        <div className={`relative my-5 grid h-48 w-48 place-items-center sm:h-56 sm:w-56 [@media(max-height:760px)]:my-3 [@media(max-height:760px)]:h-40 [@media(max-height:760px)]:w-40 ${voice.listening ? 'listening' : ''}`}>
           <Crops kind="wheat" className="absolute -left-10 bottom-0 h-24 w-20 sm:-left-20 sm:h-32 sm:w-24" />
           <Crops kind="paddy" className="absolute -right-10 bottom-0 h-24 w-20 sm:-right-20 sm:h-32 sm:w-24" />
           <span className={`blob absolute inset-2 ${voice.listening ? 'bg-genda-100' : 'bg-hara-100'}`} aria-hidden />
