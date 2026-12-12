@@ -63,7 +63,7 @@ Legend: ✅ automated test · 🌐 browser check (Playwright, phone + laptop) ·
 | Claim | Evidence | Limitation |
 |---|---|---|
 | 10 languages work end to end with no key, including the newest spoken lines | ✅ `languages.test.js`, `localisation.test.js` | ⚠ the newest lines (why-chosen, cancel, distress, emergency) are **not yet native-speaker reviewed** |
-| 87 more Wispr Flow languages through translation | Code + no-key message test | Needs the AI key; plainly said in the walk-in and replies |
+| 86 more Wispr Flow languages through translation | Code + no-key message test | Needs the AI key; plainly said in the walk-in and replies |
 
 ## 7. Commercial credibility
 

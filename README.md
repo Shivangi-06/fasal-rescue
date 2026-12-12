@@ -44,7 +44,7 @@ cd ../server && npm install && npm start     # http://localhost:3000
 ```bash
 cd server && npm install && npm test
 ```
-135 automated tests cover:
+136 automated tests cover:
 - the newest spoken lines in all 10 languages, and distress/emergency recognition in all 10
 - booking conflicts: two farmers never get the same provider; availability re-checked on "हां" with an honest re-plan
 - why each provider was chosen; voice cancel with a confirmation; a provider who accepted and then cannot come, with a backup
@@ -116,7 +116,7 @@ These are covered by `server/test/engine.test.js`.
 
 The first time the app opens, a calm full-screen walk-in reads each step aloud in the chosen language (with a mute button), with big targets and a progress bar:
 
-1. **Your language**: 10 Indian languages by their own names (87 more through Wispr Flow inside the app).
+1. **Your language**: 10 Indian languages by their own names (86 more through Wispr Flow, by optional translation that needs the AI key).
 2. **Who are you**: farmer, machine or labour provider, or Kisan Mitra. Providers and Mitras go straight to their own screens.
 3. **Sign in**: name and village, both optional, typed, dictated with Wispr Flow or filled with the mic button beside each field. No password, no phone number; kept on the device. "बाद में" skips it.
 4. **A four-card tour**: just speak (big mic), or tap a picture (no reading needed), we check before we act, and how you'll speak: **Mic** or **Wispr Flow**.
@@ -148,7 +148,7 @@ One companion, three roles, four pillars. The farmer never has to pick a categor
 | **Sahayata** · support | Yojana Mitra · PM-Kisan · KCC loan · applications · health · Kisan helpline |
 | **Seekho** · learn | Play and learn · learn English or Hindi from your language · read and write |
 
-**My Tasks:** the running rescue (stage, booking, open it) and recent questions with replay. **Profile:** name and village, language (and the 87 more through Wispr Flow), voice mode, Wispr Flow kit, tour, story, switch role, delete my data, log out.
+**My Tasks:** the running rescue (stage, booking, open it) and recent questions with replay. **Profile:** name and village, language (and the 86 more through Wispr Flow, by optional translation), voice mode, Wispr Flow kit, tour, story, switch role, delete my data, log out.
 
 Visual system: forest green `#204B35`, warm cream `#FAF8EF`, harvest gold `#D5A54A`, sage `#A9C39A`, earthy brown `#493D30`; Anek type for every Indian script; lilac only for the Wispr Flow mark, red only for urgency and fraud.
 
@@ -230,14 +230,17 @@ API: `POST /api/sessions/:id/section { section }` opens a tile (`claim`, `arzi`,
 
 ## Story page (`/story`)
 
-A scrolling showcase for judges and anyone the link is shared with, kept separate so the farmer app stays calm:
-- a live countdown to dawn rain and the headline "बारिश कल सुबह है। फसल आज रात बचानी है।"
-- "paddy" in all ten languages on a moving band
-- a voice-to-booking demo (Hindi, Hinglish, Tamil): words arrive as spoken, filler words are struck out and fold away, and each detail lights up as a chip until the rescue is booked
-- **a race against the rain**: a pinned scene driven by scrolling, where the harvester cuts the field row by row while the rain front closes in
-- sourced numbers that count up, a Wispr Flow before/after slider, and doors into the farmer app, partner app and Kisan Mitra desk
+A three-minute short film for judges, in seven chapters: *One village. One day. Three people. One voice.*
 
-It respects "reduce motion" settings (everything is shown still).
+1. **Meet the people:** Sunil (farmer), Ramesh (Seva Saathi) and Meena (Kisan Mitra), marked as story characters.
+2. **The race against rain:** one consistent timeline (forecast at 6 PM: heavy rain from 10 AM tomorrow).
+3. **One sentence:** messy speech, then Wispr Flow's clean text (labelled *illustrative*, not a recorded transcript), then Bolo Kisan's own field-by-field extraction, a one-field voice correction and the read-back. **Run it live** sends the same sentences to the real engine in a throwaway session that stops before booking and is deleted at once.
+4. **The intelligence:** a snapshot of the real ranking (finish before the deadline, online, earliest, cheapest), busy-provider exclusion, the spoken reason and the re-check at "हां".
+5. **When things go wrong:** Ramesh accepts, then can't come; the backup is offered and confirmed by voice (the tested flow, illustrated), ending in a harvest scene labelled fictional.
+6. **Beyond the harvest:** an 11 AM / 2 PM / 5 PM / 8 PM timeline using the app's real replies (fraud, MSP, accounts, learning).
+7. **One village to many:** the three-sided network, a proposed adoption path, verified prototype numbers, expandable technical evidence, the closing lines and role buttons.
+
+Sticky chapter bar, progress line, optional narration (play / pause / stop / mute), no new dependencies. It respects "reduce motion" (everything shown at once). Screenshots: `docs/screens/20–23`.
 
 ## One app for everyone
 

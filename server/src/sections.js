@@ -417,14 +417,16 @@ function sehatStep(st, text, lang) {
 
 
 // ------------------------------------------------------------------ 6. Dhokha jaanch: nobody can fool the farmer
-// Minimum Support Prices (₹/quintal), from Government of India announcements.
+// Minimum Support Prices (₹/quintal), from Government of India (CCEA) announcements:
+// Kharif 2026-27 (13 May 2026), Rabi marketing season 2026-27 (1 Oct 2025, valid to March 2027).
+// Wheat for RMS 2027-28 (from April 2027) is ₹2,610 (30 Sep 2026): update this table in April.
 const MSP = {
   paddy: { v: 2441, season: { hi: 'खरीफ 2026-27', en: 'Kharif 2026-27' } },
   wheat: { v: 2585, season: { hi: 'रबी 2026-27', en: 'Rabi 2026-27' } },
   mustard: { v: 6200, season: { hi: 'रबी 2026-27', en: 'Rabi 2026-27' } },
-  groundnut: { v: 7263, season: { hi: 'खरीफ 2025-26', en: 'Kharif 2025-26' } },
-  soybean: { v: 5328, season: { hi: 'खरीफ 2025-26', en: 'Kharif 2025-26' } },
-  cotton: { v: 7710, season: { hi: 'खरीफ 2025-26 (मीडियम रेशा)', en: 'Kharif 2025-26 (medium staple)' } },
+  groundnut: { v: 7517, season: { hi: 'खरीफ 2026-27', en: 'Kharif 2026-27' } },
+  soybean: { v: 5708, season: { hi: 'खरीफ 2026-27', en: 'Kharif 2026-27' } },
+  cotton: { v: 8267, season: { hi: 'खरीफ 2026-27 (मीडियम रेशा)', en: 'Kharif 2026-27 (medium staple)' } },
 };
 const SCAM = [
   { id: 'middleman', score: 3, w: ['दो तो', 'do to', 'जुड़वा देंगे', 'दिलवा देंगे', 'पास करवा देंगे', 'करवा देंगे', 'dilwa denge', 'judwa denge', 'karwa denge', 'get it approved'], hi: 'योजना में नाम जुड़वाने या पैसा दिलवाने के बदले पैसे मांगना धोखा है। पीएम-किसान में नाम pmkisan.gov.in पर खुद मुफ़्त जुड़ता है; CSC केंद्र सिर्फ़ छोटी सेवा फीस ले सकता है।', en: 'Asking money to add your name to a scheme or release a payment is a fraud. PM-Kisan registration on pmkisan.gov.in is free; a CSC centre may only charge a small service fee.' },

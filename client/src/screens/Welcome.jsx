@@ -327,7 +327,7 @@ export default function Welcome({ onDone, tourOnly = false }) {
                 <span className={`block text-[13px] ${lang === code ? 'text-white/80' : 'text-mitti-500'}`}>{en}</span>
               </button>
             ))}
-            <p className="col-span-2 mt-1 text-center text-[14px] text-mitti-500">{lang === 'en' ? '+87 more through Wispr Flow, by translation (needs the AI key)' : '+87 और भाषाएं Wispr Flow से, अनुवाद के ज़रिए (AI key चाहिए)'}</p>
+            <p className="col-span-2 mt-1 text-center text-[14px] text-mitti-500">{lang === 'en' ? '+86 more through Wispr Flow, by translation (needs the AI key)' : '+86 और भाषाएं Wispr Flow से, अनुवाद के ज़रिए (AI key चाहिए)'}</p>
           </div>
         )}
 

@@ -250,3 +250,28 @@ body {
   .st-marquee, .st-sway, .st.in .st-rain i { animation: none; }
 }
 @keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+
+/* ---------------- /story: cinematic chapters (bk-*) ---------------- */
+.bk-reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0s); }
+.bk-in .bk-reveal, .bk-reveal.bk-in { opacity: 1; transform: none; }
+.bk-line { opacity: 0; transform: translateY(12px); animation: bk-line .9s cubic-bezier(.2,.7,.2,1) var(--d, 0s) forwards; }
+@keyframes bk-line { to { opacity: 1; transform: none; } }
+.bk-cloud { animation: bk-cloud 60s linear infinite; }
+.bk-cloud.slow { animation-duration: 95s; }
+@keyframes bk-cloud { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
+.bk-sway { transform-box: fill-box; transform-origin: bottom center; animation: bk-sway 4.5s ease-in-out infinite; }
+@keyframes bk-sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+.bk-rain line { animation: bk-rain .9s linear infinite; }
+@keyframes bk-rain { from { transform: translateY(-40px); opacity: 0; } 20% { opacity: .7; } to { transform: translateY(140px); opacity: 0; } }
+.bk-chip { animation: bk-chip .45s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes bk-chip { from { opacity: 0; transform: translateY(8px) scale(.94); } to { opacity: 1; transform: none; } }
+.bk-flash { animation: bk-flash 1.2s ease; }
+@keyframes bk-flash { 0% { box-shadow: 0 0 0 0 rgba(213,165,74,.9); } 100% { box-shadow: 0 0 0 14px rgba(213,165,74,0); } }
+.bk-caret::after { content: ''; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -0.15em; background: currentColor; animation: bk-caret 1s steps(2) infinite; }
+@keyframes bk-caret { 50% { opacity: 0; } }
+.bk-progress { transform-origin: left center; }
+@media (prefers-reduced-motion: reduce) {
+  .bk-reveal, .bk-line { opacity: 1 !important; transform: none !important; transition: none !important; animation: none !important; }
+  .bk-cloud, .bk-sway, .bk-rain line, .bk-chip, .bk-flash, .bk-caret::after { animation: none !important; }
+  .bk-rain line { opacity: .5; }
+}
