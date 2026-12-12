@@ -56,7 +56,7 @@ export function generateNetwork(seedKey) {
     if (t.workers) p.workers = Math.round(t.workers[0] + r() * (t.workers[1] - t.workers[0]));
     return p;
   });
-  // guarantee at least one available provider of every type so the demo always works
+  // outside the pilot only (clearly labelled examples): keep one available example of every type
   for (const type of new Set(TEMPLATE.map((t) => t.type))) {
     const ofType = providers.filter((p) => p.type === type);
     if (!ofType.some((p) => p.availableInHours != null)) ofType[0].availableInHours = 1;

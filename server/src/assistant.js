@@ -57,6 +57,8 @@ export async function respond(session, text, db, svc = {}, { inner = false, tile
   // one Unicode form (ड़ typed one way or the other) so every pattern below sees the same text
   text = String(text ?? '').normalize('NFC');
   const clean = text.trim();
+  // someone in distress comes before any booking or lesson
+  if (clean && DISTRESS_RE.test(clean)) return distressReply(session, clean);
   // a language beyond the app's 10 (chosen, or spotted by its script): the whole app works
   // through translation; the farmer speaks and hears only his own language
   if (clean && !inner) {
@@ -190,6 +192,21 @@ export async function respond(session, text, db, svc = {}, { inner = false, tile
   return { session, reply, kind };
 }
 
+// thoughts of suicide or self-harm: a caring reply and the national helplines, at any step
+const DISTRESS_RE = /(जीने का मन नहीं|जीना नहीं चाहत|मर जाना चाहत|मरना चाहत|मर जाऊं|मर जाऊँ|खुदकुशी|ख़ुदकुशी|आत्महत्या|जान दे दूं|जान दे दूँ|फांसी लगा|फाँसी लगा|ज़िंदगी खत्म कर|जिंदगी खत्म कर|jeene ka man nahi|jina nahi chaht|jeena nahi chaht|marna chaht|mar jana chaht|khudkushi|aatmahatya|atmahatya|suicid|kill myself|want to die|end my life|no reason to live)/i;
+function distressReply(session, clean) {
+  const en = session.lang === 'en';
+  const text = en
+    ? "I'm really sorry you're feeling this way. You are not alone, and it is okay to talk about it. Please talk to someone now: Tele-MANAS, 14416, is free, open day and night, in your language. If you might hurt yourself right now, call 112 and ask someone you trust to stay with you. I'm here if you want to tell me what's going on."
+    : 'यह सुनकर मुझे आपकी बहुत चिंता है। आप अकेले नहीं हैं, और इस बारे में बात करना ठीक है। अभी किसी से बात कीजिए: Tele-MANAS 14416 पर, मुफ़्त, दिन-रात, अपनी भाषा में। अगर अभी खुद को नुकसान पहुंचाने का डर है, तो 112 पर फ़ोन कीजिए और किसी अपने को पास बुला लीजिए। आप चाहें तो मुझे बताइए क्या चल रहा है, मैं सुन रहा हूं।';
+  session.transcript.push({ role: 'user', text: clean.slice(0, 500), at: Date.now() });
+  const card = { type: 'sehat', level: 'red', kind: 'distress', title: en ? 'Talk to someone now: 14416' : 'अभी किसी से बात कीजिए: 14416', steps: en ? ['Tele-MANAS 14416: free, 24 hours, many languages.', 'In danger right now: call 112.', 'Ask someone you trust to be with you.'] : ['Tele-MANAS 14416: मुफ़्त, 24 घंटे, कई भाषाओं में।', 'अभी खतरा हो: 112 पर फ़ोन करें।', 'किसी अपने को पास बुला लीजिए।'], call: '14416', note: '' };
+  const reply = say(session, text);
+  Object.assign(session.transcript.at(-1), { card, side: true });
+  session.lastAnswer = { kind: 'distress', at: Date.now() };
+  return { session, reply, kind: 'distress' };
+}
+
 const LOSS_RE = /(बर्बाद|नुकसान|नुक़सान|तबाह|खराब हो ग|ख़राब हो ग|बह ग|गिर ग|barbad|barbaad|nuksan|nuksaan|tabah|damaged|destroyed|ruined|lost my crop)/i;
 // "where is my harvester?" without a booking
 const STATUS_ASK = /(पहुंचा|पहुँचा|पहुंची|पहुँची|पहुंचे|कहां तक|कहाँ तक|कब आएगा|कब आयेगा|कब आएंगे|pahuncha|pahunchi|kahan tak|kab aayega|kab ayega|where is my|has it arrived|status of my|स्थिति)/i;
@@ -244,7 +261,7 @@ const PERSONAL_LOAN = /(शादी|ब्याह|विवाह|shaadi|shad
 const NEED_RE = /(चाहिए|चाहिये|chahiye|chahie|need|bhejo|भेजो|bulao|बुलाओ|book|बुक|मंगवा|mangwa)/i;
 const wantsRescue = (ext, topic, text) => rescueSignal(ext, topic) && NEED_RE.test(text);
 // "fasal bima kya hai?" is a question for the help desk, not the start of a claim
-const QUESTION_RE = /(\?|क्या है|कैसे|कब|कहां|कहाँ|kya hai|kaise|kab|kahan|what is|how|when|where)/i;
+const QUESTION_RE = /(\?|क्या है|कैसे|कब|कहां|कहाँ|कितना|कितने|कितनी|kya hai|kaise|kab|kahan|kitna|kitne|kitni|what is|how|when|where)/i;
 
 function sectionReply(session, userText, lang, out) {
   session.lang = lang;

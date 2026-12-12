@@ -93,3 +93,35 @@ test('a crop loss with an insurance question opens the claim help, not the premi
     assert.match(r.reply, /फसल/);
   });
 });
+
+test('safety: distress gets helplines at any step, pesticide swallowed gets poison help, wounds get tetanus advice', async () => {
+  await withApp(async ({ talk }) => {
+    let r = await talk('hi', ['मुझे जीने का मन नहीं करता']);
+    assert.match(r.reply, /14416/);
+    assert.match(r.reply, /112/);
+    r = await talk('hi', ['कांके, धान, दो एकड़, हार्वेस्टर, कल तक', 'मैं खुदकुशी कर लूंगा']);
+    assert.match(r.reply, /14416/);
+    assert.equal(r.session.stage, 'review', 'the booking is left as it was');
+    r = await talk('en', ['I want to end my life']);
+    assert.match(r.reply, /14416/);
+    r = await talk('hi', ['कीटनाशक पी लिया गलती से']);
+    assert.match(r.reply, /108/);
+    assert.match(r.reply, /1800-116-117/);
+    assert.match(r.reply, /उल्टी न कराएं/);
+    r = await talk('hi', ['पैर में खेत में कील चुभ गई']);
+    assert.match(r.reply, /टिटनेस/);
+    r = await talk('hi', ['कौन सा कीटनाशक डालूं धान में']);
+    assert.match(r.reply, /1800-180-1551/);
+    assert.doesNotMatch(r.reply, /108/, 'a crop question is not a poisoning');
+  });
+});
+
+test('fraud: paying a middleman for a scheme is flagged; PM-Kisan amount is answered, not turned into a form', async () => {
+  await withApp(async ({ talk }) => {
+    let r = await talk('hi', ['कोई बोल रहा है 500 रुपये दो तो पीएम किसान में नाम जुड़वा देंगे']);
+    assert.match(r.reply, /धोखा/);
+    assert.match(r.reply, /मुफ़्त/);
+    r = await talk('hi', ['पीएम किसान में कितना पैसा मिलता है']);
+    assert.match(r.reply, /6,000/);
+  });
+});

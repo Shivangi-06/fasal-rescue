@@ -16,7 +16,7 @@ export const HELP = {
       insurance: ['insurance', 'pmfby', 'bima=', 'beema=', 'fasal bima'],
       loan: ['loan', 'loans', 'kcc', 'kisan credit card', 'credit card', 'karz', 'karza', 'karja', 'rin='],
       price: ['price', 'prices', 'rate=', 'rates', 'bhav', 'bhaav', 'daam', 'mandi rate', 'mandi bhav'],
-      disease: ['disease', 'diseases', 'medicine', 'spray', 'fungus', 'rog=', 'bimari', 'beemari', 'dawai', 'dawa='],
+      disease: ['disease', 'diseases', 'medicine', 'spray', 'fungus', 'pesticide', 'insecticide', 'keetnashak', 'rog=', 'bimari', 'beemari', 'dawai', 'dawa='],
       helpline: ['helpline', 'help line', 'call centre', 'call center', 'expert', 'experts', 'advice', 'salah', 'kisan call'],
     },
     a: {
@@ -45,7 +45,7 @@ export const HELP = {
       insurance: ['बीमा=', 'बीमे'],
       loan: ['लोन', 'ऋण', 'कर्ज', 'कर्जा', 'केसीसी', 'क्रेडिट कार्ड'],
       price: ['भाव', 'दाम', 'कीमत', 'रेट'],
-      disease: ['रोग', 'बीमारी', 'दवा', 'दवाई', 'छिडकाव'],
+      disease: ['रोग', 'बीमारी', 'दवा', 'दवाई', 'छिडकाव', 'कीटनाशक', 'कीट'],
       helpline: ['हेल्पलाइन', 'सलाह', 'विशेषज्ञ', 'कॉल सेंटर'],
     },
     a: {
