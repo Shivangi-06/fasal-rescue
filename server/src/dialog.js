@@ -7,6 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { extract, tokenize, isStatusRequest, isResetRequest } from './nlu.js';
 import { T, readbackText, understoodText } from './i18n.js';
 import { buildPlan, matchMachine, matchLabour, contextFor } from './matcher.js';
+import { staticAnswer } from './helpdesk.js';
 import { detectLanguage, isLang, DEFAULT_LANG } from './lang/index.js';
 import { nearestPilotVillage } from './network.js';
 
@@ -82,6 +83,42 @@ function bookingId() {
   return 'FR-' + Math.floor(1000 + Math.random() * 9000);
 }
 
+/**
+ * Providers busy on a booking in another session: from the request until their work there is done
+ * (on the tracker's accelerated clock). A provider is never offered to two farmers at once.
+ */
+export function busyProviders(sessions, exceptId, now = Date.now()) {
+  const busy = new Set();
+  for (const s of sessions) {
+    if (s.id === exceptId || !s.booking) continue;
+    for (const i of s.booking.items) {
+      if (['cancelled', 'dropped'].includes(i.status) || i.declinedAt) continue;
+      const travel = Math.min(i.etaMinutes * DEMO_SECONDS_PER_MINUTE, MAX_DEMO_TRAVEL_SECONDS);
+      const doneAt = i.startedAt + (6 + travel) * 1000 + (i.workHours || 0) * 60 * DEMO_SECONDS_PER_MINUTE * 1000;
+      if (now < doneAt) busy.add(i.providerId);
+    }
+  }
+  return busy;
+}
+
+const TAKEN = {
+  hi: (names) => `माफ़ कीजिए, ${names} अभी किसी और किसान के काम पर बुक हो गए। मैंने नई योजना बनाई है। `,
+  en: (names) => `Sorry, ${names} has just been booked by another farmer. I have made a new plan. `,
+};
+const CANCEL_ASK = {
+  hi: (id) => `क्या पूरी बुकिंग ${id} रद्द कर दूं? "हां, रद्द करो" या "नहीं" बोलिए।`,
+  en: (id) => `Cancel the whole booking ${id}? Say "yes, cancel" or "no".`,
+};
+const CANCEL_DONE = {
+  hi: (id) => `बुकिंग ${id} रद्द कर दी गई। प्रदाताओं को बता दिया गया है। नई मदद चाहिए तो बोलिए।`,
+  en: (id) => `Booking ${id} is cancelled and the providers have been told. Say what you need if you want help again.`,
+};
+const CANCEL_KEEP = { hi: 'ठीक है, बुकिंग चालू है।', en: 'All right, the booking stays.' };
+const LATER = { hi: 'अब आपके दूसरे सवाल पर: ', en: 'Now your other question: ' };
+const pick = (m, lang) => m[lang] || m[lang === 'en' ? 'en' : 'hi'];
+export const CANCEL_RE = /(रद्द|कैंसल|कैन्सल|cancel|radd|बुकिंग\s*(हटा|बंद|नहीं\s*चाहिए)|বাতিল|ரத்து|రద్దు|રદ|ರದ್ದು|ਰੱਦ|ବାତିଲ)/i;
+export const isCancelRequest = (text) => CANCEL_RE.test(String(text || ''));
+
 export function createBooking(plan, now = Date.now()) {
   return {
     id: bookingId(),
@@ -130,7 +167,7 @@ export function simulateCancellation(session, db, itemIndex = null, now = Date.n
   item.status = 'cancelled';
   b.events.push({ at: now, code: 'provider_cancelled', providerId: item.providerId });
   const exclude = b.items.map((i) => i.providerId).concat(session.excludedProviders || []);
-  const ctx = contextFor(session.request, db);
+  const ctx = contextFor(session.request, db, session.id);
 
   let backup = null;
   if (item.type === 'labour') {
@@ -237,9 +274,24 @@ export function handleMessage(session, text, db, now = Date.now()) {
         return { session, reply: say(session, T.updated(lang) + goToPlan(session, db), now) };
       }
       if (ext.yes && !ext.no && session.plan?.feasible) {
+        // check again just before booking: someone else may have taken a provider meanwhile
+        const busy = db.busyFor ? db.busyFor(session.id) : new Set();
+        const taken = session.plan.items.filter((i) => busy.has(i.providerId));
+        if (taken.length) {
+          session.plan = buildPlan(session.request, db, { sessionId: session.id });
+          const names = [...new Set(taken.map((i) => i.name))].join(', ');
+          return { session, reply: say(session, pick(TAKEN, lang)(names) + T.plan(session.plan, lang), now) };
+        }
         session.booking = createBooking(session.plan, now);
         session.stage = 'booked';
-        return { session, reply: say(session, T.booked(session.booking, lang), now) };
+        let text = T.booked(session.booking, lang);
+        // the second need from the first sentence ("…और पीएम किसान की किस्त भी नहीं आई")
+        if (session.later) {
+          const extra = staticAnswer(session.later, lang);
+          if (extra) text += ' ' + pick(LATER, lang) + extra;
+          session.later = null;
+        }
+        return { session, reply: say(session, text, now) };
       }
       if (ext.no) {
         session.stage = 'review';
@@ -268,6 +320,29 @@ export function handleMessage(session, text, db, now = Date.now()) {
     }
 
     case 'booked': {
+      // cancel by voice, always with a confirmation first
+      if (session.pendingCancel) {
+        session.pendingCancel = false;
+        // "हां, रद्द करो" is a yes (रद्द alone reads as a refusal elsewhere); a plain "नहीं" keeps it
+        const keep = /(^|\s)(नहीं|नही|ना|no|nahi|nahin|mat|मत|रहने दो)(\s|$|[,.!।])/i.test(clean) && !ext.yes;
+        if (!keep && (ext.yes || isCancelRequest(clean))) {
+          const id = session.booking.id;
+          for (const i of session.booking.items) {
+            if (!['cancelled', 'dropped'].includes(i.status)) { i.status = 'cancelled'; i.cancelledBy = 'farmer'; }
+          }
+          session.booking.events.push({ at: now, code: 'farmer_cancelled' });
+          session.booking.cancelledAt = now;
+          session.stage = 'start';
+          session.plan = null;
+          session.request = createSession(lang).request;
+          return { session, reply: say(session, pick(CANCEL_DONE, lang)(id), now) };
+        }
+        if (keep || ext.no) return { session, reply: say(session, pick(CANCEL_KEEP, lang), now) };
+      }
+      if (isCancelRequest(clean)) {
+        session.pendingCancel = true;
+        return { session, reply: say(session, pick(CANCEL_ASK, lang)(session.booking.id), now) };
+      }
       if (isStatusRequest(tokens)) {
         return { session, reply: say(session, T.status(bookingView(session.booking, now), lang), now) };
       }
@@ -321,8 +396,25 @@ export function setLocation(session, db, lat, lng, now = Date.now()) {
 }
 
 function goToPlan(session, db) {
-  session.plan = buildPlan(session.request, db);
+  session.plan = buildPlan(session.request, db, { sessionId: session.id });
   session.stage = 'plan';
   session.pendingField = null;
-  return T.plan(session.plan, session.lang);
+  return whyLine(session.plan, session.lang) + T.plan(session.plan, session.lang);
+}
+
+/** One spoken sentence on why the main provider was chosen (Hindi and English; the cards show it in every case). */
+export function whyLine(plan, lang) {
+  const top = plan?.items?.find((i) => i.type !== 'labour') || plan?.items?.[0];
+  if (!top?.why || !['hi', 'en'].includes(lang)) return '';
+  const w = top.why;
+  const en = lang === 'en';
+  const r = [];
+  if (w.onTime) r.push(en ? 'arrives in time' : 'समय पर पहुंचेंगे');
+  if (w.nearest) r.push(en ? `nearest (${top.distanceKm} km)` : `सबसे नज़दीक (${top.distanceKm} km)`);
+  if (w.cheapest && w.considered > 1) r.push(en ? `cheapest of ${w.considered}` : `${w.considered} में सबसे सस्ते`);
+  if (w.online) r.push(en ? 'has the app open now' : 'अभी ऐप पर उपलब्ध');
+  if (!r.length) return '';
+  let s = en ? `I picked ${top.name}: ${r.join(', ')}. ` : `${top.name} को चुना: ${r.join(', ')}। `;
+  if (w.busy) s += en ? `${w.busy} other ${w.busy === 1 ? 'is' : 'are'} busy on another farmer's job. ` : `${w.busy} और अभी दूसरे किसान के काम पर हैं। `;
+  return s;
 }

@@ -1,11 +1,11 @@
 // Front door for every farmer message: decides whether it is a harvest-rescue
 // request (handled by the dialog state machine) or a question for the help desk / AI.
-import { handleMessage } from './dialog.js';
+import { handleMessage, isCancelRequest } from './dialog.js';
 import { extract, tokenize, isResetRequest, isStatusRequest } from './nlu.js';
 import { detectLanguage } from './lang/index.js';
 import { T, readbackText } from './i18n.js';
 import { smallTalk, smallTalkReply, SERVICES_CARD } from './welcome.js';
-import { detectTopic, detectSymptom, staticAnswer, weatherAnswer, menuAnswer, aiErrorAnswer, growAnswer, symptomAnswer, photoOfflineAnswer, photoErrorAnswer } from './helpdesk.js';
+import { topicLabels, detectTopic, detectSymptom, staticAnswer, weatherAnswer, menuAnswer, aiErrorAnswer, growAnswer, symptomAnswer, photoOfflineAnswer, photoErrorAnswer } from './helpdesk.js';
 import { askAI, translateAI } from './ai.js';
 import { wisprLang, isSpeakOnly } from './lang/wispr-langs.js';
 import { PACKS } from './lang/index.js';
@@ -69,7 +69,7 @@ export async function respond(session, text, db, svc = {}, { inner = false, tile
   if (isResetRequest(tokens)) session.mode = null;
   // a tapped tile is a fresh choice: leave any open section (a claim, a lesson) first
   if (tile) { session.mode = null; session.awaiting = null; }
-  if (isResetRequest(tokens) || (session.stage === 'booked' && isStatusRequest(tokens))) return handleMessage(session, text, db);
+  if (isResetRequest(tokens) || (session.stage === 'booked' && (isStatusRequest(tokens) || session.pendingCancel || isCancelRequest(clean)))) return handleMessage(session, text, db);
 
   const lang = detectLanguage(clean, session.lang, tokens);
   const ext = extract(clean, { villages: db.villages, pendingField: session.pendingField, currentCrop: session.request.crop, lang });
@@ -80,6 +80,13 @@ export async function respond(session, text, db, svc = {}, { inner = false, tile
     if (!topic && tokens.length <= 4) topic = 'weather';
   }
   const isRescue = session.stage === 'start' ? startsRescue(ext, topic) : rescueSignal(ext, topic);
+  // two needs in one sentence: the rescue goes first, the other question is answered after booking
+  let laterNote = '';
+  if (isRescue && topic && LATER_TOPICS.includes(topic) && !session.later) {
+    session.later = topic;
+    const label = topicLabels()[topic]?.[lang] || topicLabels()[topic]?.en || topic;
+    laterNote = lang === 'en' ? ` You also asked about ${label}; I will answer that right after the booking.` : ` आपने ${label} के बारे में भी पूछा है, बुकिंग के बाद उसका जवाब दूंगा।`;
+  }
 
   // ---- the farmer's other needs: insurance claim, applications, accounts, health, learning
   if (session.stage === 'start' || session.stage === 'booked') {
@@ -154,7 +161,11 @@ export async function respond(session, text, db, svc = {}, { inner = false, tile
     }
   }
 
-  if (answer == null) return handleMessage(session, text, db);
+  if (answer == null) {
+    const r = handleMessage(session, text, db);
+    if (laterNote) { r.reply += laterNote; const last = session.transcript.at(-1); if (last?.role === 'assistant') last.text += laterNote; }
+    return r;
+  }
 
   session.lang = lang;
   session.transcript.push({ role: 'user', text: clean.slice(0, 500), at: Date.now() });
@@ -165,6 +176,7 @@ export async function respond(session, text, db, svc = {}, { inner = false, tile
   return { session, reply, kind };
 }
 
+const LATER_TOPICS = ['pmkisan', 'insurance', 'loan', 'price', 'disease', 'helpline'];
 const PERSONAL_LOAN = /(शादी|ब्याह|विवाह|shaadi|shadi|byah|wedding|marriage|घर बनान|मकान|ghar banana|makaan|house|इलाज|ilaaj|ilaj|treatment|hospital|अस्पताल|पढ़ाई|padhai|education|fees|फीस)/i;
 // asking for help ("harvester chahiye"), not just mentioning labour ("mazdoori 800 di")
 const NEED_RE = /(चाहिए|चाहिये|chahiye|chahie|need|bhejo|भेजो|bulao|बुलाओ|book|बुक|मंगवा|mangwa)/i;

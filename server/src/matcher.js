@@ -43,9 +43,9 @@ function workHours(p, acres) {
 }
 
 /** Score candidates of one type; best first. */
-export function rankProviders({ providers, villages, type, village, acres, deadlineHours, exclude = [], isOnline = null }) {
+export function rankProviders({ providers, villages, type, village, acres, deadlineHours, exclude = [], isOnline = null, busy = null }) {
   return providers
-    .filter((p) => p.type === type && p.availableInHours != null && !exclude.includes(p.id))
+    .filter((p) => p.type === type && p.availableInHours != null && !exclude.includes(p.id) && !busy?.has(p.id))
     .map((p) => {
       const distanceKm = p.distanceKm ?? roadKm(villages, p.village, village);
       const travelH = distanceKm / SPEED_KMPH[type];
@@ -82,10 +82,32 @@ function toItem(c, villages, extra = {}) {
 /** Build a single machine item, optionally excluding provider ids (used for backups). */
 export function matchMachine(ctx, type, exclude = []) {
   const ranked = rankProviders({ ...ctx, type, exclude });
-  if (!ranked.length) return { item: null, considered: 0 };
+  const busyCount = busyOfType(ctx, type, exclude);
+  if (!ranked.length) return { item: null, considered: 0, busy: busyCount };
   const best = ranked[0];
   const { cost, basis } = machineCost(best.provider, ctx.acres);
-  return { item: toItem(best, ctx.villages, { cost, basis }), considered: ranked.length };
+  const costs = ranked.map((c) => machineCost(c.provider, ctx.acres).cost);
+  return { item: toItem(best, ctx.villages, { cost, basis, why: whyChosen(best, ranked, { cost, cheapest: cost <= Math.min(...costs), busy: busyCount }) }), considered: ranked.length, busy: busyCount };
+}
+
+/** How many providers of this type were skipped because another farmer has booked them. */
+function busyOfType(ctx, type, exclude) {
+  if (!ctx.busy?.size) return 0;
+  return ctx.providers.filter((p) => p.type === type && ctx.busy.has(p.id) && !exclude.includes(p.id)).length;
+}
+
+/** The reasons this provider came first, in the order the ranking used them. */
+function whyChosen(best, ranked, { cheapest = false, busy = 0 } = {}) {
+  const minKm = Math.min(...ranked.map((c) => c.distanceKm));
+  return {
+    onTime: best.meetsDeadline,
+    online: best.online,
+    nearest: best.distanceKm <= minKm,
+    cheapest,
+    rating: best.provider.rating ?? null,
+    considered: ranked.length,
+    busy,
+  };
 }
 
 /** Combine labour groups until the required head-count is met. */
@@ -95,12 +117,13 @@ export function matchLabour(ctx, needed, hasMachine, exclude = []) {
   let remaining = needed;
   const personDays = Math.max(1, ctx.acres) * (hasMachine ? PERSON_DAYS_PER_ACRE.withMachine : PERSON_DAYS_PER_ACRE.manual);
   const days = Math.max(1, Math.ceil(personDays / Math.max(needed, 1)));
+  const busy = busyOfType(ctx, 'labour', exclude);
   for (const c of ranked) {
     if (remaining <= 0) break;
     const take = Math.min(remaining, c.provider.workers);
     remaining -= take;
     const cost = take * c.provider.rate * days;
-    items.push(toItem(c, ctx.villages, { workers: take, days, cost, basis: { qty: take * days, unit: 'worker_day' } }));
+    items.push(toItem(c, ctx.villages, { workers: take, days, cost, basis: { qty: take * days, unit: 'worker_day' }, why: whyChosen(c, ranked, { busy }) }));
   }
   return { items, shortfall: Math.max(0, remaining), days, considered: ranked.length };
 }
@@ -110,13 +133,15 @@ export function matchLabour(ctx, needed, hasMachine, exclude = []) {
  * @param {{providers:Array, villages:Array}} db
  */
 /** Matching context (provider network + farm details) for a request. */
-export function contextFor(request, db) {
+export function contextFor(request, db, sessionId = null) {
   const net = networkFor(request, db);
-  return { providers: net.providers, villages: net.villages, village: net.village, acres: request.farmSize?.acres ?? 1, deadlineHours: request.deadline?.hours ?? 24, pilot: net.pilot, isOnline: db.isOnline || null };
+  // providers already booked by another farmer are not offered again until their job is done
+  const busy = sessionId && db.busyFor ? db.busyFor(sessionId) : null;
+  return { providers: net.providers, villages: net.villages, village: net.village, acres: request.farmSize?.acres ?? 1, deadlineHours: request.deadline?.hours ?? 24, pilot: net.pilot, isOnline: db.isOnline || null, busy };
 }
 
-export function buildPlan(request, db, { exclude = [] } = {}) {
-  const ctx = contextFor(request, db);
+export function buildPlan(request, db, { exclude = [], sessionId = null } = {}) {
+  const ctx = contextFor(request, db, sessionId);
   const { deadlineHours } = ctx;
 
   const items = [];

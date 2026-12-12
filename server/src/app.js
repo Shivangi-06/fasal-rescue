@@ -13,6 +13,7 @@ import { respond, respondPhoto, openSection } from './assistant.js';
 import { arziFromDictation, SECTION_IDS } from './sections.js';
 import { aiConfig, aiStatus, translateAI, translateBatch } from './ai.js';
 import { topicLabels, uiStrings, sessionPlace, geocode, forecast } from './helpdesk.js';
+import { busyProviders } from './dialog.js';
 import { wisprConfig, wisprStatus, transcribe, checkAudio, dictionaryFor } from './wispr.js';
 import { impactSummary, isDeleteRequest } from './impact.js';
 import { wisprLang, isSpeakOnly } from './lang/wispr-langs.js';
@@ -85,6 +86,9 @@ export function createApp({ storeFile = null, staticDir = null, svc = null, rate
     if (!s) res.status(404).json({ error: 'session_not_found' });
     return s;
   };
+
+  // a provider booked by one farmer is not offered to another until the job is done
+  db.busyFor = (sessionId) => busyProviders(store.all(), sessionId);
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, providers: db.providers.length, villages: db.villages.length, keysRequired: false, ai: aiStatus(services.ai), wispr: wisprStatus(wispr), weather: services.fetch ? 'open-meteo' : 'offline' });
