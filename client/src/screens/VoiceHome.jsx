@@ -93,13 +93,13 @@ function ProfileCard({ t, onSave }) {
     <form onSubmit={go} className="rise mb-6 w-full max-w-2xl rounded-[24px] bg-white p-4 text-left shadow-sm ring-1 ring-paper-200">
       <p className="text-[17px] font-semibold text-mitti-700">{t.profileTitle}</p>
       <p className="text-[14px] text-mitti-500">{t.profileWhy}</p>
-      <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto_auto]">
+      <div className="mt-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto]">
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.profileName} aria-label={t.profileName} autoComplete="name" maxLength={40}
-          className="rounded-2xl bg-paper-100 px-4 py-3 text-[16px] outline-none ring-1 ring-paper-200 focus:ring-hara-500" />
+          className="min-w-0 rounded-2xl bg-paper-100 px-4 py-3 text-[16px] outline-none ring-1 ring-paper-200 focus:ring-hara-500" />
         <input value={village} onChange={(e) => setVillage(e.target.value)} placeholder={t.profileVillage} aria-label={t.profileVillage} maxLength={60}
-          className="rounded-2xl bg-paper-100 px-4 py-3 text-[16px] outline-none ring-1 ring-paper-200 focus:ring-hara-500" />
-        <button type="submit" className="rounded-full bg-hara-600 px-5 py-3 text-[16px] font-semibold text-white hover:bg-hara-700">{t.profileGo}</button>
-        <button type="button" onClick={() => onSave(null)} className="rounded-full px-4 py-3 text-[15px] font-medium text-mitti-500 hover:bg-paper-100">{t.profileLater}</button>
+          className="min-w-0 rounded-2xl bg-paper-100 px-4 py-3 text-[16px] outline-none ring-1 ring-paper-200 focus:ring-hara-500" />
+        <button type="submit" className="shrink-0 whitespace-nowrap rounded-full bg-hara-600 px-5 py-3 text-[16px] font-semibold text-white hover:bg-hara-700">{t.profileGo}</button>
+        <button type="button" onClick={() => onSave(null)} className="shrink-0 whitespace-nowrap rounded-full px-4 py-3 text-[15px] font-medium text-mitti-500 hover:bg-paper-100">{t.profileLater}</button>
       </div>
     </form>
   );

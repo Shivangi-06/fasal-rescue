@@ -44,7 +44,12 @@ cd ../server && npm install && npm start     # http://localhost:3000
 ```bash
 cd server && npm install && npm test
 ```
-72 automated tests cover:
+115 automated tests cover:
+- booking conflicts: two farmers never get the same provider; availability re-checked on "हां" with an honest re-plan
+- why each provider was chosen; voice cancel with a confirmation; a provider who accepted and then cannot come, with a backup
+- every gap found in the off-script run (fractions, regional village names, backing out, no-booking answers, missing machines, outside-pilot labelling)
+- safety: distress helplines at any step, swallowed pesticide, wounds and burns, middleman fraud
+- the "Wispr Flow" label shown only for text the Wispr Flow API really transcribed
 - a full emergency request in each of the 10 languages
 - automatic language detection, including Hindi vs Marathi
 - spoken corrections and negations in regional languages
@@ -382,7 +387,7 @@ client/ (React + Tailwind, Vite)          server/ (Node.js + Express)
  ├─ screens/     Voice Home                ├─ dialog.js   conversation state machine + bookings
  │               Emergency Assessment      ├─ matcher.js  distance/ETA/cost ranking, labour group pooling
  │               Resource Matching         ├─ i18n.js     composes spoken replies from the language packs
- │               Rescue Plan               ├─ store.js    JSON session persistence (text only)
+ │               Rescue Plan               ├─ store.js    JSON session persistence
  │               Rescue Tracker            ├─ app.js      REST API + static hosting
  └─ components/  mic, composer, transcript └─ data/       20 simulated providers · 5 Jharkhand villages
 ```
@@ -406,7 +411,7 @@ client/ (React + Tailwind, Vite)          server/ (Node.js + Express)
 
 **Anywhere in India:** any village name is accepted. The 5 Jharkhand pilot villages use the hand-made provider dataset. Every other place, or a GPS point (via `POST /api/sessions/:id/location`), gets a deterministic **simulated** local network of custom-hiring centres, FPO machinery banks and labour groups, clearly labelled as simulated.
 
-**Matching logic:** providers that are busy (`availableInHours: null`) are skipped. For each remaining provider, road distance is estimated (straight-line distance × 1.3), and ETA = time until free + travel time. Candidates are ranked by *meets deadline* → *ETA* → *price*. Labour groups are pooled until the requested head-count is reached. Labour days are estimated from farm size: about 3 person-days per acre with a harvester, about 20 for manual harvesting.
+**Matching logic:** providers already on another farmer's active job are skipped until that job's travel and work time is over, and availability is checked again at the moment the farmer says "हां". For each remaining provider, road distance is estimated (straight-line × 1.3); ETA = time until free + travel; finish = ETA + work hours for the farm size. Candidates are ranked by *finishes before the deadline* → *partner app open now* → *ETA* → *price*, and every pick carries the reasons it won. Labour groups are pooled until the requested head-count is reached. Full write-up: [`docs/EVIDENCE.md`](docs/EVIDENCE.md) · off-script results: [`docs/OFFSCRIPT.md`](docs/OFFSCRIPT.md) · finale script: [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md).
 
 ---
 

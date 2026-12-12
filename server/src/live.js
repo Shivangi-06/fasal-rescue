@@ -143,8 +143,14 @@ export class LiveHub {
     const f = this.find(jobId);
     if (!f || f.providerId !== providerId) return { result: 'not_found' };
     const { session, item } = f;
-    if (item.acceptedAt || item.declinedAt || ['cancelled', 'dropped'].includes(item.status)) return { result: 'already_answered', session };
-    const intent = action === 'accept' || action === 'decline' ? action : replyIntent(text);
+    const closed = item.declinedAt || ['cancelled', 'dropped'].includes(item.status);
+    // accepted, then something went wrong ("मशीन खराब हो गई, नहीं आ पाऊंगा"): the farmer is told and offered a backup
+    if (item.acceptedAt && !closed) {
+      const wants = action === 'withdraw' || (!action && replyIntent(text) === 'decline');
+      if (!wants) return { result: 'already_answered', session };
+      item.withdrawnAt = now;
+    } else if (item.acceptedAt || closed) return { result: 'already_answered', session };
+    const intent = item.withdrawnAt ? 'decline' : action === 'accept' || action === 'decline' ? action : replyIntent(text);
     if (!intent) return { result: 'unclear', session };
 
     if (intent === 'accept') {
@@ -158,7 +164,7 @@ export class LiveHub {
     }
 
     item.declinedAt = now;
-    session.booking.events.push({ at: now, code: 'provider_declined', providerId });
+    session.booking.events.push({ at: now, code: item.withdrawnAt ? 'provider_withdrew' : 'provider_declined', providerId });
     const idx = session.booking.items.indexOf(item);
     if (session.stage === 'backup_pending') {
       item.status = 'dropped';
@@ -168,7 +174,7 @@ export class LiveHub {
       if (last?.role === 'assistant') last.live = true;
     }
     session.updatedAt = now;
-    return { result: 'declined', session };
+    return { result: item.withdrawnAt ? 'withdrawn' : 'declined', session };
   }
 
   /** Pilot providers a demo phone can sign in as. */

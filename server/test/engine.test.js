@@ -96,3 +96,21 @@ test('two needs in one sentence: rescue first, the other answered after booking'
     assert.match(b.reply, /अब आपके दूसरे सवाल पर: .*पीएम-किसान/);
   });
 });
+
+test('a Seva Saathi who accepted and then cannot come: the farmer is told and offered a backup, and can accept it by voice', async () => {
+  await withApp(async ({ farmer, say, j }) => {
+    await j('/api/provider/P01/jobs'); // Ramesh opens his app (online)
+    const a = await farmer([REQ, 'हां सही है', 'हां कन्फर्म कर दो']);
+    const job = (await j('/api/provider/P01/jobs')).jobs[0];
+    assert.equal((await j(`/api/provider/P01/jobs/${job.jobId}`, { text: 'हां, आ रहा हूं' })).result, 'accepted');
+    const w = await j(`/api/provider/P01/jobs/${job.jobId}`, { text: 'माफ़ कीजिए, मशीन खराब हो गई, नहीं आ पाऊंगा' });
+    assert.equal(w.result, 'withdrawn');
+    const s = await j(`/api/sessions/${a.id}`);
+    assert.equal(s.stage, 'backup_pending');
+    const backup = s.pendingBackup.backup.providerId;
+    assert.notEqual(backup, 'P01');
+    const r = await say(a.id, 'हां');
+    assert.equal(r.session.stage, 'booked');
+    assert.ok(r.session.booking.items.some((i) => i.providerId === backup && i.isBackup));
+  });
+});

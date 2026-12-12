@@ -1,40 +1,89 @@
-# Finale demo: 3 minutes
+# Finale demo: Sunil, Ramesh and Meena (about 4 minutes)
 
-Before you start: open the live link on the laptop (screen 1) and on your phone. Open `/qr` in a second tab. If the link is on Render's free plan, open it 2 minutes early so it wakes up.
+Every outcome below comes from the real engine. Nothing is scripted or hard-coded: who gets picked depends on who is online, who is busy and who can finish before the deadline. Rehearsed end to end on 12 Dec 2026 with three browsers (`/tmp` check `flag/run.py`; screenshots in `docs/screens/`).
 
-## 0:00 – 0:20 · The problem (say it, no slides)
+## Set-up (before you walk up)
 
-"Rain at dawn. A farmer's wheat must be cut tonight. He can't read forms, he doesn't know who has a harvester, and if the crop gets wet he has 72 hours to report it for insurance. Today he depends on a middleman. Fasal Rescue lets him just speak."
+| Screen | Open | Who |
+|---|---|---|
+| Laptop (projected) | `http://localhost:3000/start`, then **मैं किसान हूं** | Sunil, the farmer |
+| Your phone, or a judge's | `http://<laptop-ip>:3000/?role=provider&id=P01` | Ramesh Mahto, harvester owner in Kanke |
+| Second laptop tab | `http://localhost:3000/?role=mitra` | Meena, the Kisan Mitra |
 
-## 0:20 – 1:20 · Moment 1: one sentence books the rescue
+- Open Ramesh's screen **first** and leave it open. While it is open he is "online", and the matcher prefers online providers who can finish in time.
+- Start from a clean server (`npm start` fresh) so no earlier demo booking is holding Ramesh.
+- Wispr Flow: in Sunil's **Profile → बोलने का तरीका**, choose **Wispr Flow**. The cursor sits in the speaking bar; hold **Ctrl + Win** (Windows) or **fn** (Mac), speak, let go. The sentence is sent by itself.
+- Honest label: text typed by the Wispr Flow desktop app shows **"बोलकर लिखा या चिपकाया"** (dictated or pasted), because a browser cannot tell dictation from a paste. With `WISPR_API_KEY` set, the built-in Wispr Flow mic is used instead and the message shows **🟣 Wispr Flow**, which the server confirms against the real Wispr Flow transcript.
 
-1. Open the app → tap **मैं किसान हूं**.
-2. Speak through Wispr Flow (Wispr Flow mode on): *"कल बारिश है, दो एकड़ गेहूं काटना है, हार्वेस्टर और चार मज़दूर चाहिए, गांव कांके, कल तक"*.
-3. Tap **हां, सही है** → **हां, कन्फर्म कर दो**.
-4. Hand a judge the phone with the provider QR from `/qr` (Ramesh Mahto, harvester). The job reaches the judge's phone; they say "haan". The farmer screen shows स्वीकार.
+## 1 · Sunil speaks (0:00–0:40)
 
-Line to say: "One sentence, in his language, and the harvester is coming. The judge just played the harvester owner."
+Say the problem in one line: *"Rain at dawn. Sunil's wheat must be cut tonight, and he can't fill forms."*
 
-## 1:20 – 2:10 · Moment 2: nobody can fool him
+Dictate with Wispr Flow, naturally, with one slip:
 
-Tap **← होम**, then the one-tap chips (or speak them):
+> **"कल सुबह भारी बारिश है, मेरा दो एकड़ गेहूं कांके में खड़ा है, हार्वेस्टर चाहिए कल तक"**
 
-- **🔒 यह मैसेज सही है?** → red "धोखा!" card with 1930.
-- **⚖️ सही भाव मिल रहा?** → "₹585 कम" against MSP.
-- **🛡️ ओले से फसल खराब** → answer "हां" → 72-hour countdown and a ready claim letter.
+The status line says **समझ रहा हूं…**, then the review card shows wheat · 2 acres · Kanke · harvester · by tomorrow, and the line **सही है तो "हां" बोलिए, या बदलाव बताइए**.
 
-Line: "Scam check, fair price, insurance claim. Things a farmer usually needs someone else for."
+## 2 · Voice correction (0:40–1:00)
 
-## 2:10 – 2:40 · Moment 3: why Wispr Flow
+> **"दो नहीं, तीन एकड़ है"**
 
-Open the **Wispr kit** on the home screen. Show the farm dictionary (village and scheme names) and Whisper Mode on the fraud card ("the trader standing next to him can't hear"). Say honestly which parts used Wispr Flow during the 24-hour build (fill in `docs/BUILT_WITH_WISPR.md` as you go).
+Reply: *ठीक है, बदल दिया… 3 एकड़…* Point out that nothing was retyped and no field was tapped.
 
-## 2:40 – 3:00 · Why it lasts
+## 3 · Intelligent matching (1:00–1:40)
 
-Open `/impact`: "Every number here is counted, with no names or phone numbers. A farmer can say 'मेरा डेटा मिटाओ' and it's gone. Next: one district pilot in the March 2027 wheat harvest, connected to AgriStack and Bhashini."
+> **"हां, सही है"**
+
+Status: **सही प्रदाता खोज रहा हूं…**, then the plan. Point at:
+
+- **"Ramesh Mahto को चुना: समय पर पहुंचेंगे, सबसे नज़दीक (3 km), अभी ऐप पर उपलब्ध"**: the ranking explains itself.
+- The strip: **समय-सीमा कल (24 घंटे) · जांचे गए N · पूरा होगा ~X घंटे, समय पर**.
+- **क्यों चुना** on the card, and **पूरा होगा** (arrival plus work time).
+
+## 4 · Confirmation and two-sided acceptance (1:40–2:20)
+
+> **"हां, कन्फर्म कर दो"**
+
+Ramesh's phone buzzes and reads the job aloud: *"नया काम! कांके में 3 एकड़ गेहूं, हार्वेस्टर चाहिए, कल तक…"*. Hand the phone to a judge to answer by voice: **"हां, आ रहा हूं"**. Sunil's screen says **"Ramesh Mahto ने आपका काम स्वीकार कर लिया है"**, out loud.
+
+## 5 · Meena books another farmer: no double booking (2:20–2:50)
+
+In Meena's tab, dictate: **"रामू जी, कांके, धान तीन एकड़, कल तक हार्वेस्टर चाहिए।"** → **बुकिंग बनाएं** → **सबकी बुकिंग पक्की करें**.
+
+Ramu gets a **different harvester** (in rehearsal, Birsa Agro Services). Ramesh is on Sunil's job, so he is not offered twice. If two farmers confirm at the same moment, the second is told *"माफ़ कीजिए, … बुक हो गए। मैंने नई योजना बनाई है"* and re-planned, never double booked.
+
+## 6 · Cancellation and backup (2:50–3:40)
+
+On Ramesh's phone: **✕ नहीं आ पाऊंगा (मशीन खराब / कोई मजबूरी)**, or say *"माफ़ कीजिए, मशीन खराब हो गई, नहीं आ पाऊंगा"*.
+
+Sunil hears: *"सूचना: Ramesh Mahto ने बुकिंग रद्द कर दी। बैकअप मिला — Anil Munda का हार्वेस्टर… क्या मैं इसे बुक करूं?"* Status: **बैकअप भेजूं? "हां" या "नहीं" बोलिए**.
+
+> **"हां, बैकअप भेज दो"**
+
+Booked. The tracker shows Ramesh crossed out and Anil Munda marked as the backup.
+
+Optional close: Sunil can also cancel by voice, **"बुकिंग रद्द करो"** → asked once → **"हां, रद्द करो"** → every provider is released.
+
+## 7 · Why it lasts (3:40–4:00)
+
+"No AI key is needed for any of this. The understanding, matching, conflict checks and backup logic are our own code, tested with 115 automated tests and 38 off-script requests. Next: one district pilot in the 2027 wheat harvest."
 
 ## If something breaks
 
-- No internet: run locally (`npm start` in the repo) and use `cloudflared tunnel --url http://localhost:3000` for a phone link.
-- Mic blocked: use the one-tap chips under "माइक नहीं?".
-- Live provider phone fails: the farmer screen still shows the full plan and tracker on its own.
+| Problem | What to do |
+|---|---|
+| Mic blocked or no speech recognition | The app says so and suggests Wispr Flow or typing. Type the same sentences; the flow is identical. |
+| Wispr Flow types nothing | Windows: **Alt + Shift + Z** pastes the last dictation. Or use the 🎙️ device mic. |
+| Ramesh not picked | Another provider ranked higher because Ramesh's tab was closed or he was busy. Re-open his tab, start a fresh server, and run again. Don't force it. |
+| Phone can't reach the laptop | Use a second browser window as Ramesh. Phones allow the mic only on `https://` or `localhost`, so on a LAN address use the buttons. |
+| Wi-Fi drops | The status line says **इंटरनेट नहीं है**; a failed message keeps the words with **फिर भेजें**. |
+
+## Rehearse once on your laptop (real voice)
+
+These checks need a real microphone and Wispr Flow. They could not be run from the build environment:
+
+1. Device mic in Chrome or Edge: speak sentence 1, then the correction.
+2. Wispr Flow desktop app into the speaking bar: the sentence arrives in one go and is sent by itself.
+3. While the app is reading a reply aloud, tap **■ रोकें**: speech stops. Tap the mic while it is speaking: it stops and listens.
+4. Ramesh's phone on the same Wi-Fi: the job is read aloud, and "हां, आ रहा हूं" accepts it.

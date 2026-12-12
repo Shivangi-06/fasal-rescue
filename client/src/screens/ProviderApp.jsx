@@ -13,6 +13,7 @@ const TYPE_HI = { harvester: 'हार्वेस्टर', reaper: 'री�
 const SAY = {
   accepted: 'बहुत बढ़िया! किसान को बता दिया है। सुरक्षित पहुंचिए।',
   declined: 'ठीक है। किसान के लिए दूसरा साथी ढूंढ रहे हैं।',
+  withdrawn: 'ठीक है, किसान को तुरंत बता दिया है। उनके लिए दूसरा साथी ढूंढ रहे हैं।',
   unclear: 'माफ़ कीजिए, हां या नहीं बोलिए।',
 };
 const inr = (n) => `₹${Math.round(n || 0).toLocaleString('en-IN')}`;
@@ -127,7 +128,13 @@ function JobCard({ job, onAnswer, busy, listening, heard }) {
           </p>
         </>
       )}
-      {job.status === 'accepted' && <p className="mt-4 text-[16px] font-semibold text-hara-700">🚜 रास्ते में · किसान को बता दिया गया है। लगभग {job.etaMinutes} मिनट में पहुंचना है।</p>}
+      {job.status === 'accepted' && (
+        <>
+          <p className="mt-4 text-[16px] font-semibold text-hara-700">🚜 रास्ते में · किसान को बता दिया गया है। लगभग {job.etaMinutes} मिनट में पहुंचना है।</p>
+          <button type="button" disabled={busy} onClick={() => onAnswer(job, { action: 'withdraw' })} className="mt-3 h-12 w-full rounded-2xl border-2 border-kumkum-600 bg-white text-[17px] font-bold text-kumkum-600 transition active:scale-95 disabled:opacity-50">✕ नहीं आ पाऊंगा (मशीन खराब / कोई मजबूरी)</button>
+          <p className="mt-1 text-center text-[14px] text-mitti-500">किसान को तुरंत बताया जाएगा और दूसरा साथी ढूंढा जाएगा।</p>
+        </>
+      )}
     </article>
   );
 }
@@ -149,7 +156,7 @@ export default function ProviderApp({ onSwitchRole }) {
     try {
       const r = await partner.answer(pid, job.jobId, body);
       setJobs(r.jobs);
-      if (r.result === 'accepted' || r.result === 'declined') {
+      if (r.result === 'accepted' || r.result === 'declined' || r.result === 'withdrawn') {
         current.current = null;
         speak(SAY[r.result], 'hi', 'hi-IN');
       } else if (r.result === 'unclear') {
