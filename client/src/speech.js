@@ -1,13 +1,18 @@
 // One speech service for the whole app (text-to-speech only; Wispr Flow and the browser
 // recogniser handle speech-to-text).
 //
-// For each language it finds, in order:
+// For each sentence it uses, in order:
+//   0. a pre-generated clip bundled with the app (/audio/<key>.mp3) for fixed sentences such as
+//      the language previews and the walk-in, made once by scripts/pregen-audio.mjs: works with
+//      no key and no device voice,
 //   1. a device voice for that exact language (browser / OS voices, loaded asynchronously),
 //   2. the optional server voice (/api/tts, Sarvam; the key stays on the server),
 //   3. for Marathi only, a Hindi voice (same script; marked "approximate"),
 //   4. nothing: the caller is told (onFail) so it can show a message in the farmer's language.
+// It never speaks while the microphone is listening.
 // It never reads one language with another language's voice (no Hindi for Bengali).
 import { useEffect, useState } from 'react';
+import { clipKey } from './clipKey.js';
 
 export const LOCALES = { hi: 'hi-IN', en: 'en-IN', bn: 'bn-IN', ta: 'ta-IN', te: 'te-IN', mr: 'mr-IN', gu: 'gu-IN', kn: 'kn-IN', pa: 'pa-IN', or: 'or-IN', ml: 'ml-IN', ur: 'ur-IN' };
 const APPROX = { mr: 'hi' }; // Marathi text in Devanagari, read by a Hindi voice when nothing better exists
@@ -68,6 +73,30 @@ export function deviceVoice(lang) {
   return pick(exact) || pick(same) || null;
 }
 
+// ---------------------------------------------------------------- bundled clips
+let clips = null;
+let clipsLoad = null;
+export function loadClips() {
+  if (clips) return Promise.resolve(clips);
+  clipsLoad ||= fetch('/audio/manifest.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}))
+    .then((m) => { clips = new Set(Array.isArray(m.clips) ? m.clips : []); return clips; });
+  return clipsLoad;
+}
+/** Is there a bundled recording of exactly this sentence in this language? */
+export async function hasClip(lang, text) { return (await loadClips()).has(clipKey(lang, text)); }
+
+// ---------------------------------------------------------------- microphone gate
+let listening = false;
+/** Called by the recognisers: while the mic is open nothing is spoken. */
+let held = null; // a reply that arrived while the mic was still closing: spoken as soon as it closes
+export function setListening(v) {
+  listening = !!v;
+  if (listening) { stopSpeaking(); return; }
+  const h = held; held = null;
+  if (h && Date.now() - h.at < 4000) speak(h.text, h.lang, null, h.opts);
+}
+export const isListening = () => listening;
+
 // ---------------------------------------------------------------- server voice (optional)
 let server = null;
 let serverLoad = null;
@@ -82,7 +111,8 @@ export function serverVoice() {
  * How this device can speak a language.
  * @returns {Promise<{ via: 'device'|'server'|'approx'|'none', voice?: string, provider?: string }>}
  */
-export async function voiceSupport(lang) {
+export async function voiceSupport(lang, text) {
+  if (text && await hasClip(lang, text)) return { via: 'clip' };
   await loadVoices();
   const v = deviceVoice(lang);
   if (v) return { via: 'device', voice: v.name };
@@ -101,6 +131,7 @@ export const lastSpoken = () => last;
 
 export function stopSpeaking() {
   token += 1;
+  if (!listening) held = null;
   try { synth?.cancel(); } catch { /* none */ }
   if (audio) { try { audio.pause(); } catch { /* none */ } audio = null; }
   setSpeaking(false);
@@ -143,11 +174,17 @@ async function speakServer(text, lang, my, { onEnd, onError }) {
     return;
   }
   if (my !== token) return;
-  const a = new Audio(`data:${data.mime || 'audio/mpeg'};base64,${data.audio}`);
+  playUrl(`data:${data.mime || 'audio/mpeg'};base64,${data.audio}`, my, { onEnd, onError });
+}
+
+async function playUrl(url, my, { onEnd, onError }) {
+  const a = new Audio(url);
+  a.playbackRate = rate;
   audio = a;
+  setSpeaking(true);
   a.onended = () => { if (my === token) { audio = null; setSpeaking(false); onEnd?.(); } };
   a.onerror = () => { if (my === token) { audio = null; setSpeaking(false); onError?.('playback_failed'); } };
-  try { await a.play(); } catch { if (my === token) { audio = null; setSpeaking(false); onError?.('blocked'); } }
+  try { await a.play(); } catch (e) { if (my === token && audio === a) { audio = null; setSpeaking(false); onError?.(e?.name === 'NotAllowedError' ? 'blocked' : 'playback_failed'); } }
 }
 
 /**
@@ -160,9 +197,18 @@ export function speak(text, lang, _code, { onEnd, onFail } = {}) {
   stopSpeaking();
   last = { text, lang };
   if (!voiceOn) { onEnd?.(); return false; }
+  if (listening) { held = { text, lang, opts: { onEnd, onFail }, at: Date.now() }; log({ lang, via: 'held', reason: 'listening' }); return true; } // never talk over the farmer
   const my = token;
   const fail = (reason) => { log({ lang, via: 'none', reason }); onFail?.({ lang, reason }); onEnd?.(); };
   (async () => {
+    // 0. a bundled recording of this exact sentence
+    if (await hasClip(lang, text)) {
+      if (my !== token) return;
+      log({ lang, via: 'clip', text: String(text).slice(0, 40) });
+      const ok = await new Promise((res) => playUrl(`/audio/${clipKey(lang, text)}.mp3`, my, { onEnd: () => { res(true); onEnd?.(); }, onError: (r) => res(r === 'blocked' ? 'blocked' : false) }));
+      if (ok === true || my !== token) return;
+      if (ok === 'blocked') { fail('blocked'); return; }
+    }
     const how = await voiceSupport(lang);
     if (my !== token) return;
     log({ lang, via: how.via, voice: how.voice || how.provider || null, text: String(text).slice(0, 40) });

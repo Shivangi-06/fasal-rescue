@@ -3,7 +3,7 @@
 // focused, so the composer's text box is the Wispr Flow entry point — no API key needed.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useWisprMic } from './wispr.js';
-import { stopSpeaking } from './speech.js';
+import { stopSpeaking, setListening as markListening } from './speech.js';
 
 const Recognition = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
 
@@ -24,6 +24,7 @@ export function useSpeechRecognition({ speechLang, onFinal, onError }) {
   const [listening, setListening] = useState(false);
   const [interim, setInterim] = useState('');
   const recRef = useRef(null);
+  useEffect(() => { markListening(listening); }, [listening]); // the app never talks while the mic is open
   const finalRef = useRef('');
   const cbRef = useRef({ onFinal, onError });
   cbRef.current = { onFinal, onError };

@@ -118,3 +118,12 @@ test('simulated networks are deterministic and always usable', () => {
     assert.ok(a.some((p) => p.type === type && p.availableInHours != null), `has available ${type}`);
   }
 });
+
+test('every pilot village is recognised from its name in each language\'s own script', () => {
+  for (const v of db.villages) {
+    for (const l of ['en', 'hi', 'bn', 'mr', 'ta', 'te', 'kn', 'gu', 'pa', 'or']) {
+      if (!v[l]) continue;
+      assert.equal(x(`${v[l]}`, { lang: l }).village, v.id, `${v.id} in ${l}: ${v[l]}`);
+    }
+  }
+});

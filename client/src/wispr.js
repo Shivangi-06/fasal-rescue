@@ -4,7 +4,7 @@
 // for), stops by itself after a pause, and sends the audio to our server, which
 // transcribes it with Wispr Flow. The API key stays on the server.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { stopSpeaking } from './speech.js';
+import { stopSpeaking, setListening as markListening } from './speech.js';
 
 const RATE = 16000;
 const MAX_SECONDS = 90;
@@ -81,6 +81,7 @@ export async function wisprTranscribe(wavBuffer, lang, app = 'farmer') {
 export function useWisprMic({ lang, app = 'farmer', onFinal, onError }) {
   const [phase, setPhase] = useState('idle'); // idle | recording | transcribing
   const [level, setLevel] = useState(0);
+  useEffect(() => { markListening(phase === 'recording'); }, [phase]);
   const rec = useRef(null);
   const cb = useRef({ onFinal, onError, lang, app });
   cb.current = { onFinal, onError, lang, app };

@@ -1,7 +1,19 @@
 """Multilingual voice checks with simulated browsers (no real audio in the sandbox).
 Each scenario installs a fake speechSynthesis that lists a chosen set of voices and records
 every utterance (text, utterance lang, chosen voice). Server voice is mocked with page.route."""
-import json, sys, base64, os
+import json, sys, base64, os, subprocess, time, urllib.request
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+def fresh_server():
+    """Each language books on an empty network (earlier bookings make providers busy, as they should)."""
+    subprocess.run("kill $(lsof -t -i:8790) 2>/dev/null", shell=True)
+    time.sleep(0.6)
+    store = '/tmp/vstore.json'
+    if os.path.exists(store): os.remove(store)
+    subprocess.Popen(['node', '-e', f"import('./src/app.js').then(({{createApp}})=>createApp({{staticDir:'../client/dist',storeFile:'{store}'}}).listen(8790))"],
+                     cwd=os.path.join(ROOT, 'server'), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for _ in range(40):
+        try: urllib.request.urlopen('http://localhost:8790/api/health', timeout=1); return
+        except Exception: time.sleep(0.25)
 os.makedirs('/tmp/qa', exist_ok=True)
 from playwright.sync_api import sync_playwright
 B = 'http://localhost:8790'
@@ -10,6 +22,7 @@ WAV = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'silent.b64'
 FAKE = r"""
 (() => {
   const VOICES = %s;
+  const DUR = window.__fakeDur || 120;
   const mk = (v) => ({ name: v[0], lang: v[1], localService: !!v[2], default: false, voiceURI: v[0] });
   const list = VOICES.map(mk);
   window.__spoken = [];
@@ -22,9 +35,10 @@ FAKE = r"""
       window.__spoken.push({ text: u.text, lang: u.lang, voice: u.voice ? u.voice.name : null, vlang: u.voice ? u.voice.lang : null });
       this.speaking = true;
       setTimeout(() => { u.onstart && u.onstart({}); }, 20);
-      setTimeout(() => { this.speaking = false; u.onend && u.onend({}); }, 120);
+      const me = (window.__utt = (window.__utt||0) + 1);
+      setTimeout(() => { if (window.__utt !== me) return; this.speaking = false; u.onend && u.onend({}); }, DUR);
     },
-    cancel() { this.speaking = false; window.__cancels = (window.__cancels||0)+1; },
+    cancel() { if (this.speaking) window.__cutoffs = (window.__cutoffs||0)+1; this.speaking = false; window.__utt = (window.__utt||0)+1; window.__cancels = (window.__cancels||0)+1; },
     pause(){}, resume(){},
     addEventListener(n, f){ (listeners[n] ||= []).push(f); },
     removeEventListener(n, f){ listeners[n] = (listeners[n]||[]).filter(x=>x!==f); },
@@ -36,17 +50,40 @@ FAKE = r"""
 """
 CHROME = [['Microsoft Heera - English (India)', 'en-IN', 1], ['Google हिन्दी', 'hi-IN'], ['Google US English', 'en-US']]
 EDGE = CHROME + [['Microsoft Tanishaa Online (Natural) - Bengali (India)', 'bn-IN'], ['Microsoft Pallavi Online (Natural) - Tamil (India)', 'ta-IN']]
+ALL10 = CHROME + [['Microsoft Tanishaa Online (Natural) - Bengali (India)', 'bn-IN'], ['Microsoft Aarohi Online (Natural) - Marathi (India)', 'mr-IN'],
+  ['Microsoft Pallavi Online (Natural) - Tamil (India)', 'ta-IN'], ['Microsoft Shruti Online (Natural) - Telugu (India)', 'te-IN'], ['Microsoft Sapna Online (Natural) - Kannada (India)', 'kn-IN'],
+  ['Microsoft Dhwani Online (Natural) - Gujarati (India)', 'gu-IN'], ['Microsoft Vaani Online (Natural) - Punjabi (India)', 'pa-IN'], ['Microsoft Subhasini Online (Natural) - Odia (India)', 'or-IN']]
+CLIPS = json.load(open('/tmp/clipkeys.json')) if os.path.exists('/tmp/clipkeys.json') else []
+REQ = {
+  'hi': 'कल बारिश होने वाली है, मेरी धान की फसल तैयार है, मुझे हार्वेस्टर चाहिए, 2 एकड़, कांके',
+  'en': 'Heavy rain tomorrow, my paddy is ready, I need a harvester, 2 acres, Kanke',
+  'bn': 'কাল ভারী বৃষ্টি হবে, আমার ধান পেকে গেছে। একটা হারভেস্টার দরকার, 2 একর, কাঙ্কে',
+  'mr': 'उद्या मुसळधार पाऊस येणार आहे, माझे भात पीक तयार आहे. मला हार्वेस्टर हवा, 2 एकर, कांके',
+  'ta': 'நாளை கனமழை வரும், என் நெல் அறுவடைக்கு தயார். அறுவடை இயந்திரம் வேண்டும், 2 ஏக்கர், காங்கே',
+  'te': 'రేపు భారీ వర్షం వస్తుంది, నా వరి పంట కోతకు సిద్ధంగా ఉంది. హార్వెస్టర్ కావాలి, 2 ఎకరాలు, కాంకే',
+  'kn': 'ನಾಳೆ ಭಾರಿ ಮಳೆ ಬರುತ್ತದೆ, ನನ್ನ ಭತ್ತ ಕಟಾವಿಗೆ ಸಿದ್ಧವಾಗಿದೆ. ಹಾರ್ವೆಸ್ಟರ್ ಬೇಕು, 2 ಎಕರೆ, ಕಾಂಕೆ',
+  'gu': 'કાલે ભારે વરસાદ આવવાનો છે, મારી ડાંગર તૈયાર છે. હાર્વેસ્ટર જોઈએ, 2 એકર, કાંકે',
+  'pa': 'ਕੱਲ੍ਹ ਭਾਰੀ ਮੀਂਹ ਪੈਣਾ ਹੈ, ਮੇਰਾ ਝੋਨਾ ਪੱਕ ਗਿਆ ਹੈ। ਕੰਬਾਈਨ ਚਾਹੀਦੀ ਹੈ, 2 ਏਕੜ, ਕਾਂਕੇ',
+  'or': 'କାଲି ପ୍ରବଳ ବର୍ଷା ହେବ, ମୋ ଧାନ ପାଚିଛି। ହାରଭେଷ୍ଟର ଦରକାର, 2 ଏକର, କାଙ୍କେ',
+}
+YES = {'hi': 'हां', 'en': 'yes', 'bn': 'হ্যাঁ', 'mr': 'हो', 'ta': 'ஆம்', 'te': 'అవును', 'kn': 'ಹೌದು', 'gu': 'હા', 'pa': 'ਹਾਂ', 'or': 'ହଁ'}
+LOC = {'hi': 'hi-IN', 'en': 'en', 'bn': 'bn-IN', 'mr': 'mr-IN', 'ta': 'ta-IN', 'te': 'te-IN', 'kn': 'kn-IN', 'gu': 'gu-IN', 'pa': 'pa-IN', 'or': 'or-IN'}
 BROKEN = CHROME + [['Microsoft undefined Online (Natural) - undefined', 'bn-IN'], ['Microsoft undefined Online (Natural) - undefined', 'undefined']]
 
 results = []
+clip_hits = []
 def check(name, ok, info=''):
     results.append((name, bool(ok), info)); print(('PASS ' if ok else 'FAIL ') + name + ('  ' + info if info else ''))
 
-def page_with(b, voices, server=False, posts=None):
-    ctx = b.new_context(viewport={'width': 390, 'height': 844})
+def page_with(b, voices, server=False, posts=None, clips=None, dur=None):
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block')
+    if dur: ctx.add_init_script(f'window.__fakeDur = {dur};')
     ctx.add_init_script(FAKE % json.dumps(voices))
     p = ctx.new_page(); errs = []
     p.on('pageerror', lambda x: errs.append(str(x)))
+    if clips is not None:
+        p.route('**/audio/manifest.json', lambda r, q: r.fulfill(json={'clips': clips}))
+        p.route('**/audio/*.mp3', lambda r, q: (clip_hits.append(q.url.rsplit('/', 1)[1]), r.fulfill(body=base64.b64decode(WAV), content_type='audio/wav')))
     if server:
         def h(route, req):
             if req.method == 'GET':
@@ -202,6 +239,77 @@ with sync_playwright() as pw:
         sec.get_by_role('switch').click()
         sec.screenshot(path='/tmp/qa/v_H_settings.jpg', quality=70)
     check('H errors', not errs, str(errs)); ctx.close()
+
+    # ---- I. Bundled clips: Chrome-like device (no Bengali voice), no key → the bundled Bengali clip plays
+    keys = [c['key'] for c in CLIPS if c['lang'] in ('bn', 'ta')]
+    clip_hits.clear()
+    ctx, p, errs = page_with(b, CHROME, clips=keys)
+    p.goto(B + '/'); p.wait_for_timeout(1800)
+    lab = p.locator('button[lang=bn][aria-label]').get_attribute('aria-label') or ''
+    check('I1 with a bundled clip, Bengali preview is not marked "no voice"', 'নেই' not in lab, lab)
+    p.locator('button[lang=bn][aria-label]').click(); p.wait_for_timeout(900)
+    L = log(p)
+    check('I2 Bengali preview plays the bundled clip', any(h.startswith('bn-') for h in clip_hits) and L and L[-1].get('via') == 'clip', str(L[-1:]))
+    check('I3 no device Hindi voice for Bengali', not HINDI_VOICE(spoken(p)))
+    p.locator('button[lang=bn][aria-pressed]').click(); p.wait_for_timeout(1600)
+    check('I4 onboarding step plays the Bengali clip', len([h for h in clip_hits if h.startswith('bn-')]) >= 2, str(clip_hits))
+    check('I errors', not errs, str(errs)); ctx.close()
+
+    # ---- J. No clip for Telugu on a Chrome-like device → the tap shows a Telugu note, never silence or Hindi
+    ctx, p, errs = page_with(b, CHROME, clips=keys)
+    p.goto(B + '/'); p.wait_for_timeout(1800)
+    p.locator('button[lang=te][aria-label]').click(); p.wait_for_timeout(800)
+    note = p.locator('[role=status][lang=te]')
+    check('J1 Telugu tap without any voice shows a Telugu note', note.count() == 1 and any('\u0C00' <= c <= '\u0C7F' for c in note.inner_text()), note.inner_text() if note.count() else '')
+    check('J2 nothing spoken in another language', not spoken(p))
+    ctx.close()
+
+    # ---- S. Switching languages in the app: Hindi -> Bengali -> Tamil -> English -> Hindi
+    ctx, p, errs = page_with(b, ALL10, dur=4000)
+    p.goto(B + '/'); p.evaluate("localStorage.setItem('fr:ui-lang','hi'); localStorage.setItem('fr:role','farmer'); localStorage.setItem('fr:onboarded','1'); localStorage.setItem('fr:profile-skip','1')")
+    p.goto(B + '/?role=farmer'); p.wait_for_timeout(2000)
+    sel = p.locator('header select').first
+    for code in ['bn', 'ta', 'en', 'hi']:
+        p.fill('#composer-input', 'weather'); p.keyboard.press('Enter'); p.wait_for_timeout(1200)  # something is being read aloud
+        before = p.evaluate('window.__cutoffs || 0'); n0 = len(spoken(p))
+        sel.select_option(code); p.wait_for_timeout(2200)
+        s2 = spoken(p)[n0:]
+        cut = p.evaluate('window.__cutoffs || 0') > before
+        same = all((x['vlang'] or '').startswith(LOC[code][:2]) for x in s2)
+        check(f'S {code}: old speech stopped at the switch, new speech only in {code}', cut and s2 and same, f"cut={cut} new={[ (x['vlang'], x['text'][:30]) for x in s2]}")
+    check('S errors', not errs, str(errs)); ctx.close()
+
+    # ---- P. Each of the 10 languages end to end on a device with all ten voices
+    for code in ['hi', 'en', 'bn', 'mr', 'ta', 'te', 'kn', 'gu', 'pa', 'or']:
+        fresh_server()
+        ctx, p, errs = page_with(b, ALL10)
+        p.goto(B + '/'); p.wait_for_timeout(1300)
+        p.locator(f'button[lang={code}][aria-label]').click(); p.wait_for_timeout(500)
+        pv = spoken(p)
+        p.locator(f'button[lang={code}][aria-pressed]').click(); p.wait_for_timeout(900)
+        p.locator('main .grid button').first.click(); p.wait_for_timeout(900)   # first role: farmer
+        for _ in range(8):
+            if p.locator('#composer-input').count(): break
+            prim = p.locator('div.sticky button').last
+            if prim.count(): prim.click()
+            p.wait_for_timeout(700)
+        p.wait_for_timeout(1200)
+        home = p.locator('#composer-input').count() > 0
+        stage = None
+        if home:
+            p.fill('#composer-input', REQ[code]); p.keyboard.press('Enter'); p.wait_for_timeout(2200)
+            sid = p.evaluate("localStorage.getItem('fasal-rescue-session')")
+            for _ in range(5):
+                stage = p.evaluate(f"fetch('/api/sessions/{sid}').then(r=>r.json()).then(j=>j.stage)") if sid else None
+                if stage == 'booked': break
+                p.fill('#composer-input', YES[code]); p.keyboard.press('Enter'); p.wait_for_timeout(2000)
+        s = spoken(p)
+        wrong = [x for x in s if not (x['vlang'] or '').startswith(LOC[code][:2])]
+        check(f'P {code}: preview, onboarding, request, plan, booking — all spoken in {code}', pv and home and stage == 'booked' and not wrong and len(s) >= 5,
+              f"preview={bool(pv)} home={home} stage={stage} spoken={len(s)} wrong={[(x['vlang'], x['text'][:25]) for x in wrong][:3]}")
+        if code in ('bn', 'or'): p.screenshot(path=f'/tmp/qa/v_P_{code}.jpg', quality=55)
+        if errs: check(f'P {code} errors', False, str(errs))
+        ctx.close()
     b.close()
 
 fails = [r for r in results if not r[1]]

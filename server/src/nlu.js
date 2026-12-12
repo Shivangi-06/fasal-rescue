@@ -200,6 +200,14 @@ function pickById(tokens, dict, { preferLast = false } = {}) {
 
 // ---------------------------------------------------------------- villages / places
 const DOMAIN = () => [...Object.values(LEX.crops), ...Object.values(LEX.machines), ...Object.values(LEX.units), ...Object.values(LEX.threats), ...Object.values(LEX.deadlines), LEX.labour, LEX.genericMachine].flat();
+// a village answers to its aliases and to its name in every language's own script
+const NAME_LANGS = ['en', 'hi', 'bn', 'mr', 'ta', 'te', 'kn', 'gu', 'pa', 'or'];
+const namesCache = new WeakMap();
+function villageNames(v) {
+  if (!namesCache.has(v)) namesCache.set(v, [...new Set([...(v.aliases || []), ...NAME_LANGS.map((l) => v[l]).filter(Boolean).map((x) => x.normalize('NFC').toLowerCase())])]);
+  return namesCache.get(v);
+}
+
 let domainCache = null;
 function isDomainWord(t) {
   domainCache ||= DOMAIN();
@@ -217,7 +225,7 @@ const OTHER_PLACES = new Map([
 ].map(([k, v]) => [normalize(k), v]));
 export function detectVillage(tokens, villages, { pendingField } = {}) {
   const found = [];
-  for (const v of villages) for (const hit of findKeyword(tokens, v.aliases.map(kw))) found.push({ id: v.id, at: hit[0] });
+  for (const v of villages) for (const hit of findKeyword(tokens, villageNames(v).map(kw))) found.push({ id: v.id, at: hit[0] });
   if (found.length) {
     const neg = lastNegationIndex(tokens);
     found.sort((a, b) => a.at - b.at);
