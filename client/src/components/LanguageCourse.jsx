@@ -9,6 +9,7 @@ import { Volume2, Snail, X, Mic, Heart, Flame, Zap, Sparkles, Star, Trophy, Meda
 import { UNIT_ICON } from '../ui/icons.jsx';
 import { translit } from '../learn/translit.js';
 import { GOAL, addXp, progress, saveStars, starsFor } from '../learn/progress.js';
+import { FarmerFigure } from './Farmer.jsx';
 
 const XP = 10;
 const HEARTS = 3;
@@ -280,11 +281,11 @@ function Lesson({ lesson, learner, target, pack, onExit, onDone }) {
     <div className="flex flex-1 flex-col">
       <div className="flex items-center gap-3">
         <button type="button" onClick={onExit} className="grid h-11 w-11 place-items-center rounded-full text-mitti-500 hover:bg-paper-100" aria-label="Close"><X size={24} aria-hidden /></button>
-        <div className="h-4 flex-1 overflow-hidden rounded-full bg-paper-200"><div className="h-full rounded-full bg-hara-500 transition-all duration-500" style={{ width: `${Math.max(4, (i / steps.length) * 100)}%` }} /></div>
-        <span className="inline-flex items-center gap-1 text-lg font-semibold text-kumkum-600" aria-label={`${hearts} hearts`}><Heart size={20} fill="currentColor" aria-hidden /> {hearts}</span>
+        <div className="h-4 flex-1 overflow-hidden rounded-full bg-paper-200"><div className="g-bar h-full rounded-full bg-hara-500 transition-all duration-500" style={{ width: `${Math.max(4, (i / steps.length) * 100)}%` }} /></div>
+        <span key={hearts} className="g-heart inline-flex items-center gap-1 text-lg font-semibold text-kumkum-600" aria-label={`${hearts} hearts`}><Heart size={20} fill="currentColor" aria-hidden /> {hearts}</span>
       </div>
-      {score.combo >= 3 && !fb && <p className="mt-2 flex items-center justify-center gap-1 text-[15px] font-semibold text-genda-600"><Flame size={16} aria-hidden /> {score.combo}</p>}
-      <div className="flex-1 py-6">
+      {score.combo >= 3 && !fb && <p key={score.combo} className="g-pop mt-2 flex items-center justify-center gap-1 text-[16px] font-bold text-genda-600"><Flame size={18} className="g-flame" aria-hidden /> {score.combo} ✓✓✓</p>}
+      <div className={`flex-1 py-6 ${fb ? (fb.right ? 'g-hop' : 'g-shake') : ''}`}>
         {step.type === 'intro' && <Intro s={step} L={L} voice={voice} />}
         {step.type === 'pick' && <Pick s={step} L={L} onAnswer={answer} locked={!!fb} />}
         {step.type === 'listen' && <Listen s={step} L={L} onAnswer={answer} locked={!!fb} voice={voice} />}
@@ -293,8 +294,8 @@ function Lesson({ lesson, learner, target, pack, onExit, onDone }) {
       </div>
       {step.type === 'intro' && !fb && <Btn className="w-full" onClick={next}>{L('next')}</Btn>}
       {fb && (
-        <div className={`rise sticky bottom-0 -mx-5 -mb-5 mt-2 rounded-t-3xl p-5 sm:-mx-8 sm:-mb-8 ${fb.right ? 'bg-hara-100' : 'bg-kumkum-100'}`} role="status">
-          <p className={`flex items-center gap-2 text-xl font-semibold ${fb.right ? 'text-hara-800' : 'text-kumkum-600'}`}>{fb.right ? <CheckCircle2 size={26} aria-hidden /> : <XCircle size={26} aria-hidden />}{fb.right ? L('right') : `${L('wrong')}:`}{fb.right && <span className="ml-2 rounded-full bg-white px-3 py-0.5 text-lg">+{XP} XP</span>}</p>
+        <div className={`g-up sticky bottom-0 -mx-5 -mb-5 mt-2 rounded-t-3xl p-5 sm:-mx-8 sm:-mb-8 ${fb.right ? 'bg-hara-100' : 'bg-kumkum-100'}`} role="status">
+          <p className={`flex items-center gap-2 text-xl font-semibold ${fb.right ? 'text-hara-800' : 'text-kumkum-600'}`}>{fb.right ? <CheckCircle2 size={26} aria-hidden /> : <XCircle size={26} aria-hidden />}{fb.right ? L('right') : `${L('wrong')}:`}{fb.right && <span className="g-xp ml-2 rounded-full bg-white px-3 py-0.5 text-lg text-genda-600">+{XP} XP</span>}</p>
           {!fb.right && fb.answer && <p className="mt-1 text-xl font-semibold text-mitti-700">{fb.answer}</p>}
           <Btn className="mt-4 w-full" tone={fb.right ? 'hara' : 'red'} onClick={next}>{L('next')}</Btn>
         </div>
@@ -346,11 +347,15 @@ export default function LanguageCourse({ learner: who, target: first, onClose })
           <Lesson key={lesson.key + target} lesson={lesson} learner={learner} target={target} pack={pack} onExit={() => setLesson(null)} onDone={(r) => { setLesson(null); setDone(r); }} />
         ) : done ? (
           <div className="relative grid flex-1 place-items-center overflow-hidden text-center">
-            <div className="confetti pointer-events-none absolute inset-0" aria-hidden>{['🎉', '⭐', '🌾', '✨', '🎊', '⭐', '🌾', '✨'].map((e, k) => <span key={k} style={{ left: `${8 + k * 12}%`, animationDelay: `${k * 90}ms` }}>{e}</span>)}</div>
+            <div className="confetti pointer-events-none absolute inset-0" aria-hidden>{['🎉', '⭐', '🌾', '✨', '🎊', '🥕', '🌽', '⭐', '🎉', '✨', '🌾', '🍅', '🎊', '⭐', '🥔', '✨'].map((e, k) => <span key={k} style={{ left: `${3 + k * 6}%`, animationDelay: `${(k % 8) * 110}ms`, fontSize: k % 3 ? undefined : '2rem' }}>{e}</span>)}</div>
             <div>
-              <span className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-genda-100 text-genda-600" aria-hidden>{done.stars === 3 ? <Trophy size={40} strokeWidth={1.5} /> : <Medal size={40} strokeWidth={1.5} />}</span>
+              <div className="mb-2 flex items-end justify-center gap-2" aria-hidden>
+                <FarmerFigure size={70} />
+                <p className="ob-pop mb-6 rounded-2xl rounded-bl-md bg-white px-3 py-1.5 text-[17px] font-bold text-hara-800 shadow-sm ring-1 ring-paper-200" style={{ animationDelay: '.6s' }}>{done.stars === 3 ? 'शाबाश! 👏' : 'बढ़िया! 👍'}</p>
+              </div>
+              <span className="g-trophy mx-auto grid h-20 w-20 place-items-center rounded-full bg-genda-100 text-genda-600" aria-hidden>{done.stars === 3 ? <Trophy size={40} strokeWidth={1.5} /> : <Medal size={40} strokeWidth={1.5} />}</span>
               <p className="mt-3 text-2xl font-semibold">{L('done')}</p>
-              <p className="mt-2 flex justify-center gap-1 text-genda-500" aria-label={`${done.stars} stars`}>{[0, 1, 2].map((k) => <Star key={k} size={36} fill={k < done.stars ? 'currentColor' : 'none'} strokeWidth={1.5} aria-hidden />)}</p>
+              <p className="mt-2 flex justify-center gap-1 text-genda-500" aria-label={`${done.stars} stars`}>{[0, 1, 2].map((k) => <Star key={k} size={36} className="g-star" style={{ animationDelay: `${0.4 + k * 0.25}s` }} fill={k < done.stars ? 'currentColor' : 'none'} strokeWidth={1.5} aria-hidden />)}</p>
               <div className="mt-5 flex justify-center gap-3">
                 <span className="rounded-2xl bg-white px-5 py-3 ring-1 ring-paper-200"><span className="block text-[13px] font-semibold text-mitti-500">XP</span><span className="font-display text-3xl font-bold text-genda-600">+{done.xp}</span></span>
                 <span className="rounded-2xl bg-white px-5 py-3 ring-1 ring-paper-200"><span className="block text-[13px] font-semibold text-mitti-500">%</span><span className="font-display text-3xl font-bold text-hara-700">{done.accuracy}%</span></span>

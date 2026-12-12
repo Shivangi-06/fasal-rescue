@@ -7,7 +7,8 @@ import Mark from '../components/Mark.jsx';
 import { Glyph, ROLE_ICON, SECTION_ICON } from '../ui/icons.jsx';
 import { getUI } from '../i18n.js';
 import { storeProfile, skipProfile } from '../profile.js';
-import { Mic, AudioLines, Volume2, VolumeX, ChevronLeft, ArrowRight, ShieldCheck, Check, Hand } from 'lucide-react';
+import { Mic, AudioLines, Volume2, VolumeX, ChevronLeft, ArrowRight, ShieldCheck, Check, Hand, Tractor } from 'lucide-react';
+import { FarmerFigure } from '../components/Farmer.jsx';
 
 export const ONBOARDED = 'fr:onboarded';
 export const UI_LANG = 'fr:ui-lang';
@@ -149,37 +150,65 @@ function useDictate(lang) {
   return { can: !!SR, busy, listen };
 }
 
-/** A small picture for each tour card: what the farmer will see on the next screen. */
-function TourArt({ k, lang }) {
+/** Animated scenes for the tour: what the farmer will do on the next screen. */
+function Words({ text, from = 0.3 }) {
+  return text.split(' ').map((w, i) => (
+    <span key={i} className="ob-word inline-block" style={{ animationDelay: `${from + i * 0.22}s` }}>{w}&nbsp;</span>
+  ));
+}
+function TourArt({ k, lang, w }) {
   const en = lang === 'en';
   if (k === 't1') {
+    // Sunil speaks; his words appear one by one; the mic breathes
     return (
-      <div className="relative mx-auto grid h-40 w-40 place-items-center">
-        <span className="absolute inset-0 rounded-full bg-hara-100" aria-hidden />
-        <span className="ob-pulse absolute inset-6 rounded-full bg-genda-100" aria-hidden />
-        <span className="relative grid h-20 w-20 place-items-center rounded-full bg-hara-600 text-white shadow-lg"><Mic size={36} strokeWidth={1.75} /></span>
+      <div className="mx-auto flex w-full max-w-sm items-end gap-3">
+        <div className="shrink-0"><FarmerFigure size={92} /></div>
+        <div className="mb-10 flex-1">
+          <p className="relative rounded-2xl rounded-bl-md bg-white px-4 py-3 text-[16px] leading-snug text-mitti-700 shadow-sm ring-1 ring-paper-200">
+            <Words text={w.t1x.replace(/[“”]/g, '')} />
+          </p>
+          <div className="mt-2 flex items-center gap-2 pl-1">
+            <span className="ob-pulse grid h-9 w-9 place-items-center rounded-full bg-hara-600 text-white"><Mic size={18} /></span>
+            <span className="wave text-hara-600" aria-hidden><span /><span /><span /><span /><span /></span>
+          </div>
+        </div>
       </div>
     );
   }
   if (k === 't2') {
+    // a phone: a hand taps a picture, it lights up and says its name
     return (
-      <div className="mx-auto grid w-64 grid-cols-2 gap-2">
-        {[['rescue', 'hara'], ['yojana', 'genda'], ['dhokha', 'kumkum'], ['seekho', 'lilac']].map(([id, tone], i) => (
-          <span key={id} className={`flex items-center gap-2 rounded-2xl bg-white p-2.5 ring-1 ring-paper-200 ${i === 1 ? 'ring-2 ring-hara-500' : ''}`}>
-            <Glyph icon={SECTION_ICON[id]} tone={tone} size="sm" />
-            <span className="h-2 w-12 rounded-full bg-paper-200" aria-hidden />
-          </span>
-        ))}
-        <Hand size={28} className="ob-tap col-start-2 -mt-6 ml-auto text-mitti-600" aria-hidden />
+      <div className="mx-auto w-56 rounded-[28px] bg-mitti-700 p-2 shadow-xl">
+        <div className="rounded-[22px] bg-paper-100 p-3">
+          <div className="mb-2 h-2 w-16 rounded-full bg-paper-200" aria-hidden />
+          <div className="relative grid grid-cols-2 gap-2">
+            {[['rescue', 'hara'], ['yojana', 'genda'], ['dhokha', 'kumkum'], ['seekho', 'lilac']].map(([id, tone], i) => (
+              <span key={id} className={`flex flex-col items-center gap-1 rounded-2xl bg-white p-2 ring-1 ring-paper-200 ${i === 1 ? 'ob-glow' : ''}`}>
+                <Glyph icon={SECTION_ICON[id]} tone={tone} size="sm" />
+                <span className="h-1.5 w-10 rounded-full bg-paper-200" aria-hidden />
+              </span>
+            ))}
+            <Hand size={30} className="ob-tap2 absolute right-2 top-7 text-mitti-700 drop-shadow" aria-hidden />
+          </div>
+          <p className="ob-pop mt-2 flex items-center justify-center gap-1 rounded-full bg-genda-100 py-1 text-[13px] font-semibold text-mitti-700" style={{ animationDelay: '1.2s' }}>
+            <Volume2 size={13} aria-hidden />{en ? 'Scheme finder' : 'योजना मित्र'}
+          </p>
+        </div>
       </div>
     );
   }
   if (k === 't3') {
+    // he asks, the app checks back, he says yes, the harvester drives in
     return (
-      <div className="mx-auto w-72 space-y-2 text-left">
-        <p className="ml-auto w-fit rounded-2xl rounded-br-md bg-hara-600 px-3 py-2 text-[14px] text-white">{en ? '“Rain tomorrow, I need a harvester”' : '“कल बारिश है, हार्वेस्टर चाहिए”'}</p>
-        <p className="w-fit rounded-2xl rounded-bl-md bg-white px-3 py-2 text-[14px] ring-1 ring-paper-200"><Volume2 size={14} className="mr-1 inline text-hara-700" aria-hidden />{en ? 'Wheat, 2 acres, by tomorrow… right?' : 'गेहूं, 2 एकड़, कल तक… सही है?'}</p>
-        <p className="ml-auto flex w-fit items-center gap-1 rounded-2xl rounded-br-md bg-hara-600 px-3 py-2 text-[14px] text-white"><Check size={14} aria-hidden /> {en ? 'Yes' : 'हां'}</p>
+      <div className="mx-auto w-full max-w-xs space-y-2 text-left">
+        <p className="ob-pop ml-auto w-fit rounded-2xl rounded-br-md bg-hara-600 px-3 py-2 text-[14px] text-white" style={{ animationDelay: '.2s' }}>{en ? '“Rain tomorrow, I need a harvester”' : '“कल बारिश है, हार्वेस्टर चाहिए”'}</p>
+        <p className="ob-pop w-fit rounded-2xl rounded-bl-md bg-white px-3 py-2 text-[14px] ring-1 ring-paper-200" style={{ animationDelay: '1s' }}><Volume2 size={14} className="mr-1 inline text-hara-700" aria-hidden />{en ? 'Wheat, 2 acres, by tomorrow… right?' : 'गेहूं, 2 एकड़, कल तक… सही है?'}</p>
+        <p className="ob-pop ml-auto flex w-fit items-center gap-1 rounded-2xl rounded-br-md bg-hara-600 px-3 py-2 text-[14px] text-white" style={{ animationDelay: '1.8s' }}><Check size={14} aria-hidden /> {en ? 'Yes' : 'हां'}</p>
+        <div className="relative h-12 overflow-hidden">
+          <span className="ob-drive absolute left-0 top-1 flex items-center gap-2 rounded-full bg-genda-100 px-3 py-2 text-[14px] font-semibold text-mitti-700" style={{ animationDelay: '2.5s' }}>
+            <Tractor size={18} aria-hidden /> {en ? 'Harvester on the way' : 'हार्वेस्टर आ रहा है'}
+          </span>
+        </div>
       </div>
     );
   }
@@ -267,10 +296,23 @@ export default function Welcome({ onDone, tourOnly = false }) {
       </div>
 
       <main key={step} className="ob-in mx-auto flex w-full max-w-xl flex-1 flex-col px-5 pb-6 pt-8 sm:px-8 sm:pb-8">
-        {step >= 3 && step <= 5 && <div className="mb-8"><TourArt k={TOUR[step - 3]} lang={lang} /></div>}
+        {step >= 3 && step <= 5 && <div className="mb-8"><TourArt k={TOUR[step - 3]} lang={lang} w={w} /></div>}
+        {step === 0 && (
+          <div className="mb-4 flex items-end gap-3">
+            <FarmerFigure size={84} />
+            <p className="ob-pop mb-8 rounded-2xl rounded-bl-md bg-white px-4 py-2 text-[18px] font-semibold text-hara-800 shadow-sm ring-1 ring-paper-200" style={{ animationDelay: '.3s' }}>{w.welcome.split(/[!,।]/)[0]}!</p>
+          </div>
+        )}
+        {step === 2 && (
+          <div className="mb-4 flex items-end gap-3">
+            <FarmerFigure size={72} />
+            <p key={name ? 'n' : 'e'} className="ob-pop mb-6 rounded-2xl rounded-bl-md bg-white px-4 py-2 text-[17px] font-semibold text-hara-800 shadow-sm ring-1 ring-paper-200">
+              {name.trim() ? `${w.welcome.split(/[!,।]/)[0]}, ${name.trim()}${lang === 'hi' ? ' जी' : ''}!` : (lang === 'en' ? 'What should I call you?' : '…?')}
+            </p>
+          </div>
+        )}
         <h1 ref={heading} tabIndex={-1} style={{ outline: 'none' }} className="font-display text-[1.9rem] font-semibold leading-tight outline-none sm:text-[2.3rem]">{titleOf(step)}</h1>
         {bodyOf(step) && <p className="mt-2 text-[17px] leading-relaxed text-mitti-600">{bodyOf(step)}</p>}
-        {step === 3 && <p className="mt-4 rounded-2xl bg-white px-4 py-3 text-[17px] font-medium text-hara-800 ring-1 ring-paper-200">{w.t1x}</p>}
 
         {/* 1. language */}
         {step === 0 && (

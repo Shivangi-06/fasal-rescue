@@ -3,6 +3,7 @@ import { sections as sectionApi, api } from './api.js';
 import { getUI } from './i18n.js';
 import { readProfile, storeProfile, profileSkipped, skipProfile } from './profile.js';
 import { readUiLang } from './screens/Welcome.jsx';
+import { ArrowLeft } from 'lucide-react';
 import { useVoiceInput, speak, stopSpeaking, errorText } from './voice.js';
 import Header from './components/Header.jsx';
 import Composer from './components/Composer.jsx';
@@ -37,10 +38,25 @@ function storeSession(id) {
   try { localStorage.setItem(SESSION_KEY, id); } catch { /* private mode: state lives on the server only */ }
 }
 
+const HOME_WORDS = {
+  hi: { home: 'होम', back: 'होम पर जाएं', running: 'आपका बचाव अनुरोध चल रहा है', booked: 'बुकिंग', open: 'देखें' },
+  en: { home: 'Home', back: 'Go home', running: 'Your rescue request is in progress', booked: 'Booking', open: 'Open' },
+  bn: { home: 'হোম', back: 'হোমে যান', running: 'আপনার উদ্ধার অনুরোধ চলছে', booked: 'বুকিং', open: 'দেখুন' },
+  mr: { home: 'होम', back: 'होमवर जा', running: 'तुमची मदत विनंती सुरू आहे', booked: 'बुकिंग', open: 'पाहा' },
+  te: { home: 'హోమ్', back: 'హోమ్‌కు వెళ్ళండి', running: 'మీ సహాయ అభ్యర్థన జరుగుతోంది', booked: 'బుకింగ్', open: 'చూడండి' },
+  ta: { home: 'முகப்பு', back: 'முகப்புக்குச் செல்', running: 'உங்கள் உதவிக் கோரிக்கை நடக்கிறது', booked: 'பதிவு', open: 'பார்' },
+  gu: { home: 'હોમ', back: 'હોમ પર જાઓ', running: 'તમારી મદદની વિનંતી ચાલુ છે', booked: 'બુકિંગ', open: 'જુઓ' },
+  kn: { home: 'ಮುಖಪುಟ', back: 'ಮುಖಪುಟಕ್ಕೆ ಹೋಗಿ', running: 'ನಿಮ್ಮ ನೆರವಿನ ವಿನಂತಿ ನಡೆಯುತ್ತಿದೆ', booked: 'ಬುಕಿಂಗ್', open: 'ನೋಡಿ' },
+  pa: { home: 'ਹੋਮ', back: 'ਹੋਮ ਤੇ ਜਾਓ', running: 'ਤੁਹਾਡੀ ਮਦਦ ਬੇਨਤੀ ਚੱਲ ਰਹੀ ਹੈ', booked: 'ਬੁਕਿੰਗ', open: 'ਵੇਖੋ' },
+  or: { home: 'ହୋମ', back: 'ହୋମକୁ ଯାଆନ୍ତୁ', running: 'ଆପଣଙ୍କ ସାହାଯ୍ୟ ଅନୁରୋଧ ଚାଲିଛି', booked: 'ବୁକିଂ', open: 'ଦେଖନ୍ତୁ' },
+};
+const homeWords = (lang) => HOME_WORDS[lang] || HOME_WORDS.hi;
+
 export default function App({ onSwitchRole }) {
   const [session, setSession] = useState(null);
   const [meta, setMeta] = useState(null);
   const [profile, setProfile] = useState(() => readProfile());
+  const [atHome, setAtHome] = useState(false); // the farmer stepped back home in the middle of a rescue
   const [profileOff, setProfileOff] = useState(() => profileSkipped());
   const saveProfile = useCallback(async (p) => {
     if (!p) { skipProfile(); setProfileOff(true); return; }
@@ -292,6 +308,9 @@ export default function App({ onSwitchRole }) {
 
   const voice = useVoiceInput({ wispr: !!meta?.wispr?.enabled && !wisprOff && wisprHears, lang: voiceLang, speechLang: speechCode, app: 'farmer', onFinal: send, onError: onVoiceError });
   voiceRef.current = voice;
+  // a new rescue step (review, plan, booked) brings its screen back
+  const stageNow = session?.stage;
+  useEffect(() => { setAtHome(false); }, [stageNow]);
 
   const toggleMic = useCallback(() => {
     setNotice(null);
@@ -374,13 +393,17 @@ export default function App({ onSwitchRole }) {
     );
   }
 
-  const screen = matching ? 'matching' : SCREEN_FOR_STAGE[session.stage] || 'home';
+  const stageScreen = matching ? 'matching' : SCREEN_FOR_STAGE[session.stage] || 'home';
+  const screen = atHome ? 'home' : stageScreen;
+  const goHome = () => { stopSpeaking(); setHandsFree(false); voice.stop(); setAtHome(true); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const backToRescue = () => { setAtHome(false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const H = homeWords(lang);
   const lastAssistant = [...session.transcript].reverse().find((m) => m.role === 'assistant');
   const common = { session, meta, t, lang, send, busy };
 
   return (
     <div className="flex min-h-full flex-col">
-      <Header onSwitchRole={onSwitchRole} t={t} lang={speakLang || lang} languages={meta?.languages || []} more={meta?.wispr?.languages || []} onLang={switchLang} muted={muted} onMute={() => { stopSpeaking(); setMuted((m) => !m); }} onReset={reset} />
+      <Header onHome={screen !== 'home' ? goHome : null} homeLabel={H.home} onSwitchRole={onSwitchRole} t={t} lang={speakLang || lang} languages={meta?.languages || []} more={meta?.wispr?.languages || []} onLang={switchLang} muted={muted} onMute={() => { stopSpeaking(); setMuted((m) => !m); }} onReset={reset} />
       {screen !== 'home' && <div className="mx-auto w-full max-w-6xl"><Stepper screen={screen} t={t} /></div>}
 
       {toast && (
@@ -391,6 +414,11 @@ export default function App({ onSwitchRole }) {
 
       <main className={`mx-auto grid w-full max-w-6xl flex-1 gap-5 px-4 pb-40 md:px-6 ${screen === 'home' ? 'pt-0' : 'pt-2 lg:grid-cols-[1fr_340px]'}`}>
         <section className="min-w-0">
+          {screen !== 'home' && (
+            <button type="button" onClick={goHome} className="mb-3 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[16px] font-semibold text-mitti-700 shadow-sm ring-1 ring-paper-200 hover:ring-hara-500">
+              <ArrowLeft size={18} aria-hidden /> {H.back}
+            </button>
+          )}
           {lastAssistant && screen !== 'home' && (
             <div className="rise mb-5 flex items-start gap-4 rounded-[28px] bg-white p-5 text-mitti-700 shadow-sm ring-1 ring-paper-200" key={lastAssistant.at}>
               <span className="mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-hara-100 text-hara-700" aria-hidden>
@@ -400,7 +428,7 @@ export default function App({ onSwitchRole }) {
               <button className="ml-auto shrink-0 rounded-full bg-paper-100 px-3 py-1.5 text-sm hover:bg-hara-100" onClick={() => say(lastAssistant.text, lang, null)} aria-label="Replay">🔊</button>
             </div>
           )}
-          {screen === 'home' && <VoiceHome {...common} voice={voice} onMic={toggleMic} onPhoto={pickPhoto} languages={meta?.languages || []} more={meta?.wispr?.languages || []} speakLang={speakLang} onLang={switchLang} onSection={openSection} profile={profile} askProfile={!profile && !profileOff} onProfile={saveProfile} onSpeak={speakText} onCheckFraud={checkFraud} translated={translated} wispr={wispr} />}
+          {screen === 'home' && <VoiceHome {...common} voice={voice} onMic={toggleMic} onPhoto={pickPhoto} languages={meta?.languages || []} more={meta?.wispr?.languages || []} speakLang={speakLang} onLang={switchLang} onSection={openSection} rescue={stageScreen !== 'home' ? { stage: session.stage, booking: session.booking?.id, onOpen: backToRescue, words: H } : null} profile={profile} askProfile={!profile && !profileOff} onProfile={saveProfile} onSpeak={speakText} onCheckFraud={checkFraud} translated={translated} wispr={wispr} />}
           {screen === 'assess' && <Assessment {...common} onMic={toggleMic} onLocation={shareLocation} />}
           {screen === 'matching' && <Matching {...common} />}
           {screen === 'plan' && <RescuePlan {...common} />}

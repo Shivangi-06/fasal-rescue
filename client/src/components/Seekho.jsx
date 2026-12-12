@@ -87,7 +87,7 @@ function Question({ c, t, onAnswer, onSpeak }) {
       <div className="flex items-center gap-3">
         {(() => { const I = LESSON_ICON[c.lesson.id]; return I ? <I size={22} strokeWidth={1.75} className="text-mitti-600" aria-hidden /> : <span aria-hidden>{c.lesson.icon}</span>; })()}
         <div className="h-4 flex-1 overflow-hidden rounded-full bg-paper-200" role="progressbar" aria-valuenow={q.n - 1} aria-valuemax={q.of}>
-          <div className="h-full rounded-full bg-hara-500 transition-all duration-500" style={{ width: `${Math.max(6, done * 100)}%` }} />
+          <div className="g-bar h-full rounded-full bg-hara-500 transition-all duration-500" style={{ width: `${Math.max(6, done * 100)}%` }} />
         </div>
         <span className="text-[14px] font-bold tabular-nums text-mitti-500">{q.n}/{q.of}</span>
       </div>
@@ -115,14 +115,14 @@ function Feedback({ c, t }) {
   const l = c.last;
   if (!l || c.finished) return null;
   return (
-    <div className={`rise mb-4 flex items-center gap-3 rounded-2xl p-4 ${l.right ? 'bg-hara-100 text-hara-800' : 'bg-kumkum-100 text-kumkum-600'}`} role="status">
+    <div key={c.q?.n ?? 0} className={`mb-4 flex items-center gap-3 rounded-2xl p-4 ${l.right ? 'g-hop bg-hara-100 text-hara-800' : 'g-shake bg-kumkum-100 text-kumkum-600'}`} role="status">
       {l.right ? <CheckCircle2 size={34} className="shrink-0" aria-hidden /> : <XCircle size={34} className="shrink-0" aria-hidden />}
       <div className="min-w-0 flex-1">
         <p className="text-lg font-semibold">{l.right ? t.right : `${t.wrong}: ${l.pic ? `${l.pic} ` : ''}${l.answer}`}</p>
-        {l.right && c.combo >= 2 && <p className="text-[15px] font-semibold">🔥 {c.combo} {t.inRow}</p>}
+        {l.right && c.combo >= 2 && <p className="text-[15px] font-semibold"><span className="g-flame inline-block">🔥</span> {c.combo} {t.inRow}</p>}
         {c.failed && <p className="text-[15px] font-semibold">💔 {t.hearts}</p>}
       </div>
-      {c.gained > 0 && <span className="rounded-full bg-white px-3 py-1 text-lg font-bold text-hara-700">+{c.gained} XP</span>}
+      {c.gained > 0 && <span className="g-xp rounded-full bg-white px-3 py-1 text-lg font-bold text-genda-600">+{c.gained} XP</span>}
     </div>
   );
 }
@@ -132,9 +132,9 @@ function Done({ c, t, onLesson }) {
   return (
     <div className="relative overflow-hidden rounded-3xl bg-genda-100 p-6 text-center">
       <div className="confetti pointer-events-none absolute inset-0" aria-hidden>
-        {['🎉', '⭐', '🌾', '✨', '🎊', '⭐', '🌾', '✨'].map((e, i) => <span key={i} style={{ left: `${8 + i * 12}%`, animationDelay: `${i * 90}ms` }}>{e}</span>)}
+        {['🎉', '⭐', '🌾', '✨', '🎊', '🥕', '🌽', '⭐', '🎉', '✨', '🌾', '🍅', '🎊', '⭐', '🥔', '✨'].map((e, i) => <span key={i} style={{ left: `${3 + i * 6}%`, animationDelay: `${(i % 8) * 110}ms` }}>{e}</span>)}
       </div>
-      <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-white text-genda-600 shadow-sm" aria-hidden>{c.perfect ? <Trophy size={32} strokeWidth={1.75} /> : <Medal size={32} strokeWidth={1.75} />}</span>
+      <span className="g-trophy mx-auto grid h-16 w-16 place-items-center rounded-full bg-white text-genda-600 shadow-sm" aria-hidden>{c.perfect ? <Trophy size={32} strokeWidth={1.75} /> : <Medal size={32} strokeWidth={1.75} />}</span>
       <p className="mt-3 text-2xl font-semibold text-mitti-700">{t.done}</p>
       {c.perfect && <p className="text-lg font-semibold text-hara-700">{t.perfect}</p>}
       <p className="mt-1 text-[17px] text-mitti-600">{c.badge}</p>

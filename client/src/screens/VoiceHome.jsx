@@ -35,14 +35,13 @@ const SEVA = [
   { id: 'seekho', icon: '🎓', tone: 'lilac', hi: ['खेलो और सीखो', 'खेल, नए शब्द, इनाम'], en: ['Play & learn', 'Games, new words, rewards'] },
   { id: 'padho', icon: '📖', tone: 'sky', hi: ['पढ़ो-लिखो', 'पढ़कर सुनाओ, लिखकर दो'], en: ['Read & write', 'Read it to me, write it for me'] },
   { id: 'photo', icon: '📷', tone: 'paper', hi: ['फोटो दिखाओ', 'फसल या नोटिस'], en: ['Show a photo', 'Crop or notice'] },
-  { id: 'ask', icon: '💬', tone: 'paper', hi: ['कुछ भी पूछो', 'मौसम, भाव, सलाह'], en: ['Ask anything', 'Weather, prices, advice'] },
 ];
 const sevaText = (s, lang) => (lang === 'en' ? s.en : s.hi);
 
 function SevaTiles({ lang, mode, busy, onSection, onPhoto, onMic, onSpeak, onPadho }) {
   return (
     <section className="mt-10 w-full" aria-label={lang === 'en' ? 'What do you need?' : 'आपको क्या चाहिए?'}>
-      <p className="mb-3 text-center text-[15px] font-medium text-mitti-500">{lang === 'en' ? 'Or tap what you need' : 'या जो चाहिए, उसे दबाइए'}</p>
+      <p className="mb-3 text-center text-[17px] font-semibold text-mitti-700">{lang === 'en' ? 'What do you need?' : 'आपको क्या चाहिए?'}</p>
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
         {SEVA.map((x) => {
           const [name, sub] = sevaText(x, lang);
@@ -107,43 +106,8 @@ const ICON = {
   harvester: Wheat, tractor: Tractor, labour: HardHat, transport: Truck,
   weather: CloudSunRain, photo: Camera, grow: Sprout, price: TrendingUp, pmkisan: Wallet, insurance: ShieldCheck, loan: Banknote, disease: Leaf, helpline: Phone,
 };
+const QUICK = ['weather', 'price', 'pmkisan', 'disease', 'insurance', 'loan', 'grow', 'helpline'];
 const TONE = { sage: 'hara', butter: 'genda', blush: 'blush', sky: 'sky', lilac: 'lilac' };
-
-// The board: one tile per service, in a varied rhythm of heights and colours.
-const BOARD = [
-  { id: 'photo', group: 'expert', color: 'blush', size: 'tall' },
-  { id: 'harvester', group: 'book', color: 'sage', size: 'tall' },
-  { id: 'weather', group: 'know', color: 'sky', size: 'mid' },
-  { id: 'tractor', group: 'book', color: 'butter', size: 'short' },
-  { id: 'pmkisan', group: 'know', color: 'butter', size: 'mid' },
-  { id: 'labour', group: 'book', color: 'blush', size: 'mid' },
-  { id: 'price', group: 'know', color: 'lilac', size: 'short' },
-  { id: 'transport', group: 'book', color: 'sky', size: 'tall' },
-  { id: 'disease', group: 'expert', color: 'sage', size: 'mid' },
-  { id: 'insurance', group: 'know', color: 'blush', size: 'short' },
-  { id: 'loan', group: 'know', color: 'lilac', size: 'mid' },
-  { id: 'grow', group: 'know', color: 'sage', size: 'short' },
-  { id: 'helpline', group: 'expert', color: 'butter', size: 'short' },
-];
-
-function Tile({ label, sub, tag, icon, color, size, i, onClick, busy }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={busy}
-      style={{ animationDelay: `${120 + i * 60}ms` }}
-      className="tile-in group flex w-full items-start gap-3 rounded-2xl bg-white p-4 text-left ring-1 ring-paper-200 transition duration-300 hover:-translate-y-0.5 hover:shadow-md active:scale-[.98] disabled:opacity-50"
-    >
-      <Glyph icon={icon} tone={TONE[color]} />
-      <span className="min-w-0">
-        <span className="block text-[12px] font-medium text-mitti-500">{tag}</span>
-        <span className="block text-[16px] font-semibold leading-snug text-mitti-700">{label}</span>
-        {sub && <span className="mt-0.5 block text-[13px] leading-snug text-mitti-500">{sub}</span>}
-      </span>
-    </button>
-  );
-}
 
 // "Try saying…": one short phrase at a time, cycling through the languages the app understands.
 const MANY = ['hi', 'ta', 'hinglish', 'bn', 'te', 'mr', 'kn', 'gu', 'pa', 'or', 'en'].map((k) => SAMPLES[k].split(/[,،।.]/)[0].trim());
@@ -213,7 +177,7 @@ function VoiceMode({ lang, wispr, voice, onKit }) {
   );
 }
 
-export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhoto, send, busy, languages, more = [], speakLang = null, onLang, onSection, profile = null, askProfile = false, onProfile, onSpeak, onCheckFraud, translated = {}, wispr }) {
+export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhoto, send, busy, languages, more = [], speakLang = null, onLang, onSection, profile = null, askProfile = false, onProfile, rescue = null, onSpeak, onCheckFraud, translated = {}, wispr }) {
   const [padho, setPadho] = useState(false);
   const [kit, setKit] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -233,14 +197,7 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
     if (['harvester', 'tractor', 'transport'].includes(id)) return L('machines', id);
     return L('helpTopics', id);
   };
-  const tagOf = { book: t.bookHelp, know: t.findOut, expert: t.askExpert };
 
-  const third = lang === 'en' ? { key: 'ta', label: 'தமிழ்', text: SAMPLES.ta } : { key: 'en', label: 'English', text: SAMPLES.en };
-  const samples = [
-    { key: lang, label: languages.find((l) => l.code === lang)?.name || lang, text: SAMPLES[lang] },
-    { key: 'hinglish', label: 'Hinglish', text: SAMPLES.hinglish },
-    third,
-  ].filter((s) => s.text);
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -290,6 +247,16 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
         {!voice.listening && !voice.busy && <TrySaying lang={lang} />}
 
         {wispr && <VoiceMode lang={lang} wispr={wispr} voice={voice} onKit={() => { setPadho(false); setKit(true); scrollToPanel(); }} />}
+        {rescue && (
+          <button type="button" onClick={rescue.onOpen} className="rise mt-6 flex w-full max-w-xl items-center gap-3 rounded-[24px] bg-hara-600 p-4 text-left text-white shadow-lg shadow-hara-900/10">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/20"><Wheat size={22} strokeWidth={1.75} aria-hidden /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[16px] font-semibold leading-tight">{rescue.words.running}</span>
+              {rescue.booking && <span className="block text-[14px] text-white/85">{rescue.words.booked} {rescue.booking}</span>}
+            </span>
+            <span className="shrink-0 rounded-full bg-white px-4 py-2 text-[15px] font-semibold text-hara-700">{rescue.words.open} →</span>
+          </button>
+        )}
         <SevaTiles lang={lang} mode={padho ? 'padho' : session.mode} busy={busy} onSection={(id) => { setPadho(false); setKit(false); showAnswer(onSection(id)); }} onPhoto={onPhoto} onMic={onMic} onSpeak={onSpeak}
           onPadho={() => { setKit(false); setPadho(true); scrollToPanel(); }} />
         <div className="mt-8">
@@ -343,12 +310,20 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
       )}
 
 
-      {/* the board */}
-      <p className="mb-3 mt-12 text-center text-[15px] font-medium text-mitti-500">{lang === 'en' ? 'More help' : 'और मदद'}</p>
-      <section className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2 lg:grid-cols-3" aria-label={`${t.bookHelp}, ${t.findOut}, ${t.askExpert}`}>
-        {BOARD.map((b, i) => (
-          <Tile key={b.id} i={i} icon={ICON[b.id]} label={labelOf(b.id)} tag={tagOf[b.group]} color={b.color} size={b.size} busy={busy} onClick={() => (b.id === 'photo' ? onPhoto() : showAnswer(send(labelOf(b.id), 'tile')))} sub={b.id === 'photo' ? t.photoSub : null} />
-        ))}
+      {/* quick facts: one tap, one answer (booking is under फसल बचाओ above) */}
+      <section className="mt-12" aria-label={lang === 'en' ? 'Quick information' : 'जल्दी जानकारी'}>
+        <p className="mb-3 text-center text-[15px] font-medium text-mitti-500">{lang === 'en' ? 'Quick information, one tap' : 'जल्दी जानकारी, एक टैप में'}</p>
+        <div className="flex flex-wrap justify-center gap-2">
+          {QUICK.map((id) => {
+            const Icon = ICON[id];
+            return (
+              <button key={id} type="button" disabled={busy} onClick={() => showAnswer(send(labelOf(id), 'tile'))}
+                className="inline-flex items-center gap-2 rounded-full bg-white py-2 pl-2 pr-4 text-[16px] font-medium text-mitti-700 ring-1 ring-paper-200 transition hover:-translate-y-0.5 hover:ring-hara-500 active:scale-95 disabled:opacity-50">
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-paper-100 text-hara-700"><Icon size={17} strokeWidth={1.75} aria-hidden /></span>{labelOf(id)}
+              </button>
+            );
+          })}
+        </div>
       </section>
       <p className="mt-2 text-center text-[14px] text-mitti-500">{meta?.ai?.enabled ? t.aiOn : t.aiOff}</p>
 
@@ -394,7 +369,7 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
 
       {/* every service in one tap */}
       <section className="mt-12" aria-label={lang === 'en' ? 'Try in one tap' : 'एक टैप में आज़माइए'}>
-        <p className="mb-3 text-center text-[15px] font-medium text-mitti-500">{lang === 'en' ? 'No mic? Try any service in one tap' : 'माइक नहीं? किसी भी सेवा को एक टैप में आज़माइए'}</p>
+        <p className="mb-3 text-center text-[15px] font-medium text-mitti-500">{lang === 'en' ? 'Try an example in one tap' : 'एक टैप में उदाहरण आज़माइए'}</p>
         <div className="flex flex-wrap justify-center gap-2">
           {TRY.map((x) => (
             <button key={x.key} type="button" disabled={busy} onClick={() => showAnswer(send(lang === 'en' && x.enText ? x.enText : x.text, 'tile'))}
@@ -405,23 +380,6 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
         </div>
       </section>
 
-      {/* examples */}
-      <section className="mt-8">
-        <p className="mb-3 text-center text-[15px] font-medium text-mitti-500">{t.samples}</p>
-        <div className="grid gap-4 sm:grid-cols-3">
-          {samples.map((s) => (
-            <button
-              key={s.key}
-              disabled={busy}
-              onClick={() => showAnswer(send(s.text, 'tile'))}
-              className="rounded-[24px] bg-white p-4 text-left text-[15px] text-mitti-600 shadow-sm ring-1 ring-paper-200 transition hover:-translate-y-0.5 hover:shadow-md disabled:opacity-50"
-            >
-              <span className="mb-1 block text-[13px] font-semibold text-hara-600">{s.label}</span>
-              <span className="line-clamp-3">{s.text}</span>
-            </button>
-          ))}
-        </div>
-      </section>
 
       <p className="mt-10 text-center text-[15px]">
         <a href="/?tour=1" className="font-semibold text-hara-700 underline underline-offset-4 hover:text-hara-900">{lang === 'en' ? 'How to use the app' : 'ऐप कैसे चलाएं? गाइड देखें'}</a>

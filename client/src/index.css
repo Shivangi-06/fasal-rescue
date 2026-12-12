@@ -167,3 +167,39 @@ body {
 @keyframes ob-tap { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-6px, -6px); } }
 .ob-tap { animation: ob-tap 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .ob-in, .ob-pulse, .ob-tap { animation: none; } }
+
+/* tour scenes: words appear, bubbles pop, a tile glows when tapped, the harvester drives in */
+@keyframes ob-word { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.ob-word { opacity: 0; animation: ob-word .35s ease-out forwards; }
+@keyframes ob-pop { 0% { opacity: 0; transform: scale(.85) translateY(6px); } 70% { opacity: 1; transform: scale(1.04); } 100% { opacity: 1; transform: none; } }
+.ob-pop { opacity: 0; animation: ob-pop .45s cubic-bezier(.2,.7,.2,1) forwards; }
+@keyframes ob-glow { 0%, 40% { box-shadow: 0 0 0 0 rgba(94,127,99,0); } 55% { box-shadow: 0 0 0 4px rgba(94,127,99,.55); transform: scale(1.05); } 100% { box-shadow: 0 0 0 2px rgba(94,127,99,.4); transform: none; } }
+.ob-glow { animation: ob-glow 2.4s ease-out infinite; }
+@keyframes ob-tap2 { 0%, 30% { transform: translate(14px, 18px); } 50% { transform: translate(-30px, -10px) scale(.92); } 60%, 100% { transform: translate(-30px, -10px); } }
+.ob-tap2 { animation: ob-tap2 2.4s ease-in-out infinite; }
+@keyframes ob-drive { from { opacity: 1; transform: translateX(-110%); } to { opacity: 1; transform: translateX(0); } }
+.ob-drive { opacity: 0; animation: ob-drive 1.2s cubic-bezier(.2,.7,.2,1) forwards; }
+@media (prefers-reduced-motion: reduce) { .ob-word, .ob-pop, .ob-drive { animation: none; opacity: 1; } .ob-glow, .ob-tap2 { animation: none; } }
+
+/* games: a hop when right, a shake when wrong, XP pops, the flame flickers, stars land one by one */
+@keyframes g-hop { 0% { transform: translateY(0); } 30% { transform: translateY(-8px); } 60% { transform: translateY(0); } 80% { transform: translateY(-3px); } 100% { transform: none; } }
+.g-hop { animation: g-hop .5s ease-out; }
+@keyframes g-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-10px); } 40% { transform: translateX(9px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(4px); } }
+.g-shake { animation: g-shake .45s ease-in-out; }
+@keyframes g-xp { 0% { transform: scale(.4) translateY(8px); opacity: 0; } 60% { transform: scale(1.25) translateY(-4px); opacity: 1; } 100% { transform: none; opacity: 1; } }
+.g-xp { display: inline-block; animation: g-xp .55s cubic-bezier(.2,.7,.2,1); }
+@keyframes g-up { from { transform: translateY(100%); } to { transform: none; } }
+.g-up { animation: g-up .3s cubic-bezier(.2,.7,.2,1); }
+@keyframes g-heart { 0% { transform: scale(1.6); } 100% { transform: scale(1); } }
+.g-heart { animation: g-heart .4s ease-out; }
+@keyframes g-flame { 0%, 100% { transform: scale(1) rotate(-4deg); } 50% { transform: scale(1.18) rotate(4deg); } }
+.g-flame { animation: g-flame .7s ease-in-out infinite; }
+@keyframes g-pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.1); opacity: 1; } 100% { transform: none; } }
+.g-pop { animation: g-pop .35s ease-out; }
+@keyframes g-trophy { 0% { transform: scale(0) rotate(-20deg); } 60% { transform: scale(1.2) rotate(8deg); } 100% { transform: none; } }
+.g-trophy { animation: g-trophy .7s cubic-bezier(.2,.7,.2,1); }
+@keyframes g-star { 0% { transform: scale(0); opacity: 0; } 70% { transform: scale(1.35); opacity: 1; } 100% { transform: none; opacity: 1; } }
+.g-star { opacity: 0; animation: g-star .45s cubic-bezier(.2,.7,.2,1) forwards; }
+@keyframes g-bar { from { background-position: 0 0; } to { background-position: 40px 0; } }
+.g-bar { background-image: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%); background-size: 40px 100%; animation: g-bar 1.2s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .g-hop, .g-shake, .g-xp, .g-up, .g-heart, .g-flame, .g-pop, .g-trophy, .g-bar { animation: none; } .g-star { animation: none; opacity: 1; } }

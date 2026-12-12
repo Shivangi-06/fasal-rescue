@@ -1,16 +1,21 @@
-import { Globe, RotateCcw, UserRound, Volume2, VolumeX } from 'lucide-react';
+import { Globe, House, RotateCcw, UserRound, Volume2, VolumeX } from 'lucide-react';
 import Mark from './Mark.jsx';
 
 /** Quiet header: brand on the left, language and controls on the right. */
-export default function Header({ more = [], t, lang, languages, onLang, muted, onMute, onReset, onSwitchRole }) {
+export default function Header({ more = [], t, lang, languages, onLang, muted, onMute, onReset, onSwitchRole, onHome = null, homeLabel = 'होम' }) {
   const pill = 'inline-flex items-center gap-0.5 rounded-full bg-white px-2.5 py-2 sm:px-3 text-[15px] font-medium text-mitti-700 shadow-sm ring-1 ring-paper-200 hover:ring-hara-500';
   return (
     <header>
       <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-4 sm:gap-3 md:px-6">
-        <div className="flex min-w-0 items-center gap-2">
+        <button type="button" onClick={onHome || undefined} disabled={!onHome} aria-label={homeLabel} className="flex min-w-0 items-center gap-2 rounded-full disabled:cursor-default">
           <span className="shrink-0"><Mark size={34} /></span>
           <span className="hidden whitespace-nowrap text-base font-semibold text-mitti-700 min-[430px]:inline sm:text-lg">Bolo Kisan</span>
-        </div>
+        </button>
+        {onHome && (
+          <button type="button" onClick={onHome} className="inline-flex items-center gap-1.5 rounded-full bg-hara-600 px-3 py-2 text-[15px] font-semibold text-white shadow-sm hover:bg-hara-700">
+            <House size={17} strokeWidth={2} aria-hidden /><span>{homeLabel}</span>
+          </button>
+        )}
         <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
           <label className="relative flex items-center rounded-full bg-white pl-3 text-[15px] font-medium text-mitti-700 shadow-sm ring-1 ring-paper-200 hover:ring-hara-500">
             <Globe size={16} strokeWidth={1.75} className="hidden text-mitti-500 sm:inline" aria-hidden />

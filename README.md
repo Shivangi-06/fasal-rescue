@@ -111,6 +111,14 @@ Then the home greets him by name ("नमस्ते, रमेश जी · �
 - **Never a technical message.** Something the app cannot place (with no AI key) gets "यह बात मैं ठीक से समझ नहीं पाया", what it can do, and the free Kisan Call Centre number, not "AI key not set".
 - A greeting with a real need ("नमस्ते, कल बारिश है, हार्वेस्टर चाहिए") goes straight to the need.
 
+## Designed for a first-time farmer
+
+- **Always a way home.** Every rescue screen has a big "← होम पर जाएं" button and a green होम button in the header. Going home mid-rescue shows "आपका बचाव अनुरोध चल रहा है → देखें" to step back in.
+- **One clear set of choices.** The home has one services grid ("आपको क्या चाहिए?") and a row of quick-information chips; the duplicate board was removed.
+- **A first run that shows, not tells.** The farmer character waves hello, greets him by name as he types it, speaks the example sentence word by word, a hand taps a tile on a phone, and the harvester drives in after "हां".
+- **Games that feel like games.** A hop when right, a shake when wrong, XP that pops, a flickering combo flame, stars that land one by one, vegetable confetti, and a cheering farmer at the end.
+- **A mic that holds up.** If the first try hears silence it listens again; words heard before the browser stops are still sent; a quick second tap never breaks it.
+
 ## ❓ Ask anything: farmer help desk
 
 Besides the rescue flow, a farmer can ask everyday questions by voice in any of the 10 languages. A question asked in the middle of a booking is answered, and then the app repeats its pending question.

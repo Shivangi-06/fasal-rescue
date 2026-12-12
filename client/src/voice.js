@@ -27,7 +27,7 @@ export function useSpeechRecognition({ speechLang, onFinal, onError }) {
   const cbRef = useRef({ onFinal, onError });
   cbRef.current = { onFinal, onError };
 
-  const stop = useCallback(() => recRef.current?.stop(), []);
+  const stop = useCallback(() => { try { recRef.current?.stop(); } catch { /* not running */ } }, []);
 
   const start = useCallback(() => {
     if (!Recognition) {
@@ -35,40 +35,51 @@ export function useSpeechRecognition({ speechLang, onFinal, onError }) {
       return;
     }
     stopSpeaking();
-    recRef.current?.abort();
-    const rec = new Recognition();
-    rec.lang = speechLang || 'hi-IN';
-    rec.interimResults = true;
-    rec.continuous = false;
-    rec.maxAlternatives = 1;
-    finalRef.current = '';
-    rec.onresult = (e) => {
-      let finalText = '';
-      let interimText = '';
-      for (let i = 0; i < e.results.length; i++) {
-        const t = e.results[i][0].transcript;
-        if (e.results[i].isFinal) finalText += t;
-        else interimText += t;
+    // an old session still closing: detach it so its late "end" can't cut the new one short
+    const old = recRef.current;
+    if (old) { old.onend = null; old.onerror = null; old.onresult = null; try { old.abort(); } catch { /* already closed */ } }
+    let retried = false;
+    const open = () => {
+      const rec = new Recognition();
+      rec.lang = speechLang || 'hi-IN';
+      rec.interimResults = true;
+      rec.continuous = false;
+      rec.maxAlternatives = 1;
+      finalRef.current = '';
+      let heard = ''; // the last interim words, kept in case the browser ends before a final result
+      rec.onresult = (e) => {
+        let finalText = '';
+        let interimText = '';
+        for (let i = 0; i < e.results.length; i++) {
+          const t = e.results[i][0].transcript;
+          if (e.results[i].isFinal) finalText += t;
+          else interimText += t;
+        }
+        finalRef.current = finalText;
+        heard = (finalText + ' ' + interimText).trim();
+        setInterim(heard);
+      };
+      rec.onerror = (e) => {
+        // silence on the first try: listen once more instead of failing at once (farmers pause before speaking)
+        if (e.error === 'no-speech' && !retried) { retried = true; rec.onend = null; setTimeout(open, 150); return; }
+        if (e.error !== 'aborted') cbRef.current.onError?.(e.error);
+      };
+      rec.onend = () => {
+        setListening(false);
+        setInterim('');
+        const text = (finalRef.current || heard).trim();
+        if (text) cbRef.current.onFinal?.(text);
+      };
+      recRef.current = rec;
+      try {
+        rec.start();
+        setListening(true);
+      } catch {
+        // started too soon after the last one closed: one more try a moment later
+        setTimeout(() => { try { rec.start(); setListening(true); } catch { cbRef.current.onError?.('default'); } }, 250);
       }
-      finalRef.current = finalText;
-      setInterim((finalText + ' ' + interimText).trim());
     };
-    rec.onerror = (e) => {
-      if (e.error !== 'aborted') cbRef.current.onError?.(e.error);
-    };
-    rec.onend = () => {
-      setListening(false);
-      setInterim('');
-      const text = finalRef.current.trim();
-      if (text) cbRef.current.onFinal?.(text);
-    };
-    recRef.current = rec;
-    try {
-      rec.start();
-      setListening(true);
-    } catch {
-      cbRef.current.onError?.('default');
-    }
+    if (old) setTimeout(open, 120); else open();
   }, [speechLang]);
 
   useEffect(() => () => recRef.current?.abort(), []);
