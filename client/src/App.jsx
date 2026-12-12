@@ -308,6 +308,8 @@ export default function App({ onSwitchRole, onLogout }) {
 
   const voice = useVoiceInput({ wispr: !!meta?.wispr?.enabled && !wisprOff && wisprHears, lang: voiceLang, speechLang: speechCode, app: 'farmer', onFinal: send, onError: onVoiceError });
   voiceRef.current = voice;
+  const pageLang = session?.lang;
+  useEffect(() => { if (pageLang) document.documentElement.lang = pageLang; }, [pageLang]);
   // a new rescue step (review, plan, booked) brings its screen back
   const stageNow = session?.stage;
   useEffect(() => { setAtHome(false); }, [stageNow]);

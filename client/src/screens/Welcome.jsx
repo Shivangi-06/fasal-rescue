@@ -228,6 +228,7 @@ export default function Welcome({ onDone, tourOnly = false }) {
   const say = useSpeaker(lang, sound);
   const dict = useDictate(lang);
   const heading = useRef(null);
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
 
   const TOUR = ['t1', 't2', 't3', 't4'];
   const total = tourOnly ? 4 : 7;
