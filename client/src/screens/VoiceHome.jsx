@@ -3,13 +3,12 @@ import { SAMPLES } from '../i18n.js';
 import FarmerSays from '../components/Farmer.jsx';
 import Crops from '../components/Crops.jsx';
 import HeroScene from '../components/HeroScene.jsx';
-import WisprFlow from '../components/WisprFlow.jsx';
 import SectionCard from '../components/SectionCards.jsx';
 import PadhoLikho from '../components/PadhoLikho.jsx';
 import WisprKit from '../components/WisprKit.jsx';
-import { wisprKey } from '../wisprMode.js';
+import { wisprSteps, wisprKey, focusSpeakingBar } from '../wisprMode.js';
 import { Glyph, SECTION_ICON, TRY_ICON } from '../ui/icons.jsx';
-import { AudioLines, Wheat, Tractor, HardHat, Truck, CloudSunRain, Camera, Sprout, TrendingUp, Wallet, ShieldCheck, Banknote, Leaf, Phone } from 'lucide-react';
+import { AudioLines, Mic, Wheat, Tractor, HardHat, Truck, CloudSunRain, Camera, Sprout, TrendingUp, Wallet, ShieldCheck, Banknote, Leaf, Phone } from 'lucide-react';
 
 // The farmer's one-stop desk: big pictures for people who don't read. Each speaks
 // its name when tapped, then the farmer just talks.
@@ -168,28 +167,47 @@ function TrySaying({ lang }) {
   );
 }
 
-function WisprModeCard({ lang, wispr, onKit }) {
+// How will you speak? The phone or laptop mic, or Wispr Flow if it is installed there.
+function VoiceMode({ lang, wispr, voice, onKit }) {
   const en = lang === 'en';
+  const pick = (on) => {
+    wispr.set(on);
+    // Wispr Flow types where the cursor is: put it in the speaking bar (on a phone this opens the keyboard)
+    if (on) requestAnimationFrame(() => focusSpeakingBar());
+  };
+  const Opt = ({ on, icon, title, sub }) => (
+    <button type="button" role="radio" aria-checked={wispr.on === on} onClick={() => pick(on)}
+      className={`flex flex-1 items-center gap-3 rounded-2xl p-3 text-left ring-1 transition ${wispr.on === on ? (on ? 'bg-lilac-600 text-white ring-lilac-600' : 'bg-hara-600 text-white ring-hara-600') : 'bg-white text-mitti-700 ring-paper-200 hover:ring-hara-500'}`}>
+      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${wispr.on === on ? 'bg-white/20' : on ? 'bg-lilac-100 text-lilac-600' : 'bg-hara-100 text-hara-700'}`} aria-hidden>{icon}</span>
+      <span className="min-w-0">
+        <span className="block text-[16px] font-semibold leading-tight">{title}</span>
+        <span className={`block text-[13px] leading-snug ${wispr.on === on ? 'text-white/85' : 'text-mitti-500'}`}>{sub}</span>
+      </span>
+    </button>
+  );
   return (
-    <div className={`mt-6 w-full max-w-xl rounded-[24px] p-4 text-left ring-1 transition ${wispr.on ? 'bg-lilac-600 text-white ring-lilac-600' : 'bg-white ring-paper-200'}`}>
-      <div className="flex items-center gap-3">
-        <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl ${wispr.on ? 'bg-white/20 text-white' : 'bg-lilac-100 text-lilac-600'}`} aria-hidden><AudioLines size={22} strokeWidth={1.75} /></span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[16px] font-semibold leading-tight">{en ? 'Wispr Flow mode' : 'Wispr Flow मोड'}</p>
-          <p className={`text-[14px] leading-snug ${wispr.on ? 'text-white/85' : 'text-mitti-500'}`}>
-            {wispr.on ? `${wisprKey(lang)}. ${en ? 'It sends by itself.' : 'अपने-आप चला जाएगा।'}` : en ? 'Have Wispr Flow on this phone or laptop? Make it the mic for everything.' : 'इस फोन या लैपटॉप पर Wispr Flow है? हर काम का माइक उसे बनाइए।'}
-          </p>
-        </div>
-        <button type="button" role="switch" aria-checked={wispr.on} onClick={() => wispr.set(!wispr.on)} aria-label={en ? 'Wispr Flow mode' : 'Wispr Flow मोड'}
-          className={`relative h-8 w-14 shrink-0 rounded-full transition ${wispr.on ? 'bg-white' : 'bg-paper-200'}`}>
-          <span className={`absolute top-1 h-6 w-6 rounded-full transition-all ${wispr.on ? 'left-7 bg-lilac-600' : 'left-1 bg-white shadow'}`} />
-        </button>
+    <div className="mt-6 w-full max-w-xl text-left">
+      <p className="mb-2 text-center text-[15px] font-medium text-mitti-500">{en ? 'How will you speak?' : 'आप कैसे बोलेंगे?'}</p>
+      <div role="radiogroup" aria-label={en ? 'How will you speak?' : 'आप कैसे बोलेंगे?'} className="flex flex-col gap-2 sm:flex-row">
+        <Opt on={false} icon={<Mic size={20} strokeWidth={1.75} />} title={en ? 'Mic' : 'माइक'} sub={voice.supported ? (en ? "This phone or laptop's mic" : 'इसी फ़ोन या लैपटॉप का माइक') : (en ? 'Not in this browser: type, or use Wispr Flow' : 'इस ब्राउज़र में नहीं: लिखिए या Wispr Flow चुनिए')} />
+        <Opt on icon={<AudioLines size={20} strokeWidth={1.75} />} title="Wispr Flow" sub={en ? 'If Wispr Flow is on this phone or laptop' : 'अगर इस फ़ोन या लैपटॉप में Wispr Flow है'} />
       </div>
-      <button type="button" onClick={onKit} className={`mt-3 w-full rounded-full px-4 py-2 text-[15px] font-semibold ${wispr.on ? 'bg-white text-lilac-600' : 'bg-lilac-100 text-mitti-700'}`}>
-        {en ? 'Open the Wispr Flow kit: dictionary, snippets, Command Mode, Whisper Mode…' : 'Wispr Flow किट खोलें: डिक्शनरी, स्निपेट, Command Mode, Whisper Mode…'}
-      </button>
-      {wispr.on && wispr.count > 0 && (
-        <p className="mt-2 text-[14px] text-white/85">{en ? `Requests spoken through Wispr Flow on this device: ${wispr.count}` : `इस डिवाइस पर Wispr Flow से बोले गए अनुरोध: ${wispr.count}`}</p>
+      {!wispr.on && (
+        <p className="mt-2 text-center"><button type="button" onClick={onKit} className="text-[14px] font-semibold text-lilac-600 underline underline-offset-4">{en ? 'Wispr Flow kit' : 'Wispr Flow किट'}</button></p>
+      )}
+      {wispr.on && (
+        <div className="rise mt-3 rounded-2xl bg-lilac-100 p-4 text-mitti-700 ring-1 ring-lilac-600/20">
+          <ol className="space-y-1.5 text-[15px] leading-snug">
+            {wisprSteps(lang).map((x, i) => (
+              <li key={i} className="flex gap-2"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-lilac-600 text-[12px] font-bold text-white">{i + 1}</span><span>{x}</span></li>
+            ))}
+          </ol>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={() => focusSpeakingBar()} className="rounded-full bg-lilac-600 px-4 py-2 text-[15px] font-semibold text-white">{en ? 'Start speaking' : 'बोलना शुरू करें'}</button>
+            <button type="button" onClick={onKit} className="rounded-full bg-white px-4 py-2 text-[15px] font-semibold text-lilac-600 ring-1 ring-lilac-600/30">{en ? 'Wispr Flow kit' : 'Wispr Flow किट'}</button>
+          </div>
+          {wispr.count > 0 && <p className="mt-2 text-[13px] text-mitti-500">{en ? `Spoken through Wispr Flow on this device: ${wispr.count}` : `इस डिवाइस पर Wispr Flow से बोले गए अनुरोध: ${wispr.count}`}</p>}
+        </div>
       )}
     </div>
   );
@@ -269,9 +287,9 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
         <p className="mt-1 max-w-md text-mitti-500" aria-live="polite">{voice.listening && voice.interim ? `“${voice.interim}”` : t.micHint}</p>
         {!voice.listening && !voice.busy && <TrySaying lang={lang} />}
 
+        {wispr && <VoiceMode lang={lang} wispr={wispr} voice={voice} onKit={() => { setPadho(false); setKit(true); scrollToPanel(); }} />}
         <SevaTiles lang={lang} mode={padho ? 'padho' : session.mode} busy={busy} onSection={(id) => { setPadho(false); setKit(false); onSection(id); }} onPhoto={onPhoto} onMic={onMic} onSpeak={onSpeak}
           onPadho={() => { setKit(false); setPadho(true); scrollToPanel(); }} />
-        {wispr && <WisprModeCard lang={lang} wispr={wispr} onKit={() => { setPadho(false); setKit(true); scrollToPanel(); }} />}
         <div className="mt-8">
           <FarmerSays lang={lang} />
         </div>
@@ -316,14 +334,12 @@ export default function VoiceHome({ t, lang, session, meta, voice, onMic, onPhot
           {last.card && last.card.type !== 'services' && <div className="mt-5"><SectionCard card={last.card} lang={lang === 'en' ? 'en' : 'hi'} userLang={speakLang || lang} onSpeak={onSpeak} send={send} /></div>}
           {last.mode && (
             <p className="mt-5 flex items-center gap-2 rounded-2xl bg-hara-100 px-4 py-3 text-[16px] font-semibold text-hara-800">
-              <span aria-hidden>🎙️</span>{lang === 'en' ? 'Tap the mic and keep talking.' : 'माइक दबाइए और बोलते रहिए।'}
+              <span aria-hidden>🎙️</span>{wispr?.on ? `${lang === 'en' ? 'Keep talking with Wispr Flow' : 'Wispr Flow से बोलते रहिए'}: ${wisprKey(lang)}` : lang === 'en' ? 'Tap the mic and keep talking.' : 'माइक दबाइए और बोलते रहिए।'}
             </p>
           )}
         </div>
       )}
 
-      {/* Wispr Flow: dictate instead of typing */}
-      <WisprFlow lang={lang} />
 
       {/* the board */}
       <p className="mb-3 mt-12 text-center text-[15px] font-medium text-mitti-500">{lang === 'en' ? 'More help' : 'और मदद'}</p>

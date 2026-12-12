@@ -84,7 +84,6 @@ API: `GET /api/provider/roster`, `GET /api/provider/:id/jobs` (polled; marks the
 - **Kisan Kaka:** a friendly farmer in a pagdi (drawn in SVG) who waves, blinks and shares a farming saying in the farmer's language every few seconds, such as *"जैसा बोओगे, वैसा काटोगे"* or *"बारिश से पहले कटाई, फसल की भलाई"*.
 - **Board:** a masonry grid of rounded pastel tiles (*Book help*: harvester, tractor, labour, transport; *Find out*: weather, mandi prices, PM-KISAN, insurance, KCC loan; *Ask an expert*: crop disease, helpline). The tiles float in once on load and lift on hover. Tapping a tile "says" the words, so tapping and speaking take the same path.
 - **Speaking bar:** a white floating pill with a sage mic and auto-send for Wispr Flow dictation.
-- **“Life made easier with Wispr Flow”:** a home-screen section, in all 10 languages, showing farmers how to dictate (hold Ctrl + Win on Windows, fn on Mac). Its **Try it now** button readies the speaking bar so the next Wispr Flow dictation lands there and sends itself.
 
 | Name | Hex | Used for |
 |---|---|---|
@@ -242,9 +241,10 @@ Fasal Rescue takes every language on Wispr Flow's list (`server/src/lang/wispr-l
 
 ## Wispr Flow mode: built on top of Wispr Flow
 
-Fasal Rescue treats **Wispr Flow as its voice layer**. Turn on the **Wispr Flow mode** switch on the home screen (it is remembered on the device). Then:
+Bolo Kisan treats **Wispr Flow as its voice layer**. Right under the big mic the farmer picks **how he will speak**: **Mic** (the phone or laptop's own mic) or **Wispr Flow** (if Wispr Flow is installed there). The choice is remembered on the device. With Wispr Flow:
 
-- the big mic turns purple and hands over to Wispr Flow: it puts the cursor in the speaking bar and shows the right key for the device (Windows: hold Ctrl + Win, Mac: hold fn, Android: the Wispr Flow bubble, iPhone: the Wispr Flow keyboard)
+- the cursor goes into the speaking bar (on a phone this opens the keyboard), because Wispr Flow types wherever the cursor is
+- the steps for that device are shown, as Wispr Flow's own docs describe them: Windows: hold Ctrl + Win (hands-free: Ctrl + Win + Space; nothing typed: Alt + Shift + Z pastes the last dictation); Mac: hold fn (hands-free: fn + Space; Ctrl + Cmd + V pastes); iPhone: switch to the Flow keyboard with 🌐 and tap its mic; Android: tap or hold the Flow Bubble above the keyboard
 - the user speaks; Wispr Flow types the clean phrase in one go; the app sends it by itself after a short pause
 - the message is marked **🟣 Wispr Flow** (a typed message is not), and the home screen counts requests spoken through Wispr Flow on that device
 - Wispr Flow is the input; Fasal Rescue reads back what it understood (crop, land, deadline, amounts) before it books, files or writes anything
