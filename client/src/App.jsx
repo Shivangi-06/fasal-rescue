@@ -497,7 +497,7 @@ export default function App({ onSwitchRole, onLogout }) {
 
       {tab === 'home' && <Composer
         lift
-        micHidden={screen === 'home' && !voice.listening}
+        micHidden={false}
         wisprOn={wispr.on}
         lang={lang}
         t={t}
