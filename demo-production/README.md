@@ -4,7 +4,7 @@ Two videos, recorded from the **real running app** (no generated screenshots), w
 
 | File | Length | What it covers |
 |---|---|---|
-| `out/Bolo-Kisan-Finale-Demo.mp4` | 2:58 | Story → first screen → Sunil speaks → correction → deadline-aware matching → booking with Ramesh (split screen) → Meena (no double booking) → cancellation and backup → evidence → close |
+| `out/Bolo-Kisan-Finale-Demo.mp4` | 2:59 | **v2, motion-designed:** illustrated storm opening, animated character cards, spoken words → structured fields, ranking motion graphic, animated phone-to-phone messages, cancellation → backup timeline, evidence counters, village ecosystem ending, sound effects (synthesised). Same real recordings and voices as v1. Previous version kept as `Bolo-Kisan-Finale-Demo-v1.mp4` (2:58): story → first screen → Sunil speaks → correction → deadline-aware matching → booking with Ramesh (split screen) → Meena (no double booking) → cancellation and backup → evidence → close |
 | `out/Bolo-Kisan-Complete-Walkthrough.mp4` | ~8 min | Everything above, plus onboarding, desktop layout, Wispr Flow cleanup (illustrated), multi-need rescue, voice cancellation, Kisan Mitra multi-farmer, schemes, fraud, MSP, camera, insurance, application writer, account book, health, crop guide, KCC, learning, languages and layered speech, profile and data deletion, impact/QR/story pages |
 
 Subtitles: the `.srt` next to each MP4 (English narration; Hindi lines with an English translation). They are also burnt into the video.
@@ -49,6 +49,7 @@ Paths under `/home/claude/vid` are the working folders used to make these files;
 
 - `record/harness.py`: screencast capture, fonts, silent voice stand-in. `record/finale.py`, `record/walkthrough.py`: the journeys.
 - `narration/*.json`: every line (who, text). `narration/synth.py`: Kokoro synthesis. `audio/`: the generated lines (mp3).
+- `edit/motion.py`, `edit/story_finale2.py`: the v2 motion renderer (HTML stage per scene, real frames swapped in by time, filmed at 30 fps) and its storyboard; `edit/sfx/`: synthesised sound effects. `python3 story_finale2.py preview` renders three stills per scene for review.
 - `edit/cards.py`: backgrounds and cards (HTML → PNG). `edit/frames.py`: frames → constant-fps clips. `edit/build.py`: scenes, audio placement (no two voices overlap), subtitles, music, export. `edit/story_*.py`: the two storyboards.
 - `recordings/`: the original screen recordings as MP4, one per camera.
 - `out/`: final MP4s, SRTs, thumbnail.

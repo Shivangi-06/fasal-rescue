@@ -1,190 +1,190 @@
 1
-00:00:03,500 --> 00:00:05,112
+00:00:00,900 --> 00:00:02,512
 Four months of hard work.
 
 2
-00:00:05,162 --> 00:00:06,509
+00:00:02,562 --> 00:00:03,909
 One night to save it.
 
 3
-00:00:06,559 --> 00:00:08,703
+00:00:03,959 --> 00:00:06,104
 For Sunil, a farmer in Jharkhand,
 
 4
-00:00:08,753 --> 00:00:13,026
+00:00:06,154 --> 00:00:10,426
 an approaching storm could put an entire season's income at risk.
 
 5
-00:00:13,076 --> 00:00:16,218
+00:00:10,476 --> 00:00:13,618
 He doesn't need another complicated application.
 
 6
-00:00:16,268 --> 00:00:19,410
+00:00:13,668 --> 00:00:16,810
 He needs someone to listen, understand, and act.
 
 7
-00:00:19,460 --> 00:00:20,474
+00:00:16,860 --> 00:00:17,874
 Meet Bolo Kisan.
 
 8
-00:00:21,424 --> 00:00:26,194
+00:00:23,624 --> 00:00:28,394
 Bolo Kisan began as Fasal Rescue, one button for a harvest emergency,
 
 9
-00:00:26,244 --> 00:00:30,664
+00:00:28,444 --> 00:00:32,864
 and grew to connect farmers, machine owners and village helpers.
 
 10
-00:00:30,714 --> 00:00:33,598
+00:00:32,914 --> 00:00:35,798
 It starts silent, in ten Indian languages.
 
 11
-00:00:34,769 --> 00:00:41,311
+00:00:36,969 --> 00:00:43,511
 Sunil: कल सुबह भारी बारिश है, मेरा दो एकड़ गेहूं कांके में खड़ा है, हार्वेस्टर चाहिए कल तक।
 Heavy rain tomorrow morning. My two acres of wheat stand in Kanke. I need a harvester by tomorrow.
 
 12
-00:00:43,711 --> 00:00:46,098
+00:00:45,911 --> 00:00:48,298
 Wispr Flow turns speech into text.
 
 13
-00:00:46,148 --> 00:00:48,894
+00:00:48,348 --> 00:00:51,094
 Bolo Kisan turns that text into action:
 
 14
-00:00:48,944 --> 00:00:54,413
+00:00:51,144 --> 00:00:56,613
 crop, land, village, machine and deadline, read back before anything happens.
 
 15
-00:00:55,663 --> 00:00:57,384
+00:00:57,863 --> 00:00:59,584
 Sunil: दो नहीं, तीन एकड़ है।
 Not two, it is three acres.
 
 16
-00:00:59,934 --> 00:01:02,108
+00:01:02,134 --> 00:01:04,308
 One field changes, by voice.
 
 17
-00:01:02,158 --> 00:01:03,617
+00:01:04,358 --> 00:01:05,817
 Nothing is retyped.
 
 18
-00:01:04,567 --> 00:01:05,605
+00:01:06,767 --> 00:01:07,805
 Sunil: हां, सही है।
 Yes, that is right.
 
 19
-00:01:08,755 --> 00:01:11,251
+00:01:10,955 --> 00:01:13,451
 Now it checks every harvester, in order.
 
 20
-00:01:11,301 --> 00:01:13,287
+00:01:13,501 --> 00:01:15,487
 Can they finish before the rain?
 
 21
-00:01:13,337 --> 00:01:15,133
+00:01:15,537 --> 00:01:17,333
 Are they available right now?
 
 22
-00:01:15,183 --> 00:01:16,278
+00:01:17,383 --> 00:01:18,478
 Who arrives first?
 
 23
-00:01:16,328 --> 00:01:17,997
+00:01:18,528 --> 00:01:20,197
 Only then, who is cheapest.
 
 24
-00:01:18,047 --> 00:01:20,033
+00:01:20,247 --> 00:01:22,233
 And it says why it chose Ramesh.
 
 25
-00:01:21,283 --> 00:01:22,769
+00:01:23,483 --> 00:01:24,969
 Sunil: हां, कन्फर्म कर दो।
 Yes, confirm it.
 
 26
-00:01:30,596 --> 00:01:31,826
+00:01:32,796 --> 00:01:34,026
 Ramesh: हां, आ रहा हूं।
 Yes, I am coming.
 
 27
-00:01:33,176 --> 00:01:36,981
+00:01:35,376 --> 00:01:39,181
 Ramesh gets the job on his phone, and answers by voice.
 
 28
-00:01:37,031 --> 00:01:38,523
+00:01:39,231 --> 00:01:40,723
 Sunil sees it at once.
 
 29
-00:01:39,773 --> 00:01:43,606
+00:01:41,973 --> 00:01:45,806
 Meena: रामू जी, कांके, धान तीन एकड़, कल तक हार्वेस्टर चाहिए।
 Ramu ji, Kanke, three acres of paddy, needs a harvester by tomorrow.
 
 30
-00:01:47,057 --> 00:01:51,182
+00:01:49,257 --> 00:01:53,382
 Meena, a Kisan Mitra, books for another farmer from her desk.
 
 31
-00:01:51,232 --> 00:01:54,879
+00:01:53,432 --> 00:01:57,079
 Ramesh is already taken, so he is never offered twice.
 
 32
-00:02:05,467 --> 00:02:07,060
+00:02:07,667 --> 00:02:09,260
 Sunil: हां, बैकअप भेज दो।
 Yes, send the backup.
 
 33
-00:02:08,210 --> 00:02:10,893
+00:02:10,410 --> 00:02:13,093
 Real life doesn't always follow a plan.
 
 34
-00:02:10,943 --> 00:02:15,588
+00:02:13,143 --> 00:02:17,788
 When a provider cancels, Bolo Kisan finds another available option,
 
 35
-00:02:15,638 --> 00:02:19,723
+00:02:17,838 --> 00:02:21,923
 explains the change, and asks the farmer before proceeding.
 
 36
-00:02:20,973 --> 00:02:23,530
+00:02:23,173 --> 00:02:25,730
 Underneath is our own language engine,
 
 37
-00:02:23,580 --> 00:02:26,413
+00:02:25,780 --> 00:02:28,613
 with deadline-aware matching and recovery,
 
 38
-00:02:26,463 --> 00:02:29,981
+00:02:28,663 --> 00:02:32,181
 checked by a hundred and forty-five automated tests.
 
 39
-00:02:30,031 --> 00:02:32,315
+00:02:32,231 --> 00:02:34,515
 The core rescue needs no paid A.I.
 
 40
-00:02:33,365 --> 00:02:37,180
+00:02:35,565 --> 00:02:39,380
 We started with one farmer, one storm and one urgent request.
 
 41
-00:02:37,230 --> 00:02:39,272
+00:02:39,430 --> 00:02:41,472
 Today, Bolo Kisan brings farmers,
 
 42
-00:02:39,322 --> 00:02:44,151
+00:02:41,522 --> 00:02:46,351
 service providers and village helpers together through something they already
 
 43
-00:02:44,201 --> 00:02:45,165
+00:02:46,401 --> 00:02:47,365
 know how to use:
 
 44
-00:02:45,215 --> 00:02:45,926
+00:02:47,415 --> 00:02:48,126
 their voice.
 
 45
-00:02:45,976 --> 00:02:49,601
+00:02:48,176 --> 00:02:51,801
 Because India doesn't need to learn how to use technology.
 
 46
-00:02:49,651 --> 00:02:52,707
+00:02:51,851 --> 00:02:54,907
 Technology needs to learn how to listen to India.
