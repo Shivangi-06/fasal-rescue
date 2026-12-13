@@ -23,7 +23,9 @@ def opening(D):
                      for (x, y, h, w, c) in [((i * 23 + (j * 11) % 23) % 1960 - 20, 1080 - j * 46, 120 + (i * 7 + j * 13) % 60, 3 + (j % 2), ['#C9962F', '#D9AA45', '#B98426'][(i + j) % 3]) for j in range(5) for i in range(86)])
     clouds = ''.join(f"<ellipse cx='{x}' cy='{y}' rx='{rx}' ry='{ry}' fill='{c}'/>" for x, y, rx, ry, c in
                      [(300, 160, 420, 120, '#3d4a46'), (760, 120, 520, 140, '#34413d'), (1250, 170, 480, 120, '#3a4743'), (1700, 130, 500, 130, '#323e3a'), (520, 250, 380, 90, '#46534e'), (1450, 260, 420, 95, '#44514c')])
-    rain = ''.join(f"<line class='drop' x1='{(i * 97) % 1960}' y1='{(i * 53) % 1080}' x2='{(i * 97) % 1960 - 14}' y2='{(i * 53) % 1080 + 46}' stroke='#cfe0e8' stroke-width='2' opacity='.55'/>" for i in range(220))
+    import random; rnd = random.Random(7)
+    drops = [(rnd.uniform(-40, 1980), rnd.uniform(-340, 1080), rnd.uniform(30, 58), rnd.uniform(.25, .6)) for _ in range(320)]
+    rain = ''.join(f"<line class='drop' x1='{x:.0f}' y1='{y:.0f}' x2='{x - L * .28:.0f}' y2='{y + L:.0f}' stroke='#cfe0e8' stroke-width='2' opacity='{o:.2f}'/>" for x, y, L, o in drops)
     body = f"""
     <svg id='land' class='abs' viewBox='0 0 1920 1080' width='1920' height='1080' style='transform-origin:62% 70%'>
       <defs><linearGradient id='sky' x1='0' y1='0' x2='0' y2='1'><stop id='s1' offset='0' stop-color='#2c4a5c'/><stop id='s2' offset='.62' stop-color='#d99b52'/><stop id='s3' offset='1' stop-color='#f0c983'/></linearGradient></defs>
@@ -59,7 +61,7 @@ def opening(D):
       const fl = (x)=>Math.max(0,1-Math.abs(t-x)/.09);
       $('#flash').setAttribute('opacity', .55*fl(8.3)+.35*fl(8.55)+.5*fl(13.1));
       const r=clamp((t-9.4)/1.5); $('#rain').setAttribute('opacity',r*.9);
-      $('#rain').setAttribute('transform',`translate(${(t*-160)%60} ${(t*900)%90})`);
+      $('#rain').setAttribute('transform',`translate(${-((t*250)%70)} ${(t*900)%240})`);
       const wind=.6+1.8*storm;
       for(const el of $$('#wheat [data-sway]')){ const ph=parseFloat(el.dataset.sway)*6.28; const a=Math.sin(t*1.7+ph)*wind*2.2;
         const x=parseFloat(el.getAttribute('x1')||el.getAttribute('cx')); const y=1080; el.setAttribute('transform',`rotate(${a} ${x} ${y})`); }
