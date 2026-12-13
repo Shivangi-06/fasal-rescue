@@ -122,7 +122,7 @@ export default {
     neg: ['nahi', 'nahin', 'nai', 'nhi', 'mat', 'bina', 'नहीं', 'नही', 'मत', 'बिना'],
     only: ['sirf', 'keval', 'kewal', 'bas', 'सिर्फ', 'केवल', 'बस'],
     notFound: ['mil', 'mila', 'mili', 'milta', 'milti', 'milega', 'aa', 'aaya', 'aayi', 'मिल', 'मिला', 'मिली', 'मिलती', 'मिलता', 'आ', 'hai', 'है', 'ho', 'हो'],
-    villageMarkers: ['gaon', 'gaanv', 'gav', 'gaav', 'gram', 'गांव', 'गाव', 'ग्राम'],
+    villageMarkers: ['gaon', 'gaanv', 'gav', 'gaav', 'gram', 'गांव', 'गाव', 'ग्राम', 'जिला', 'जिले', 'ज़िला', 'ज़िले', 'zila', 'zile', 'jila', 'jile', 'tehsil', 'तहसील', 'block', 'ब्लॉक', 'शहर', 'shahar', 'कस्बा', 'kasba'],
     stop: ['mera', 'meri', 'mere', 'hamara', 'hamari', 'hai', 'ka', 'ki', 'ke', 'se', 'me', 'mein', 'naam', 'hoon', 'hun', 'मेरा', 'मेरी', 'हमारा', 'है', 'का', 'की', 'के', 'से', 'में', 'नाम', 'हूं'],
     both: ['dono', 'दोनों'],
     status: ['sthiti', 'kahan', 'kab', 'स्थिति', 'कहां', 'कब'],

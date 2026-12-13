@@ -88,3 +88,6 @@ We add many needs in one sentence, ranking by who beats the deadline, live farme
 
 **20. What would you do in the next 90 days?**
 **One district pilot in the next wheat harvest:** onboard real machine owners through one FPO, measure bookings that finish before the deadline, test voices on the phones farmers actually own, and move to a shared database.
+
+**21. Does it only work in Kanke?**
+**No. Booking works for any place in India.** A farmer can say "Nashik mein", "गोंडा जिले में" or "रामपुर गांव में", or share their location. In our five pilot villages near Ranchi we use a sample network of 20 providers. Everywhere else the app simulates a local network so the whole flow can be shown. Real providers come with the pilot. The read-back shows the place, so a wrong one is corrected by voice.

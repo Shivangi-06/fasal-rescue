@@ -150,3 +150,15 @@ test('weather uses the village saved in the profile, even with no rescue under w
     server.close();
   }
 });
+
+test('any place in India: said with में / mein, जिले, or city, mid-sentence', () => {
+  assert.equal(ex('कल बारिश है, 2 एकड़ गेहूं रामपुर में, हार्वेस्टर चाहिए कल तक').villageUnknown, 'रामपुर');
+  assert.equal(ex('Nashik mein 3 acre gehun hai, harvester chahiye').villageUnknown, 'nashik');
+  assert.equal(ex('गोंडा जिले में धान खड़ा है').villageUnknown, 'गोंडा');
+  assert.equal(ex('पटना शहर के पास 2 एकड़ गेहूं है').villageUnknown, 'पटना');
+  // not places
+  for (const t of ['खेत में पानी भर गया', 'दो दिन में हार्वेस्टर चाहिए', 'बैंक खाते में पैसे नहीं आए', 'मेरे घर में कोई नहीं है', 'रात में बारिश होगी', 'हफ्ते में दो बार दवा डालें'])
+    assert.equal(ex(t).villageUnknown, undefined, t);
+  // pilot villages still win
+  assert.equal(ex('कांके में 2 एकड़ गेहूं').village, 'kanke');
+});

@@ -223,6 +223,15 @@ const OTHER_PLACES = new Map([
   ['chaibasa', 'चाईबासा'], ['चाईबासा', 'चाईबासा'], ['koderma', 'कोडरमा'], ['कोडरमा', 'कोडरमा'], ['garhwa', 'गढ़वा'], ['गढवा', 'गढ़वा'],
   ['pakur', 'पाकुड़'], ['sahibganj', 'साहिबगंज'], ['godda', 'गोड्डा'], ['jamtara', 'जामताड़ा'], ['saraikela', 'सरायकेला'],
 ].map(([k, v]) => [normalize(k), v]));
+const PLACE_POST = new Set(['में', 'मे', 'mein', 'mei', 'mai'].map(normalize));
+const NOT_PLACE = new Set(['खेत', 'खेतों', 'khet', 'घर', 'ghar', 'मंडी', 'mandi', 'बाजार', 'बाज़ार', 'bazar', 'bazaar', 'रात', 'raat', 'दिन', 'दिनों', 'din', 'हफ्ते', 'हफ़्ते', 'hafte',
+  'महीने', 'mahine', 'साल', 'saal', 'घंटे', 'घंटों', 'ghante', 'मिनट', 'minute', 'समय', 'samay', 'time', 'सुबह', 'subah', 'शाम', 'shaam', 'दोपहर', 'बारिश', 'barish', 'baarish',
+  'पानी', 'pani', 'फसल', 'fasal', 'मेरे', 'mere', 'मेरा', 'हमारे', 'hamare', 'हमारा', 'यहां', 'yahan', 'वहां', 'wahan', 'इलाके', 'इलाका', 'ilake', 'एकड़', 'acre', 'बीघा', 'bigha',
+  'खाते', 'खाता', 'khate', 'khata', 'बैंक', 'bank', 'फोन', 'फ़ोन', 'phone', 'ऐप', 'app', 'धूप', 'गर्मी', 'ठंड', 'साथ', 'बीच', 'beech', 'अंदर', 'andar', 'जल्दी', 'jaldi', 'मौसम', 'mausam',
+  'गोदाम', 'godam', 'स्कूल', 'school', 'अस्पताल', 'hospital', 'दुकान', 'dukan', 'कुछ', 'kuch', 'सब', 'पूरे', 'आधे', 'लाइन', 'मैसेज', 'message', 'फॉर्म', 'फ़ॉर्म', 'form', 'आवेदन',
+  'योजना', 'yojana', 'बीमा', 'bima', 'लोन', 'loan', 'कर्ज', 'कर्ज़', 'पैसे', 'paise', 'रुपये', 'rupaye', 'किस्त', 'kist', 'हिंदी', 'hindi', 'अंग्रेजी', 'अंग्रेज़ी', 'english', 'भाषा',
+  'पेट', 'सिर', 'आंख', 'हाथ', 'पैर', 'शरीर', 'जमीन', 'ज़मीन', 'zameen', 'मिट्टी', 'mitti', 'पत्तों', 'पत्ते', 'जड़', 'बोरी', 'ट्रॉली', 'गाड़ी', 'gaadi', 'ऑनलाइन', 'online',
+].map(normalize));
 export function detectVillage(tokens, villages, { pendingField } = {}) {
   const found = [];
   for (const v of villages) for (const hit of findKeyword(tokens, villageNames(v).map(kw))) found.push({ id: v.id, at: hit[0] });
@@ -239,6 +248,13 @@ export function detectVillage(tokens, villages, { pendingField } = {}) {
   for (const [s, e] of findKeyword(tokens, LEX.villageMarkers)) {
     const cands = [tokens[e + 1], tokens[s - 1]].filter(usable);
     if (cands.length) return { villageUnknown: cands[0] };
+  }
+  // any place in India said as "<place> में / mein" ("2 एकड़ गेहूं रामपुर में", "Nashik mein"); common
+  // non-places ("खेत में", "दो दिन में", "बैंक में") are skipped. The read-back lets the farmer correct it.
+  for (let i = 1; i < tokens.length; i += 1) {
+    if (!PLACE_POST.has(tokens[i])) continue;
+    const c = tokens[i - 1];
+    if (usable(c) && c.length >= 3 && !NOT_PLACE.has(c) && !/\d/.test(c)) return { villageUnknown: c };
   }
   if (pendingField === 'village') {
     const words = tokens.filter(usable);

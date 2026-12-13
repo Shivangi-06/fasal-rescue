@@ -83,7 +83,7 @@ export default {
     neg: ['not', 'no', 'without'],
     only: ['only', 'just'],
     notFound: ['available', 'found', 'find', 'coming'],
-    villageMarkers: ['village'],
+    villageMarkers: ['village', 'district', 'tehsil', 'town', 'city'],
     stop: ['my', 'our', 'the', 'is', 'in', 'from', 'at', 'name'],
     both: ['both'],
     status: ['status', 'update', 'where', 'when'],
