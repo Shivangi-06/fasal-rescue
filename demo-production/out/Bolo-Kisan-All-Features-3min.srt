@@ -1,0 +1,175 @@
+1
+00:00:00,400 --> 00:00:03,422
+Every Bolo Kisan feature, in three minutes.
+
+2
+00:00:04,272 --> 00:00:05,341
+Four sections:
+
+3
+00:00:05,391 --> 00:00:08,058
+Fasal, Paisa, Sahayata and Seekho.
+
+4
+00:00:08,108 --> 00:00:09,577
+Tap, or just speak.
+
+5
+00:00:11,227 --> 00:00:12,104
+Fasal Bachao:
+
+6
+00:00:12,154 --> 00:00:14,600
+a rescue plan for a farm in Nashik.
+
+7
+00:00:14,650 --> 00:00:18,879
+Any place in India works; the providers there are simulated.
+
+8
+00:00:24,332 --> 00:00:26,400
+Weather for the next three days.
+
+9
+00:00:26,450 --> 00:00:30,106
+A sample forecast here; live from Open-Meteo in the app.
+
+10
+00:00:32,132 --> 00:00:33,170
+The crop guide.
+
+11
+00:00:33,220 --> 00:00:34,620
+He just says, gehun.
+
+12
+00:00:39,132 --> 00:00:40,060
+Crop disease:
+
+13
+00:00:40,110 --> 00:00:43,370
+safe first steps, no guessing at pesticides.
+
+14
+00:00:45,932 --> 00:00:47,536
+A photo, with his words.
+
+15
+00:00:47,586 --> 00:00:51,258
+Without an AI key, the answer comes from what he says.
+
+16
+00:00:54,219 --> 00:00:55,348
+Insurance claim:
+
+17
+00:00:55,398 --> 00:00:58,884
+a seventy-two hour countdown to report the loss.
+
+18
+00:01:01,219 --> 00:01:03,708
+Crop insurance, explained simply.
+
+19
+00:01:07,019 --> 00:01:07,382
+Paisa.
+
+20
+00:01:07,432 --> 00:01:10,956
+A trader's offer, checked against the support price:
+
+21
+00:01:11,006 --> 00:01:13,774
+five hundred and eighty-five rupees less.
+
+22
+00:01:15,419 --> 00:01:17,987
+A message asking for an O.T.P.:
+
+23
+00:01:18,037 --> 00:01:19,508
+flagged as a scam.
+
+24
+00:01:22,819 --> 00:01:24,497
+The account book, by voice:
+
+25
+00:01:24,547 --> 00:01:26,929
+thirteen thousand eight hundred saved.
+
+26
+00:01:29,719 --> 00:01:30,293
+Sahayata.
+
+27
+00:01:30,343 --> 00:01:33,552
+Two short questions, then schemes that may fit.
+
+28
+00:01:36,619 --> 00:01:38,596
+PM-Kisan, explained.
+
+29
+00:01:42,419 --> 00:01:44,310
+Kisan Credit Card loans.
+
+30
+00:01:48,219 --> 00:01:51,198
+A spoken complaint becomes a formal letter.
+
+31
+00:01:55,119 --> 00:01:55,514
+Health:
+
+32
+00:01:55,564 --> 00:01:58,440
+first steps, and one tap to call one-oh-eight.
+
+33
+00:02:02,019 --> 00:02:04,124
+Every helpline, in one place.
+
+34
+00:02:08,019 --> 00:02:08,448
+Seekho.
+
+35
+00:02:08,498 --> 00:02:08,928
+A game:
+
+36
+00:02:08,978 --> 00:02:10,160
+read, listen, tap.
+
+37
+00:02:10,210 --> 00:02:13,516
+Three right in a row, and the lesson is complete.
+
+38
+00:02:29,072 --> 00:02:31,859
+English words, learned from your own language.
+
+39
+00:02:38,372 --> 00:02:42,329
+Padho-Likho reads any paper aloud, on the phone itself.
+
+40
+00:02:42,379 --> 00:02:43,932
+Here, a sample notice.
+
+41
+00:02:47,948 --> 00:02:49,088
+Four sections.
+
+42
+00:02:49,138 --> 00:02:50,617
+Eighteen services.
+
+43
+00:02:50,667 --> 00:02:51,467
+One voice.
+
+44
+00:02:51,517 --> 00:02:52,911
+No AI key needed.

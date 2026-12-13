@@ -1,0 +1,98 @@
+{
+ "voices": {
+  "narrator": [
+   "hf_alpha",
+   "en-us"
+  ]
+ },
+ "lines": {
+  "ft_open": [
+   "narrator",
+   "Every Bolo Kisan feature, in three minutes."
+  ],
+  "ft_open2": [
+   "narrator",
+   "Four sections: Fasal, Paisa, Sahayata and Seekho. Tap, or just speak."
+  ],
+  "f_rescue": [
+   "narrator",
+   "Fasal Bachao: a rescue plan for a farm in Nashik. Any place in India works; the providers there are simulated."
+  ],
+  "f_weather": [
+   "narrator",
+   "Weather for the next three days. A sample forecast here; live from Open-Meteo in the app."
+  ],
+  "f_grow": [
+   "narrator",
+   "The crop guide. He just says, gehun."
+  ],
+  "f_disease": [
+   "narrator",
+   "Crop disease: safe first steps, no guessing at pesticides."
+  ],
+  "f_photo": [
+   "narrator",
+   "A photo, with his words. Without an AI key, the answer comes from what he says."
+  ],
+  "f_claim": [
+   "narrator",
+   "Insurance claim: a seventy-two hour countdown to report the loss."
+  ],
+  "f_insurance": [
+   "narrator",
+   "Crop insurance, explained simply."
+  ],
+  "p_price": [
+   "narrator",
+   "Paisa. A trader's offer, checked against the support price: five hundred and eighty-five rupees less."
+  ],
+  "p_dhokha": [
+   "narrator",
+   "A message asking for an O.T.P.: flagged as a scam."
+  ],
+  "p_khata": [
+   "narrator",
+   "The account book, by voice: thirteen thousand eight hundred saved."
+  ],
+  "s_yojana": [
+   "narrator",
+   "Sahayata. Two short questions, then schemes that may fit."
+  ],
+  "s_pmkisan": [
+   "narrator",
+   "PM-Kisan, explained."
+  ],
+  "s_loan": [
+   "narrator",
+   "Kisan Credit Card loans."
+  ],
+  "s_arzi": [
+   "narrator",
+   "A spoken complaint becomes a formal letter."
+  ],
+  "s_sehat": [
+   "narrator",
+   "Health: first steps, and one tap to call one-oh-eight."
+  ],
+  "s_helpline": [
+   "narrator",
+   "Every helpline, in one place."
+  ],
+  "k_game": [
+   "narrator",
+   "Seekho. A game: read, listen, tap. Three right in a row, and the lesson is complete."
+  ],
+  "k_course": [
+   "narrator",
+   "English words, learned from your own language."
+  ],
+  "k_padho": [
+   "narrator",
+   "Padho-Likho reads any paper aloud, on the phone itself. Here, a sample notice."
+  ],
+  "ft_close": [
+   "narrator",
+   "Four sections. Eighteen services. One voice. No AI key needed."
+  ]
+ }
+}

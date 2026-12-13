@@ -70,3 +70,5 @@ and every service shown ran without an AI key.
 Rebuild: `node record/sample_weather_server.mjs` (PORT=3401), then `python3 record/features.py`,
 `python3 record/features_padho.py`, `python3 narration/synth.py narration/features.json /home/claude/vid/audio/features`,
 `python3 edit/story_features.py`. Sample images are in `assets/` (copy to /home/claude/vid/assets).
+
+**3-minute cut (2:58):** `out/Bolo-Kisan-All-Features-3min.mp4` (+ `.srt`), same recording and labels, every option trimmed to its answer, shorter narration (`narration/features3.json`, `edit/story_features3.py`).
