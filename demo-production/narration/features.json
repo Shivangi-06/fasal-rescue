@@ -1,0 +1,110 @@
+{
+ "voices": {
+  "narrator": [
+   "hf_alpha",
+   "en-us"
+  ]
+ },
+ "lines": {
+  "ft_open": [
+   "narrator",
+   "Bolo Kisan is more than a rescue button."
+  ],
+  "f_rescue": [
+   "narrator",
+   "Fasal Bachao starts the rescue. Sunil speaks in Hinglish, about a farm in Nashik, Maharashtra. Any place in India works. Outside the pilot villages, the providers are a simulated local network."
+  ],
+  "f_weather": [
+   "narrator",
+   "Weather: rain and temperature for the coming days. Live from Open-Meteo in the app; a sample forecast here, as the recording machine was offline."
+  ],
+  "f_grow": [
+   "narrator",
+   "The crop guide asks which crop. Sunil just says, gehun, and gets the season, duration and care for wheat."
+  ],
+  "f_disease": [
+   "narrator",
+   "Crop disease gives safe first advice, warns against guessing at pesticides, and points to the Kisan Call Centre."
+  ],
+  "f_photo": [
+   "narrator",
+   "He can also show a photo. Here, a sample leaf picture, with his words: brown spots on the leaves. Without the optional AI key, the answer comes from what he says, not from the picture."
+  ],
+  "f_claim": [
+   "narrator",
+   "Insurance claim gathers the crop, the cause and the area, then starts a seventy-two hour countdown to report the loss, with the fourteen four four seven helpline."
+  ],
+  "f_insurance": [
+   "narrator",
+   "Crop insurance explains the scheme: the premium, what is covered, and where to ask."
+  ],
+  "ft_paisa": [
+   "narrator",
+   "Paisa. Money."
+  ],
+  "p_price": [
+   "narrator",
+   "Mandi price. A trader offers two thousand rupees for wheat. That is five hundred and eighty-five rupees below the official support price."
+  ],
+  "p_dhokha": [
+   "narrator",
+   "Fraud check. A message asking for an O.T.P. is flagged as a scam, with the nineteen thirty cyber-crime helpline."
+  ],
+  "p_khata": [
+   "narrator",
+   "The account book records spending and income by voice: fifteen thousand earned, twelve hundred spent, thirteen thousand eight hundred saved."
+  ],
+  "ft_sahayata": [
+   "narrator",
+   "Sahayata. Support."
+  ],
+  "s_yojana": [
+   "narrator",
+   "Yojana Mitra asks two short questions, land and age, then lists schemes that may fit. It never promises approval."
+  ],
+  "s_pmkisan": [
+   "narrator",
+   "PM-Kisan: six thousand rupees a year in three instalments, the e-K.Y.C. step, and the helpline."
+  ],
+  "s_loan": [
+   "narrator",
+   "Kisan Credit Card: the interest rate, the limits, and the documents to take to the bank."
+  ],
+  "s_arzi": [
+   "narrator",
+   "The application writer turns a spoken complaint about a broken transformer into a formal letter to the electricity office."
+  ],
+  "s_sehat": [
+   "narrator",
+   "Health. For dizziness while spraying pesticide: safe first steps, and a one-tap call to one-oh-eight."
+  ],
+  "s_helpline": [
+   "narrator",
+   "Kisan helplines: the call centre, crop insurance and PM-Kisan numbers, in one place."
+  ],
+  "ft_seekho": [
+   "narrator",
+   "Seekho. Learn, and play."
+  ],
+  "k_game": [
+   "narrator",
+   "Play and learn is a game. Read the number, hear the question, tap the answer. Three right in a row: lesson complete, with points and a streak."
+  ],
+  "k_course": [
+   "narrator",
+   "The language course teaches English words from your own language, with pictures, listening and matching pairs."
+  ],
+  "k_padho": [
+   "narrator",
+   "Padho-Likho reads any paper aloud. The words are read on the phone itself; here, a sample notice. The write tab turns spoken words into another language when the optional translation key is set."
+  ],
+  "ft_close": [
+   "narrator",
+   "Four sections. Eighteen services. One voice. Every service in this video ran without an AI key."
+  ],
+  "ft_open2": [
+   "narrator",
+   "Every service lives under four sections: Fasal, Paisa, Sahayata and Seekho. Tap, or simply speak."
+  ]
+ }
+}

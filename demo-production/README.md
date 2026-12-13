@@ -53,3 +53,20 @@ Paths under `/home/claude/vid` are the working folders used to make these files;
 - `edit/cards.py`: backgrounds and cards (HTML → PNG). `edit/frames.py`: frames → constant-fps clips. `edit/build.py`: scenes, audio placement (no two voices overlap), subtitles, music, export. `edit/story_*.py`: the two storyboards.
 - `recordings/`: the original screen recordings as MP4, one per camera.
 - `out/`: final MP4s, SRTs, thumbnail.
+
+## All-features tour (5:41)
+
+`out/Bolo-Kisan-All-Features-Tour.mp4` (+ `.srt`): every option under the four home sections,
+opened by tapping on the real app: Fasal (rescue in Nashik, weather, crop guide, crop disease,
+crop photo, insurance claim, crop insurance), Paisa (mandi price vs MSP, fraud check, account book),
+Sahayata (Yojana Mitra, PM-Kisan, KCC loan, application writer, health, helplines) and Seekho
+(a full game round, the language course, Padho-Likho).
+
+Honest labels in the video: the weather is a sample forecast (the recording machine was offline;
+the app uses live Open-Meteo), the leaf photo and the notice are sample images made for the demo,
+typed words are inserted by automation the way Wispr Flow inserts them, providers are simulated,
+and every service shown ran without an AI key.
+
+Rebuild: `node record/sample_weather_server.mjs` (PORT=3401), then `python3 record/features.py`,
+`python3 record/features_padho.py`, `python3 narration/synth.py narration/features.json /home/claude/vid/audio/features`,
+`python3 edit/story_features.py`. Sample images are in `assets/` (copy to /home/claude/vid/assets).
