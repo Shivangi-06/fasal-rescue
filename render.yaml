@@ -15,3 +15,7 @@ services:
         sync: false
       - key: WISPR_API_KEY
         sync: false
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
