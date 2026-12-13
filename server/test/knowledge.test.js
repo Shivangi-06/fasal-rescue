@@ -221,3 +221,25 @@ test('any Wispr Flow language: a French-speaking farmer chooses French and gets 
     srv.close();
   }
 });
+
+test('crop guide: after "which crop?", a bare crop name is the answer (गेहूं, gehun, aalu, गेहूँ)', async () => {
+  const { respond } = await import('../src/assistant.js');
+  const { createSession } = await import('../src/dialog.js');
+  const { loadDb } = await import('../src/app.js');
+  const db = loadDb();
+  for (const [word, expect] of [['गेहूं', /गेहूं रबी/], ['gehun', /गेहूं रबी/], ['aalu', /आलू रबी/], ['गेहूँ', /गेहूं रबी/], ['गेहूं के बारे में बताओ', /गेहूं रबी/]]) {
+    const s = createSession({ lang: 'hi' });
+    const ask = await respond(s, 'फसल गाइड', db, {}, { tile: true });
+    assert.match(ask.reply, /किस फसल/);
+    const r = await respond(s, word, db);
+    assert.match(r.reply, expect, word);
+  }
+  // without the guide open, "tell me about wheat" is still a crop question
+  const s = createSession({ lang: 'hi' });
+  assert.match((await respond(s, 'गेहूं के बारे में बताओ', db)).reply, /गेहूं रबी/);
+  // a full rescue request after the question still starts a rescue
+  const s2 = createSession({ lang: 'hi' });
+  await respond(s2, 'फसल गाइड', db, {}, { tile: true });
+  const r2 = await respond(s2, 'मेरा गेहूं पक गया है, कल बारिश है, हार्वेस्टर चाहिए', db);
+  assert.doesNotMatch(r2.reply, /रबी/);
+});

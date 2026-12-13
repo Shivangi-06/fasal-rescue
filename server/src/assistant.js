@@ -97,6 +97,13 @@ export async function respond(session, text, db, svc = {}, { inner = false, tile
     session.awaiting = null;
     if (!topic && tokens.length <= 4) topic = 'weather';
   }
+  // the crop guide asked "which crop?": "गेहूं", "gehun", "गेहूं के बारे में बताओ" is that crop
+  if (session.awaiting === 'grow') {
+    session.awaiting = null;
+    if (!topic && ext.crop) topic = 'grow';
+  }
+  // "गेहूं के बारे में बताओ" / "tell me about wheat" without the guide open is a crop question too
+  if (!topic && ext.crop && ABOUT_CROP_RE.test(clean)) topic = 'grow';
   const isRescue = session.stage === 'start' ? startsRescue(ext, topic) : rescueSignal(ext, topic);
   // two needs in one sentence: the rescue goes first, the other question is answered after booking
   let laterNote = '';
@@ -143,6 +150,7 @@ export async function respond(session, text, db, svc = {}, { inner = false, tile
       const symptom = topic === 'disease' ? detectSymptom(tokens) : null;
       const offline = topic === 'grow' ? growAnswer(ext.crop || session.request.crop, lang) : symptom ? symptomAnswer(symptom, lang) : staticAnswer('disease', lang);
       answer = offline;
+      if (topic === 'grow' && !(ext.crop || session.request.crop)) session.awaiting = 'grow';
       if (svc.ai) {
         try {
           answer = await askAI(clean, { lang, history: recent(session), cfg: svc.ai, fetchImpl: svc.fetch });
@@ -194,6 +202,8 @@ export async function respond(session, text, db, svc = {}, { inner = false, tile
   session.lastAnswer = { kind, at: Date.now() };
   return { session, reply, kind };
 }
+
+const ABOUT_CROP_RE = /(के बारे में|की जानकारी|bare me|bare mein|baare me|baare mein|jankari|about)/i;
 
 // thoughts of suicide or self-harm: a caring reply and the national helplines, at any step
 const DISTRESS_RE = /(जीने का मन नहीं|जीना नहीं चाहत|मर जाना चाहत|मरना चाहत|मर जाऊं|मर जाऊँ|खुदकुशी|ख़ुदकुशी|आत्महत्या|जान दे दूं|जान दे दूँ|फांसी लगा|फाँसी लगा|ज़िंदगी खत्म कर|जिंदगी खत्म कर|jeene ka man nahi|jina nahi chaht|jeena nahi chaht|marna chaht|mar jana chaht|khudkushi|aatmahatya|atmahatya|suicid|kill myself|want to die|end my life|no reason to live)/i;
