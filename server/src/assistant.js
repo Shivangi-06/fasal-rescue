@@ -104,6 +104,8 @@ export async function respond(session, text, db, svc = {}, { inner = false, tile
   }
   // "गेहूं के बारे में बताओ" / "tell me about wheat" without the guide open is a crop question too
   if (!topic && ext.crop && ABOUT_CROP_RE.test(clean)) topic = 'grow';
+  // just a crop name ("आलू", "gehun", "धान?") with nothing else: the crop guide for it
+  if (!topic && ext.crop && tokens.length <= 3 && !ext.emergency && !ext.machineryAdd && ext.labour == null && !ext.labourMentioned && ext.acres == null && session.stage === 'start' && !session.pendingField && !session.request.need?.length) topic = 'grow';
   const isRescue = session.stage === 'start' ? startsRescue(ext, topic) : rescueSignal(ext, topic);
   // two needs in one sentence: the rescue goes first, the other question is answered after booking
   let laterNote = '';

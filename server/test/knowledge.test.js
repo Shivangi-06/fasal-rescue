@@ -243,3 +243,15 @@ test('crop guide: after "which crop?", a bare crop name is the answer (गेह
   const r2 = await respond(s2, 'मेरा गेहूं पक गया है, कल बारिश है, हार्वेस्टर चाहिए', db);
   assert.doesNotMatch(r2.reply, /रबी/);
 });
+
+test('crop guide: a crop name on its own, with no guide open, gets the guide (आलू, gehun, धान)', async () => {
+  const { respond } = await import('../src/assistant.js');
+  const { createSession } = await import('../src/dialog.js');
+  const { loadDb } = await import('../src/app.js');
+  const db = loadDb();
+  for (const [word, expect] of [['आलू', /आलू रबी/], ['gehun', /गेहूं रबी/], ['धान', /धान खरीफ/], ['aloo', /आलू रबी/]]) {
+    const r = await respond(createSession({ lang: 'hi' }), word, db);
+    assert.match(r.reply, expect, word);
+  }
+});
+
